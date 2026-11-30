@@ -2839,17 +2839,74 @@ html, body {
 
 .subtraction-playground {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: clamp(8px, 1.8vw, 14px);
+  gap: clamp(10px, 2vw, 18px);
   width: 100%;
-  padding: 16px;
+  padding: 14px;
   background: #F8FCFF;
   border: 2.5px dashed #7DD3FC;
   border-radius: 22px;
   margin: 10px 0;
   min-height: 165px;
+}
+
+.subtraction-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  background: #FFFFFF;
+  border: 2px solid #BAE6FD;
+  border-radius: 18px;
+  padding: 10px;
+}
+
+.subtraction-group.removed-group {
+  background: #FFF5F5;
+  border: 2px dashed #FCA5A5;
+}
+
+.sub-group-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0369A1;
+  background: #E0F2FE;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.removed-group .sub-group-label {
+  color: #B91C1C;
+  background: #FEE2E2;
+}
+
+.sub-items-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.subtraction-minus-sign {
+  align-self: center;
+  font-size: clamp(30px, 4.5vw, 42px);
+  font-weight: 800;
+  color: #0284C7;
+  background: #E0F2FE;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2.5px solid #7DD3FC;
 }
 
 .subtraction-item.removed {
