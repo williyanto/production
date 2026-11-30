@@ -66,6 +66,9 @@ class EduGameApp {
     this.tracingIndex = 0;
     this.tracingHasInk = false;
     this.tracingDrawing = false;
+    this.tracingMaskCanvas = null;
+    this.tracingInkCanvas = null;
+    this.tracingCompleted = false;
     this.sequenceState = null;
     this.clockState = null;
 
@@ -2078,7 +2081,7 @@ class EduGameApp {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Gambar panduan putus-putus
+    // Gambar panduan putus-putus pada canvas utama
     ctx.save();
     ctx.font = '900 175px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -2091,7 +2094,37 @@ class EduGameApp {
     ctx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
     ctx.restore();
 
+    // Siapkan offscreen mask huruf/angka (zona toleransi) & offscreen ink canvas
+    if (!this.tracingMaskCanvas) {
+      this.tracingMaskCanvas = document.createElement('canvas');
+      this.tracingMaskCanvas.width = canvas.width;
+      this.tracingMaskCanvas.height = canvas.height;
+    }
+    if (!this.tracingInkCanvas) {
+      this.tracingInkCanvas = document.createElement('canvas');
+      this.tracingInkCanvas.width = canvas.width;
+      this.tracingInkCanvas.height = canvas.height;
+    }
+
+    const mCtx = this.tracingMaskCanvas.getContext('2d');
+    mCtx.clearRect(0, 0, canvas.width, canvas.height);
+    mCtx.save();
+    mCtx.font = '900 175px system-ui, sans-serif';
+    mCtx.textAlign = 'center';
+    mCtx.textBaseline = 'middle';
+    mCtx.fillStyle = '#000000';
+    mCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    mCtx.lineWidth = 22;
+    mCtx.lineJoin = 'round';
+    mCtx.strokeStyle = '#000000';
+    mCtx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    mCtx.restore();
+
+    const iCtx = this.tracingInkCanvas.getContext('2d');
+    iCtx.clearRect(0, 0, canvas.width, canvas.height);
+
     this.tracingHasInk = false;
+    this.tracingCompleted = false;
     this.renderMascot('happy', `Ayo ikuti garis ${isNum ? 'angka' : 'huruf'} ${ch}! ✍️`);
     soundEngine.speak(`Ayo ikuti garis ${isNum ? 'angka' : 'huruf'} ${ch}`);
   }
@@ -2109,49 +2142,140 @@ class EduGameApp {
       };
     };
 
+    const strokeSegment = (targetCtx, x1, y1, x2, y2) => {
+      targetCtx.beginPath();
+      targetCtx.moveTo(x1, y1);
+      targetCtx.lineWidth = 15;
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+      targetCtx.strokeStyle = '#E11D48';
+      targetCtx.lineTo(x2, y2);
+      targetCtx.stroke();
+    };
+
+    let lastPos = null;
+
     canvas.addEventListener('pointerdown', (e) => {
+      if (this.tracingCompleted) return;
       this.tracingDrawing = true;
       this.tracingHasInk = true;
       canvas.setPointerCapture(e.pointerId);
       const p = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#E11D48';
-      ctx.lineTo(p.x + 0.1, p.y + 0.1);
-      ctx.stroke();
+      lastPos = p;
+      strokeSegment(ctx, p.x, p.y, p.x + 0.1, p.y + 0.1);
+      if (this.tracingInkCanvas) {
+        strokeSegment(this.tracingInkCanvas.getContext('2d'), p.x, p.y, p.x + 0.1, p.y + 0.1);
+      }
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!this.tracingDrawing) return;
+      if (!this.tracingDrawing || !lastPos || this.tracingCompleted) return;
       const p = getPos(e);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
+      strokeSegment(ctx, lastPos.x, lastPos.y, p.x, p.y);
+      if (this.tracingInkCanvas) {
+        strokeSegment(this.tracingInkCanvas.getContext('2d'), lastPos.x, lastPos.y, p.x, p.y);
+      }
+      lastPos = p;
     });
 
-    const stopDraw = () => { this.tracingDrawing = false; };
+    const stopDraw = () => {
+      if (!this.tracingDrawing) return;
+      this.tracingDrawing = false;
+      lastPos = null;
+      this.checkTracingProgress(true);
+    };
     canvas.addEventListener('pointerup', stopDraw);
     canvas.addEventListener('pointercancel', stopDraw);
+  }
+
+  evaluateTracingAccuracy() {
+    const canvas = this.dom.tracingCanvas;
+    if (!canvas || !this.tracingMaskCanvas || !this.tracingInkCanvas) {
+      return { coverage: 0, precision: 0, inkCount: 0 };
+    }
+    const w = canvas.width;
+    const h = canvas.height;
+    const maskData = this.tracingMaskCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const inkData = this.tracingInkCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+
+    let guideCount = 0;
+    let inkCount = 0;
+    let overlapCount = 0;
+
+    // Sampling tiap 2px untuk performa instan
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const alphaIdx = (y * w + x) * 4 + 3;
+        const inGuide = maskData[alphaIdx] > 40;
+        const inInk = inkData[alphaIdx] > 40;
+        if (inGuide) guideCount++;
+        if (inInk) inkCount++;
+        if (inGuide && inInk) overlapCount++;
+      }
+    }
+
+    const coverage = guideCount > 0 ? overlapCount / guideCount : 0;
+    const precision = inkCount > 0 ? overlapCount / inkCount : 0;
+    return { coverage, precision, inkCount };
+  }
+
+  checkTracingProgress(isAuto = false) {
+    if (this.tracingCompleted || !this.tracingHasInk) return;
+    const { coverage, precision, inkCount } = this.evaluateTracingAccuracy();
+    const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
+
+    if (this.dom.tracingTargetPill) {
+      const pct = Math.min(100, Math.round(coverage * 100));
+      this.dom.tracingTargetPill.textContent = `${ch} · ${pct}%`;
+    }
+
+    // Koreksi otomatis saat garis sudah cukup penuh dan rapi
+    if (isAuto) {
+      if (coverage >= 0.56 && precision >= 0.45) {
+        this.completeTracingSuccess(ch);
+      } else if (inkCount > 180 && precision < 0.35) {
+        this.renderMascot('motivate', `Coretan keluar garis ${ch} ya! Tekan Ulangi lalu ikuti garis putus-putus pelan-pelan! ✍️`);
+        soundEngine.speak(`Ups, keluar garis! Tekan ulangi dan ikuti garis ${ch} pelan-pelan ya.`);
+      }
+      return;
+    }
+
+    // Saat tombol "Selesai!" diklik manual
+    if (coverage >= 0.42 && precision >= 0.42) {
+      this.completeTracingSuccess(ch);
+    } else if (precision < 0.42) {
+      this.triggerGentleEncouragement();
+      this.renderMascot('motivate', `Coretan belum mirip ${ch}! Tekan Ulangi lalu ikuti garis putus-putus ya! ✍️`);
+      soundEngine.speak(`Belum mirip ${ch}! Tekan ulangi dan ikuti garis putus-putusnya ya.`);
+    } else {
+      this.triggerGentleEncouragement();
+      this.renderMascot('motivate', `Garis ${ch} belum penuh! Yuk tebalkan bagian yang masih kosong! ✍️`);
+      soundEngine.speak(`Garis ${ch} belum penuh! Yuk tebalkan bagian yang masih kosong!`);
+    }
+  }
+
+  completeTracingSuccess(ch) {
+    if (this.tracingCompleted) return;
+    this.tracingCompleted = true;
+    this.addStar();
+    soundEngine.playCorrect();
+    confetti.burst({ count: 90 });
+    this.renderMascot('cheer', `Hebat sekali menulis ${ch}! Rapi & tepat! 🥳`);
+    soundEngine.speak(`Hebat sekali! Kamu pintar menulis ${ch}!`);
+    if (this.pendingClownReward) {
+      this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+    } else {
+      this.showCelebrationModal('Tulisan Rapi! ✍️', `Kamu berhasil menjiplak <b>${ch}</b> dengan tepat!`);
+    }
   }
 
   finishTracing() {
     if (!this.tracingHasInk) {
       this.triggerGentleEncouragement();
+      this.renderMascot('motivate', 'Belum ada coretan! Yuk ikuti garis dengan jarimu! ✍️');
       return;
     }
-    const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
-    this.addStar();
-    soundEngine.playCorrect();
-    confetti.burst({ count: 90 });
-    this.renderMascot('cheer', `Hebat sekali menulis ${ch}! 🥳`);
-    soundEngine.speak(`Hebat sekali! Kamu pintar menulis ${ch}!`);
-    if (this.pendingClownReward) {
-      this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
-    } else {
-      this.showCelebrationModal('Tulisan Rapi! ✍️', `Kamu berhasil menjiplak <b>${ch}</b> dengan bagus!`);
-    }
+    this.checkTracingProgress(false);
   }
 
   // ==========================================
