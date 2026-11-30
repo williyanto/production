@@ -110,6 +110,51 @@
             <p class="mode-desc">Ambil benda lucu &amp; hitung sisanya bersama Ciko!</p>
             <span class="mode-badge-btn" style="background: #0EA5E9;">Mulai Kurang ➖</span>
           </div>
+
+          <!-- Card Cocokkan Kartu (Memory Match) -->
+          <div id="mode-card-memory" class="mode-card memory">
+            <span class="mode-tag-pill" style="background: #EEF2FF; color: #4338CA;">🧠 Daya Ingat</span>
+            <div class="mode-icon-wrapper">🃏</div>
+            <h2 class="mode-title" style="color: #4F46E5;">Memori Kartu</h2>
+            <p class="mode-desc">Buka &amp; cocokkan pasangan gambar yang sama!</p>
+            <span class="mode-badge-btn" style="background: #6366F1;">Main Memori 🃏</span>
+          </div>
+
+          <!-- Card Bandingkan Lebih Banyak / Sedikit -->
+          <div id="mode-card-compare" class="mode-card compare">
+            <span class="mode-tag-pill" style="background: #DCFCE7; color: #15803D;">⚖️ Banyak/Sedikit</span>
+            <div class="mode-icon-wrapper">⚖️</div>
+            <h2 class="mode-title" style="color: #16A34A;">Bandingkan</h2>
+            <p class="mode-desc">Pilih mana benda yang lebih banyak atau sedikit!</p>
+            <span class="mode-badge-btn" style="background: #22C55E;">Bandingkan ⚖️</span>
+          </div>
+
+          <!-- Card Tebak Pola -->
+          <div id="mode-card-pattern" class="mode-card pattern">
+            <span class="mode-tag-pill" style="background: #FEF3C7; color: #B45309;">🧩 Logika</span>
+            <div class="mode-icon-wrapper">🧩</div>
+            <h2 class="mode-title" style="color: #D97706;">Tebak Pola</h2>
+            <p class="mode-desc">Lengkapi urutan gambar yang hilang bersama Ciko!</p>
+            <span class="mode-badge-btn" style="background: #F59E0B;">Main Pola 🧩</span>
+          </div>
+
+          <!-- Card Mewarnai -->
+          <div id="mode-card-coloring" class="mode-card coloring">
+            <span class="mode-tag-pill" style="background: #FCE7F3; color: #BE185D;">🎨 Kreatif</span>
+            <div class="mode-icon-wrapper">🖍️</div>
+            <h2 class="mode-title" style="color: #DB2777;">Mewarnai</h2>
+            <p class="mode-desc">Sentuh gambar untuk mewarnai dengan warna ceria!</p>
+            <span class="mode-badge-btn" style="background: #EC4899;">Mewarnai 🖍️</span>
+          </div>
+
+          <!-- Card Kuis Tebak Ciko -->
+          <div id="mode-card-riddle" class="mode-card riddle">
+            <span class="mode-tag-pill" style="background: #F3E8FF; color: #7E22CE;">🕵️ Teka-teki</span>
+            <div class="mode-icon-wrapper">🕵️</div>
+            <h2 class="mode-title" style="color: #9333EA;">Tebak Ciko</h2>
+            <p class="mode-desc">Dengarkan petunjuk Ciko &amp; tebak gambarnya!</p>
+            <span class="mode-badge-btn" style="background: #A855F7;">Tebak Yuk 🕵️</span>
+          </div>
         </div>
       </section>
 
@@ -357,6 +402,140 @@
             <button id="btn-refresh-subtraction" class="btn-action-pill btn-secondary" title="Soal Baru">
               <span class="btn-icon-emoji">🔄</span>
               <span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4e. SCREEN: MEMORI KARTU -->
+      <section id="screen-memory" class="screen">
+        <div class="extra-game-box memory-box">
+          <div class="counting-header">
+            <h2 id="memory-prompt" class="counting-prompt">Cocokkan Pasangan Gambar! 🃏</h2>
+            <span id="memory-status-pill" class="extra-status-pill">Pasangan: 0 / 4</span>
+          </div>
+          <div id="memory-grid" class="memory-grid"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-memory" class="btn-action-pill btn-hint" title="Petunjuk Pasangan">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-refresh-memory" class="btn-action-pill btn-secondary" title="Acak Kartu Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Acak Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4f. SCREEN: BANDINGKAN BANYAK / SEDIKIT -->
+      <section id="screen-compare" class="screen">
+        <div class="extra-game-box compare-box">
+          <div class="counting-header">
+            <h2 id="compare-prompt" class="counting-prompt">Mana yang LEBIH BANYAK? ⚖️</h2>
+          </div>
+          <div class="compare-playground">
+            <button type="button" id="compare-btn-left" class="compare-group-btn">
+              <span class="compare-side-label">Kiri</span>
+              <div id="compare-group-left" class="compare-items-wrap"></div>
+            </button>
+            <div class="compare-vs-badge" id="compare-vs-badge">?</div>
+            <button type="button" id="compare-btn-right" class="compare-group-btn">
+              <span class="compare-side-label">Kanan</span>
+              <div id="compare-group-right" class="compare-items-wrap"></div>
+            </button>
+          </div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-compare" class="btn-action-pill btn-hint" title="Petunjuk">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-speak-compare" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-compare" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4g. SCREEN: TEBAK POLA -->
+      <section id="screen-pattern" class="screen">
+        <div class="extra-game-box pattern-box">
+          <div class="counting-header">
+            <h2 id="pattern-prompt" class="counting-prompt">Apa gambar selanjutnya? 🧩</h2>
+          </div>
+          <div id="pattern-sequence" class="pattern-sequence"></div>
+          <div id="pattern-options" class="pattern-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-pattern" class="btn-action-pill btn-hint" title="Petunjuk">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-speak-pattern" class="btn-action-pill" title="Dengarkan Pola">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-pattern" class="btn-action-pill btn-secondary" title="Pola Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Pola Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4h. SCREEN: MEWARNAI GAMBAR -->
+      <section id="screen-coloring" class="screen">
+        <div class="extra-game-box coloring-box">
+          <div class="counting-header">
+            <h2 id="coloring-prompt" class="counting-prompt">Sentuh warna lalu sentuh gambarnya! 🖍️</h2>
+            <span id="coloring-title-pill" class="extra-status-pill">Rumah Ceria</span>
+          </div>
+          <div id="coloring-canvas-wrap" class="coloring-canvas-wrap"></div>
+          <div id="coloring-palette" class="coloring-palette"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-clear-coloring" class="btn-action-pill btn-secondary" title="Hapus Warna">
+              <span class="btn-icon-emoji">🧹</span><span>Bersihkan</span>
+            </button>
+            <button id="btn-next-coloring" class="btn-action-pill btn-secondary" title="Ganti Gambar">
+              <span class="btn-icon-emoji">🔄</span><span>Ganti Gambar</span>
+            </button>
+            <button id="btn-done-coloring" class="btn-action-pill btn-hint" title="Selesai Mewarnai">
+              <span class="btn-icon-emoji">⭐</span><span>Selesai!</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4i. SCREEN: KUIS TEBAK CIKO -->
+      <section id="screen-riddle" class="screen">
+        <div class="extra-game-box riddle-box">
+          <div class="counting-header">
+            <h2 class="counting-prompt">Tebak Petunjuk Ciko! 🕵️</h2>
+          </div>
+          <div id="riddle-clue-card" class="riddle-clue-card">
+            <p id="riddle-clue-text">Aku berwarna kuning dan disukai monyet. Siapa aku?</p>
+          </div>
+          <div id="riddle-options" class="riddle-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-riddle" class="btn-action-pill btn-hint" title="Petunjuk">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-speak-riddle" class="btn-action-pill" title="Dengarkan Petunjuk">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-riddle" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
             </button>
           </div>
         </div>
