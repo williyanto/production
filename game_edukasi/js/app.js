@@ -919,6 +919,13 @@ class EduGameApp {
       this.renderColoringTemplate();
     } else if (this.currentMode === 'riddle') {
       this.loadRiddleRound();
+    } else if (this.currentMode === 'tracing') {
+      this.tracingIndex = (this.tracingIndex + 1) % this.getTracingChars().length;
+      this.renderTracingGuide();
+    } else if (this.currentMode === 'sequence') {
+      this.loadSequenceRound();
+    } else if (this.currentMode === 'clock') {
+      this.loadClockRound();
     }
   }
 
@@ -943,6 +950,9 @@ class EduGameApp {
     if (this.dom.screenPattern) this.dom.screenPattern.classList.remove('active');
     if (this.dom.screenColoring) this.dom.screenColoring.classList.remove('active');
     if (this.dom.screenRiddle) this.dom.screenRiddle.classList.remove('active');
+    if (this.dom.screenTracing) this.dom.screenTracing.classList.remove('active');
+    if (this.dom.screenSequence) this.dom.screenSequence.classList.remove('active');
+    if (this.dom.screenClock) this.dom.screenClock.classList.remove('active');
     if (this.dom.screenSettings) this.dom.screenSettings.classList.remove('active');
 
     if (screenName === 'menu') {
@@ -984,6 +994,15 @@ class EduGameApp {
     } else if (screenName === 'riddle') {
       this.dom.screenRiddle.classList.add('active');
       this.dom.screenTitle.textContent = '🕵️ Tebak Ciko';
+    } else if (screenName === 'tracing') {
+      this.dom.screenTracing.classList.add('active');
+      this.dom.screenTitle.textContent = '✍️ Menjiplak';
+    } else if (screenName === 'sequence') {
+      this.dom.screenSequence.classList.add('active');
+      this.dom.screenTitle.textContent = '🔢 Urutkan Angka';
+    } else if (screenName === 'clock') {
+      this.dom.screenClock.classList.add('active');
+      this.dom.screenTitle.textContent = '🕒 Mengenal Jam';
     } else if (screenName === 'settings') {
       this.dom.screenSettings.classList.add('active');
       this.dom.screenTitle.textContent = '⚙️ Pengaturan & Kustom';
@@ -1084,7 +1103,7 @@ class EduGameApp {
 
   renderReport() {
     const m = this.stats.modes;
-    const allModes = ['spelling', 'counting', 'balloons', 'shapes', 'addition', 'subtraction', 'memory', 'compare', 'pattern', 'coloring', 'riddle'];
+    const allModes = ['spelling', 'counting', 'balloons', 'shapes', 'addition', 'subtraction', 'memory', 'compare', 'pattern', 'coloring', 'riddle', 'tracing', 'sequence', 'clock'];
     const total = allModes.reduce((acc, k) => acc + (m[k] || 0), 0);
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('report-today', this.stats.days[this.dateKey()] || 0);
@@ -1182,6 +1201,14 @@ class EduGameApp {
       this.glowHint(this.dom.riddleOptions.querySelector('[data-correct="1"]'));
       this.renderMascot('happy', 'Lihat gambar yang bersinar ya! 💡');
       soundEngine.speak(this.riddleState.clue);
+    } else if (this.currentMode === 'sequence' && this.sequenceState) {
+      this.glowHint(this.dom.sequenceOptions.querySelector('[data-correct="1"]'));
+      this.renderMascot('happy', 'Lihat angka yang bersinar ya! 💡');
+      soundEngine.speak(this.sequenceState.speakText);
+    } else if (this.currentMode === 'clock' && this.clockState) {
+      this.glowHint(this.dom.clockOptions.querySelector('[data-correct="1"]'));
+      this.renderMascot('happy', `Jarum pendek menunjuk angka ${this.clockState.hour}! 💡`);
+      soundEngine.speak(`Lihat jarum pendeknya menunjuk angka ${this.clockState.hour}!`);
     }
 
     setTimeout(() => { this.hintCooldown = false; }, cooldown);
@@ -2444,7 +2471,10 @@ class EduGameApp {
       compare: '#screen-compare .compare-box',
       pattern: '#screen-pattern .pattern-box',
       coloring: '#screen-coloring .coloring-box',
-      riddle: '#screen-riddle .riddle-box'
+      riddle: '#screen-riddle .riddle-box',
+      tracing: '#screen-tracing .tracing-box',
+      sequence: '#screen-sequence .sequence-box',
+      clock: '#screen-clock .clock-box'
     };
     const activeBox = boxSelectors[this.currentMode] ? document.querySelector(boxSelectors[this.currentMode]) : null;
     
