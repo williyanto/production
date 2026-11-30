@@ -1560,9 +1560,10 @@ class EduGameApp {
         btn.className = 'memory-card';
         btn.setAttribute('data-idx', i);
         btn.setAttribute('data-pair', card.pairId);
+        const label = (card.item.itemWord || card.item.itemName || 'Gambar').replace(/^\w/, ch => ch.toUpperCase());
         btn.innerHTML = `
           <span class="mem-back">❓</span>
-          <span class="mem-front">${card.item.svg}<span>${card.item.name}</span></span>
+          <span class="mem-front">${card.item.svg}<span>${label}</span></span>
         `;
         btn.addEventListener('click', () => this.handleMemoryCardTap(i));
         this.dom.memoryGrid.appendChild(btn);
