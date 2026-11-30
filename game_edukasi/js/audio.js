@@ -35,10 +35,17 @@ class SoundEngine {
 
     const findVoice = () => {
       const voices = this.speechSynth.getVoices();
-      // Try to find an Indonesian voice
-      this.idVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID')) ||
-                     voices.find(v => v.lang.includes('ms') || v.lang.includes('MS')) ||
-                     null;
+      const idVoices = voices.filter(v =>
+        v.lang && (v.lang.toLowerCase().startsWith('id') || v.lang.toLowerCase().includes('-id'))
+      );
+
+      // Prioritaskan suara Natural / Neural / Online / Google agar tidak terdengar seperti robot
+      this.idVoice =
+        idVoices.find(v => /natural|neural|online|google/i.test(v.name)) ||
+        idVoices.find(v => /gadis|damayanti|ardi|andika/i.test(v.name)) ||
+        idVoices[0] ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ms')) ||
+        null;
     };
 
     findVoice();
@@ -58,15 +65,26 @@ class SoundEngine {
 
     try {
       this.speechSynth.cancel(); // Stop any pending speech
-      const utterance = new SpeechSynthesisUtterance(text);
+      // Hapus emoji agar TTS tidak tersendat atau membaca simbol aneh
+      const cleanText = String(text || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleanText) {
+        if (onEnd) onEnd();
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
       if (this.idVoice) {
         utterance.voice = this.idVoice;
         utterance.lang = this.idVoice.lang;
       } else {
         utterance.lang = 'id-ID';
       }
-      utterance.rate = 0.88;  // Friendly, clear pace for 4-year-olds
-      utterance.pitch = 1.2;  // High, cheerful, child-friendly pitch
+      const isNatural = this.idVoice && /natural|neural|online|google/i.test(this.idVoice.name);
+      utterance.rate = isNatural ? 0.98 : 0.95;   // Tempo alami & luwes
+      utterance.pitch = isNatural ? 1.0 : 1.03;   // Pitch natural, tidak melengking/robotik
       utterance.volume = 1.0;
 
       if (onEnd) {

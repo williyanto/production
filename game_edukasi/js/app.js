@@ -1864,19 +1864,47 @@ class EduGameApp {
   }
 
   loadRiddleRound() {
+    const extraItems = [
+      {
+        word: 'BULAN',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1E1B4B"/><path d="M58,18 A30,30 0 1,0 82,66 A24,24 0 1,1 58,18 Z" fill="#FDE047"/><circle cx="72" cy="30" r="3" fill="#FEF08A"/><circle cx="30" cy="28" r="2.5" fill="#FEF08A"/></svg>`
+      },
+      {
+        word: 'BALON',
+        svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="26" ry="31" fill="#F43F5E"/><ellipse cx="41" cy="30" rx="7" ry="12" fill="#FDA4AF" opacity="0.65"/><polygon points="46,71 54,71 50,77" fill="#E11D48"/><path d="M50,77 Q45,86 52,95" fill="none" stroke="#64748B" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        word: 'PISANG',
+        svg: `<svg viewBox="0 0 100 100"><path d="M26,70 Q58,82 78,24 Q82,18 74,20 Q56,62 24,58 Q18,62 26,70 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="3" stroke-linejoin="round"/><path d="M74,20 L78,14" stroke="#713F12" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      {
+        word: 'KUCING',
+        svg: `<svg viewBox="0 0 100 100"><polygon points="24,42 30,16 46,32" fill="#FB923C"/><polygon points="76,42 70,16 54,32" fill="#FB923C"/><circle cx="50" cy="56" r="28" fill="#FDBA74"/><circle cx="40" cy="52" r="4" fill="#1E293B"/><circle cx="60" cy="52" r="4" fill="#1E293B"/><polygon points="47,60 53,60 50,64" fill="#F43F5E"/><path d="M44,67 Q50,72 56,67" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    const allRiddlePool = [...WORDS_DATABASE, ...extraItems];
     const riddles = [
-      { word: 'APEL', clue: 'Aku buah berwarna merah, bulat, dan rasanya segar. Siapa aku?' },
+      { word: 'BULAN', clue: 'Aku bersinar terang di langit malam hari. Siapa aku?' },
+      { word: 'BALON', clue: 'Aku ringan, berwarna-warni, dan bisa terbang tinggi. Siapa aku?' },
       { word: 'PISANG', clue: 'Aku buah panjang berwarna kuning dan sangat disukai monyet. Siapa aku?' },
-      { word: 'MOBIL', clue: 'Aku punya empat roda dan berjalan di jalan raya. Siapa aku?' },
       { word: 'KUCING', clue: 'Aku hewan berbulu lembut yang suaranya meong. Siapa aku?' },
+      { word: 'APEL', clue: 'Aku buah berwarna merah, bulat, dan rasanya segar. Siapa aku?' },
+      { word: 'MOBIL', clue: 'Aku punya empat roda dan berjalan di jalan raya. Siapa aku?' },
       { word: 'BOLA', clue: 'Bentukku bulat dan aku suka ditendang saat bermain. Siapa aku?' },
       { word: 'BUKU', clue: 'Aku punya banyak halaman berisi cerita dan gambar. Siapa aku?' },
-      { word: 'BALON', clue: 'Aku ringan, berwarna-warni, dan bisa terbang tinggi. Siapa aku?' },
-      { word: 'BINTANG', clue: 'Aku bersinar terang di langit malam hari. Siapa aku?' }
+      { word: 'IKAN', clue: 'Aku hidup dan berenang di dalam air. Siapa aku?' },
+      { word: 'ROTI', clue: 'Aku makanan empuk yang enak dimakan saat sarapan. Siapa aku?' },
+      { word: 'SUSU', clue: 'Aku minuman sehat berwarna putih yang kaya kalsium. Siapa aku?' },
+      { word: 'TOPI', clue: 'Aku dipakai di atas kepala untuk melindungi dari panas matahari. Siapa aku?' }
     ];
+
     const picked = riddles[Math.floor(Math.random() * riddles.length)];
-    const targetWord = WORDS_DATABASE.find(w => w.word === picked.word) || WORDS_DATABASE[0];
-    const distractors = WORDS_DATABASE.filter(w => w.word !== targetWord.word).sort(() => Math.random() - 0.5).slice(0, 2);
+    const targetWord = allRiddlePool.find(w => w.word === picked.word);
+    const distractors = allRiddlePool
+      .filter(w => w.word !== targetWord.word)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2);
     const options = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
 
     this.riddleState = { clue: picked.clue, target: targetWord, options };
