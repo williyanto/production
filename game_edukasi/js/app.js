@@ -2248,13 +2248,13 @@ class EduGameApp {
     const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
 
     if (this.dom.tracingTargetPill) {
-      const pct = Math.min(100, Math.round((coverage / 0.36) * 100));
+      const pct = Math.min(100, Math.round((coverage / 0.68) * 100));
       this.dom.tracingTargetPill.textContent = `${ch} · ${pct}%`;
     }
 
-    // Koreksi otomatis: cukup sekali jiplak membentuk huruf/angka langsung lulus
+    // Koreksi otomatis: harus mengikuti hampir seluruh bentuk huruf/angka
     if (isAuto) {
-      if (coverage >= 0.34 && precision >= 0.48) {
+      if (coverage >= 0.68 && precision >= 0.50) {
         this.completeTracingSuccess(ch);
       } else if (inkCount > 160 && precision < 0.38) {
         this.renderMascot('motivate', `Coretan keluar garis ${ch} ya! Tekan Ulangi lalu ikuti garis putus-putus pelan-pelan! ✍️`);
@@ -2264,9 +2264,9 @@ class EduGameApp {
     }
 
     // Saat tombol "Selesai!" diklik manual
-    if (coverage >= 0.24 && precision >= 0.42) {
+    if (coverage >= 0.58 && precision >= 0.45) {
       this.completeTracingSuccess(ch);
-    } else if (precision < 0.42) {
+    } else if (precision < 0.45) {
       this.triggerGentleEncouragement();
       this.renderMascot('motivate', `Coretan belum mirip ${ch}! Tekan Ulangi lalu ikuti garis putus-putus ya! ✍️`);
       soundEngine.speak(`Belum mirip ${ch}! Tekan ulangi dan ikuti garis putus-putusnya ya.`);
@@ -3279,6 +3279,7 @@ class EduGameApp {
   // DANCING CLOWN REWARD SYSTEM
   // ==========================================
   startClownReward(previewDuration = null) {
+    this.isClownPreview = previewDuration !== null;
     const duration = previewDuration || this.clownDuration || 10;
     
     // Determine which clown to show
@@ -3349,6 +3350,11 @@ class EduGameApp {
     soundEngine.stopCarnivalMusic();
     this.dom.clownRewardOverlay.classList.remove('active');
     soundEngine.playPop();
+
+    if (!this.isClownPreview && this.currentMode !== 'menu' && this.currentMode !== 'settings') {
+      this.triggerNextQuestionImmediately();
+    }
+    this.isClownPreview = false;
   }
 
   // ==========================================
