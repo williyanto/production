@@ -216,6 +216,9 @@ class EduGameApp {
       subtractionPrompt: document.getElementById('subtraction-prompt'),
       subNumA: document.getElementById('sub-num-a'),
       subNumB: document.getElementById('sub-num-b'),
+      subTakenCount: document.getElementById('sub-taken-count'),
+      subtractionItemsA: document.getElementById('subtraction-items-a'),
+      subtractionItemsB: document.getElementById('subtraction-items-b'),
       subtractionPlayground: document.getElementById('subtraction-playground'),
       subtractionOptions: document.getElementById('subtraction-options'),
       btnSpeakSubtraction: document.getElementById('btn-speak-subtraction'),
@@ -1419,23 +1422,28 @@ class EduGameApp {
     if (this.dom.subtractionPrompt) this.dom.subtractionPrompt.textContent = `Berapa ${a} - ${b}?`;
     if (this.dom.subNumA) this.dom.subNumA.textContent = a;
     if (this.dom.subNumB) this.dom.subNumB.textContent = b;
+    if (this.dom.subTakenCount) this.dom.subTakenCount.textContent = b;
 
-    if (this.dom.subtractionPlayground) {
-      this.dom.subtractionPlayground.innerHTML = '';
-      for (let i = 0; i < a; i++) {
-        const isRemoved = i >= diff;
+    if (this.dom.subtractionItemsA) {
+      this.dom.subtractionItemsA.innerHTML = '';
+      for (let i = 0; i < diff; i++) {
         const el = document.createElement('div');
-        el.className = isRemoved
-          ? 'counting-item subtraction-item removed'
-          : 'counting-item subtraction-item';
+        el.className = 'counting-item subtraction-item';
         el.innerHTML = item.svg;
-        if (!isRemoved) {
-          const idx = i + 1;
-          el.addEventListener('click', () => this.handleSubtractionItemTap(el, idx));
-        } else {
-          el.title = 'Sudah diambil';
-        }
-        this.dom.subtractionPlayground.appendChild(el);
+        const idx = i + 1;
+        el.addEventListener('click', () => this.handleSubtractionItemTap(el, idx));
+        this.dom.subtractionItemsA.appendChild(el);
+      }
+    }
+
+    if (this.dom.subtractionItemsB) {
+      this.dom.subtractionItemsB.innerHTML = '';
+      for (let i = 0; i < b; i++) {
+        const el = document.createElement('div');
+        el.className = 'counting-item subtraction-item removed';
+        el.innerHTML = item.svg;
+        el.title = 'Sudah diambil';
+        this.dom.subtractionItemsB.appendChild(el);
       }
     }
 
@@ -1480,8 +1488,8 @@ class EduGameApp {
   }
 
   autoCountSubtractionHint() {
-    if (!this.subtractionState) return 1000;
-    const items = [...this.dom.subtractionPlayground.querySelectorAll('.subtraction-item:not(.removed)')];
+    if (!this.subtractionState || !this.dom.subtractionItemsA) return 1000;
+    const items = [...this.dom.subtractionItemsA.querySelectorAll('.subtraction-item')];
     this.subtractionState.tappedSet.clear();
     items.forEach(it => {
       it.classList.remove('tapped');

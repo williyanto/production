@@ -2953,7 +2953,8 @@ html, body {
   }
   .subtraction-equation-badge { font-size: 17px; padding: 4px 14px; }
   .subtraction-equation-badge .sub-q { width: 25px; height: 25px; font-size: 15px; }
-  .subtraction-playground { padding: 10px; gap: 8px; min-height: 130px; }
+  .subtraction-playground { flex-direction: column; padding: 10px; gap: 8px; min-height: 130px; }
+  .subtraction-minus-sign { width: 36px; height: 36px; font-size: 24px; }
 }
 
 /* ==========================================================================
