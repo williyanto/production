@@ -51,6 +51,17 @@ class EduGameApp {
     // Pengurangan state
     this.subtractionState = null;
 
+    // Level kesulitan matematika (5 | 10 | 20)
+    this.mathMax = parseInt(localStorage.getItem('edu_math_max') || '10', 10);
+
+    // 5 Mode Baru state
+    this.memoryState = null;
+    this.compareState = null;
+    this.patternState = null;
+    this.coloringIndex = 0;
+    this.coloringColor = '#FF595E';
+    this.riddleState = null;
+
     // Petunjuk (hint) & rapor belajar
     this.hintCooldown = false;
     this.stats = this.loadStats();
@@ -209,6 +220,47 @@ class EduGameApp {
       subtractionOptions: document.getElementById('subtraction-options'),
       btnSpeakSubtraction: document.getElementById('btn-speak-subtraction'),
       btnRefreshSubtraction: document.getElementById('btn-refresh-subtraction'),
+
+      // Memori, Bandingkan, Pola, Mewarnai, Tebak Ciko
+      screenMemory: document.getElementById('screen-memory'),
+      cardMemory: document.getElementById('mode-card-memory'),
+      memoryStatusPill: document.getElementById('memory-status-pill'),
+      memoryGrid: document.getElementById('memory-grid'),
+      btnRefreshMemory: document.getElementById('btn-refresh-memory'),
+
+      screenCompare: document.getElementById('screen-compare'),
+      cardCompare: document.getElementById('mode-card-compare'),
+      comparePrompt: document.getElementById('compare-prompt'),
+      compareBtnLeft: document.getElementById('compare-btn-left'),
+      compareBtnRight: document.getElementById('compare-btn-right'),
+      compareGroupLeft: document.getElementById('compare-group-left'),
+      compareGroupRight: document.getElementById('compare-group-right'),
+      compareVsBadge: document.getElementById('compare-vs-badge'),
+      btnSpeakCompare: document.getElementById('btn-speak-compare'),
+      btnRefreshCompare: document.getElementById('btn-refresh-compare'),
+
+      screenPattern: document.getElementById('screen-pattern'),
+      cardPattern: document.getElementById('mode-card-pattern'),
+      patternSequence: document.getElementById('pattern-sequence'),
+      patternOptions: document.getElementById('pattern-options'),
+      btnSpeakPattern: document.getElementById('btn-speak-pattern'),
+      btnRefreshPattern: document.getElementById('btn-refresh-pattern'),
+
+      screenColoring: document.getElementById('screen-coloring'),
+      cardColoring: document.getElementById('mode-card-coloring'),
+      coloringTitlePill: document.getElementById('coloring-title-pill'),
+      coloringCanvasWrap: document.getElementById('coloring-canvas-wrap'),
+      coloringPalette: document.getElementById('coloring-palette'),
+      btnClearColoring: document.getElementById('btn-clear-coloring'),
+      btnNextColoring: document.getElementById('btn-next-coloring'),
+      btnDoneColoring: document.getElementById('btn-done-coloring'),
+
+      screenRiddle: document.getElementById('screen-riddle'),
+      cardRiddle: document.getElementById('mode-card-riddle'),
+      riddleClueText: document.getElementById('riddle-clue-text'),
+      riddleOptions: document.getElementById('riddle-options'),
+      btnSpeakRiddle: document.getElementById('btn-speak-riddle'),
+      btnRefreshRiddle: document.getElementById('btn-refresh-riddle'),
 
       // Progres menu
       menuProgressLabel: document.getElementById('menu-progress-label'),
@@ -410,6 +462,44 @@ class EduGameApp {
         this.loadSubtractionRound();
       });
     }
+
+    // Mode Memori Kartu
+    if (this.dom.cardMemory) this.dom.cardMemory.addEventListener('click', () => { soundEngine.playPop(); this.startMemoryMode(); });
+    if (this.dom.btnRefreshMemory) this.dom.btnRefreshMemory.addEventListener('click', () => { soundEngine.playClick(); this.loadMemoryRound(); });
+
+    // Mode Bandingkan
+    if (this.dom.cardCompare) this.dom.cardCompare.addEventListener('click', () => { soundEngine.playPop(); this.startCompareMode(); });
+    if (this.dom.compareBtnLeft) this.dom.compareBtnLeft.addEventListener('click', () => this.handleCompareChoice('left'));
+    if (this.dom.compareBtnRight) this.dom.compareBtnRight.addEventListener('click', () => this.handleCompareChoice('right'));
+    if (this.dom.btnSpeakCompare) this.dom.btnSpeakCompare.addEventListener('click', () => { soundEngine.playClick(); if (this.compareState) soundEngine.speak(this.compareState.promptSpeak); });
+    if (this.dom.btnRefreshCompare) this.dom.btnRefreshCompare.addEventListener('click', () => { soundEngine.playClick(); this.loadCompareRound(); });
+
+    // Mode Tebak Pola
+    if (this.dom.cardPattern) this.dom.cardPattern.addEventListener('click', () => { soundEngine.playPop(); this.startPatternMode(); });
+    if (this.dom.btnSpeakPattern) this.dom.btnSpeakPattern.addEventListener('click', () => { soundEngine.playClick(); if (this.patternState) soundEngine.speak(this.patternState.speakText); });
+    if (this.dom.btnRefreshPattern) this.dom.btnRefreshPattern.addEventListener('click', () => { soundEngine.playClick(); this.loadPatternRound(); });
+
+    // Mode Mewarnai
+    if (this.dom.cardColoring) this.dom.cardColoring.addEventListener('click', () => { soundEngine.playPop(); this.startColoringMode(); });
+    if (this.dom.btnClearColoring) this.dom.btnClearColoring.addEventListener('click', () => { soundEngine.playClick(); this.renderColoringTemplate(); });
+    if (this.dom.btnNextColoring) this.dom.btnNextColoring.addEventListener('click', () => { soundEngine.playClick(); this.coloringIndex = (this.coloringIndex + 1) % 4; this.renderColoringTemplate(); });
+    if (this.dom.btnDoneColoring) this.dom.btnDoneColoring.addEventListener('click', () => this.finishColoring());
+
+    // Mode Tebak Ciko
+    if (this.dom.cardRiddle) this.dom.cardRiddle.addEventListener('click', () => { soundEngine.playPop(); this.startRiddleMode(); });
+    if (this.dom.btnSpeakRiddle) this.dom.btnSpeakRiddle.addEventListener('click', () => { soundEngine.playClick(); if (this.riddleState) soundEngine.speak(this.riddleState.clue); });
+    if (this.dom.btnRefreshRiddle) this.dom.btnRefreshRiddle.addEventListener('click', () => { soundEngine.playClick(); this.loadRiddleRound(); });
+
+    // Level Kesulitan Matematika di Pengaturan
+    document.querySelectorAll('.btn-math-level-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        soundEngine.playClick();
+        const maxVal = parseInt(btn.getAttribute('data-max'), 10) || 10;
+        this.mathMax = maxVal;
+        localStorage.setItem('edu_math_max', maxVal.toString());
+        document.querySelectorAll('.btn-math-level-pill').forEach(p => p.classList.toggle('active', p === btn));
+      });
+    });
 
     // Menu Cards
     this.dom.cardSpelling.addEventListener('click', () => {
