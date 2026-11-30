@@ -835,6 +835,17 @@ class EduGameApp {
       this.loadAdditionRound();
     } else if (this.currentMode === 'subtraction') {
       this.loadSubtractionRound();
+    } else if (this.currentMode === 'memory') {
+      this.loadMemoryRound();
+    } else if (this.currentMode === 'compare') {
+      this.loadCompareRound();
+    } else if (this.currentMode === 'pattern') {
+      this.loadPatternRound();
+    } else if (this.currentMode === 'coloring') {
+      this.coloringIndex = (this.coloringIndex + 1) % 4;
+      this.renderColoringTemplate();
+    } else if (this.currentMode === 'riddle') {
+      this.loadRiddleRound();
     }
   }
 
@@ -854,6 +865,11 @@ class EduGameApp {
     if (this.dom.screenShapes) this.dom.screenShapes.classList.remove('active');
     if (this.dom.screenAddition) this.dom.screenAddition.classList.remove('active');
     if (this.dom.screenSubtraction) this.dom.screenSubtraction.classList.remove('active');
+    if (this.dom.screenMemory) this.dom.screenMemory.classList.remove('active');
+    if (this.dom.screenCompare) this.dom.screenCompare.classList.remove('active');
+    if (this.dom.screenPattern) this.dom.screenPattern.classList.remove('active');
+    if (this.dom.screenColoring) this.dom.screenColoring.classList.remove('active');
+    if (this.dom.screenRiddle) this.dom.screenRiddle.classList.remove('active');
     if (this.dom.screenSettings) this.dom.screenSettings.classList.remove('active');
 
     if (screenName === 'menu') {
@@ -880,6 +896,21 @@ class EduGameApp {
     } else if (screenName === 'subtraction') {
       this.dom.screenSubtraction.classList.add('active');
       this.dom.screenTitle.textContent = '➖ Pengurangan';
+    } else if (screenName === 'memory') {
+      this.dom.screenMemory.classList.add('active');
+      this.dom.screenTitle.textContent = '🃏 Memori Kartu';
+    } else if (screenName === 'compare') {
+      this.dom.screenCompare.classList.add('active');
+      this.dom.screenTitle.textContent = '⚖️ Bandingkan';
+    } else if (screenName === 'pattern') {
+      this.dom.screenPattern.classList.add('active');
+      this.dom.screenTitle.textContent = '🧩 Tebak Pola';
+    } else if (screenName === 'coloring') {
+      this.dom.screenColoring.classList.add('active');
+      this.dom.screenTitle.textContent = '🖍️ Mewarnai';
+    } else if (screenName === 'riddle') {
+      this.dom.screenRiddle.classList.add('active');
+      this.dom.screenTitle.textContent = '🕵️ Tebak Ciko';
     } else if (screenName === 'settings') {
       this.dom.screenSettings.classList.add('active');
       this.dom.screenTitle.textContent = '⚙️ Pengaturan & Kustom';
@@ -980,14 +1011,15 @@ class EduGameApp {
 
   renderReport() {
     const m = this.stats.modes;
-    const total = m.spelling + m.counting + m.balloons + m.shapes + (m.addition || 0) + (m.subtraction || 0);
+    const allModes = ['spelling', 'counting', 'balloons', 'shapes', 'addition', 'subtraction', 'memory', 'compare', 'pattern', 'coloring', 'riddle'];
+    const total = allModes.reduce((acc, k) => acc + (m[k] || 0), 0);
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('report-today', this.stats.days[this.dateKey()] || 0);
     set('report-streak', this.getStreak());
     set('report-total', total);
 
-    const maxMode = Math.max(1, m.spelling, m.counting, m.balloons, m.shapes, m.addition || 0, m.subtraction || 0);
-    ['spelling', 'counting', 'balloons', 'shapes', 'addition', 'subtraction'].forEach(k => {
+    const maxMode = Math.max(1, ...allModes.map(k => m[k] || 0));
+    allModes.forEach(k => {
       const val = m[k] || 0;
       set(`report-${k}`, val);
       const bar = document.getElementById(`report-bar-${k}`);
@@ -1056,6 +1088,27 @@ class EduGameApp {
       cooldown = this.autoCountAdditionHint();
     } else if (this.currentMode === 'subtraction') {
       cooldown = this.autoCountSubtractionHint();
+    } else if (this.currentMode === 'memory' && this.memoryState) {
+      const openCard = this.memoryState.cards.find(c => !c.matched);
+      if (openCard) {
+        const pairCards = [...this.dom.memoryGrid.querySelectorAll(`.memory-card[data-pair="${openCard.pairId}"]`)];
+        pairCards.forEach(c => this.glowHint(c));
+        this.renderMascot('happy', 'Lihat 2 kartu yang bersinar, mereka sama! 💡');
+        soundEngine.speak('Lihat kartu yang bersinar ya!');
+      }
+    } else if (this.currentMode === 'compare' && this.compareState) {
+      const targetBtn = this.compareState.answer === 'left' ? this.dom.compareBtnLeft : this.dom.compareBtnRight;
+      this.glowHint(targetBtn);
+      this.renderMascot('happy', 'Coba hitung perlahan, lihat kotak yang bersinar! 💡');
+      soundEngine.speak(this.compareState.promptSpeak);
+    } else if (this.currentMode === 'pattern' && this.patternState) {
+      this.glowHint(this.dom.patternOptions.querySelector('[data-correct="1"]'));
+      this.renderMascot('happy', 'Perhatikan polanya berulang ya! 💡');
+      soundEngine.speak(this.patternState.speakText);
+    } else if (this.currentMode === 'riddle' && this.riddleState) {
+      this.glowHint(this.dom.riddleOptions.querySelector('[data-correct="1"]'));
+      this.renderMascot('happy', 'Lihat gambar yang bersinar ya! 💡');
+      soundEngine.speak(this.riddleState.clue);
     }
 
     setTimeout(() => { this.hintCooldown = false; }, cooldown);
