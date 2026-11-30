@@ -2052,6 +2052,254 @@ class EduGameApp {
   }
 
   // ==========================================
+  // MODE MENJIPLAK HURUF & ANGKA (TRACING)
+  // ==========================================
+  getTracingChars() {
+    return ['A', 'B', 'C', 'D', 'E', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  }
+
+  startTracingMode() {
+    this.switchScreen('tracing');
+    this.renderTracingGuide();
+  }
+
+  renderTracingGuide() {
+    const canvas = this.dom.tracingCanvas;
+    if (!canvas) return;
+    const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
+    const isNum = /^[0-9]$/.test(ch);
+    if (this.dom.tracingPrompt) {
+      this.dom.tracingPrompt.textContent = `Ikuti garis ${isNum ? 'angka' : 'huruf'} ${ch} dengan jarimu! ✍️`;
+    }
+    if (this.dom.tracingTargetPill) {
+      this.dom.tracingTargetPill.textContent = `${isNum ? 'Angka' : 'Huruf'} ${ch}`;
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Gambar panduan putus-putus
+    ctx.save();
+    ctx.font = '900 175px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFE4E6';
+    ctx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#FB7185';
+    ctx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    ctx.restore();
+
+    this.tracingHasInk = false;
+    this.renderMascot('happy', `Ayo ikuti garis ${isNum ? 'angka' : 'huruf'} ${ch}! ✍️`);
+    soundEngine.speak(`Ayo ikuti garis ${isNum ? 'angka' : 'huruf'} ${ch}`);
+  }
+
+  initTracingCanvasEvents() {
+    const canvas = this.dom.tracingCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      };
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      this.tracingDrawing = true;
+      this.tracingHasInk = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.tracingDrawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    const stopDraw = () => { this.tracingDrawing = false; };
+    canvas.addEventListener('pointerup', stopDraw);
+    canvas.addEventListener('pointercancel', stopDraw);
+  }
+
+  finishTracing() {
+    if (!this.tracingHasInk) {
+      this.triggerGentleEncouragement();
+      return;
+    }
+    const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
+    this.addStar();
+    soundEngine.playCorrect();
+    confetti.burst({ count: 90 });
+    this.renderMascot('cheer', `Hebat sekali menulis ${ch}! 🥳`);
+    soundEngine.speak(`Hebat sekali! Kamu pintar menulis ${ch}!`);
+    if (this.pendingClownReward) {
+      this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+    } else {
+      this.showCelebrationModal('Tulisan Rapi! ✍️', `Kamu berhasil menjiplak <b>${ch}</b> dengan bagus!`);
+    }
+  }
+
+  // ==========================================
+  // MODE URUTKAN ANGKA (SEQUENCE)
+  // ==========================================
+  startSequenceMode() {
+    this.switchScreen('sequence');
+    this.loadSequenceRound();
+  }
+
+  loadSequenceRound() {
+    const maxVal = this.mathMax || 10;
+    const start = Math.floor(Math.random() * Math.max(1, maxVal - 3)) + 1;
+    const seq = [start, start + 1, start + 2, start + 3];
+    const missIdx = Math.floor(Math.random() * 4);
+    const answer = seq[missIdx];
+
+    const opts = new Set([answer]);
+    let guard = 0;
+    while (opts.size < 3 && guard++ < 50) {
+      const cand = Math.max(1, answer + Math.floor(Math.random() * 5) - 2);
+      if (cand <= maxVal + 2) opts.add(cand);
+    }
+    const options = [...opts].sort((x, y) => x - y);
+    const speakText = `Urutkan angkanya: ${seq.map((n, i) => (i === missIdx ? 'titik titik' : n)).join(', ')}. Angka berapa yang hilang?`;
+
+    this.sequenceState = { seq, missIdx, answer, options, speakText };
+    if (this.dom.sequenceRow) {
+      this.dom.sequenceRow.innerHTML = seq.map((n, i) => (
+        i === missIdx
+          ? `<div class="sequence-tile missing">?</div>`
+          : `<div class="sequence-tile">${n}</div>`
+      )).join('');
+    }
+    if (this.dom.sequenceOptions) {
+      this.dom.sequenceOptions.innerHTML = '';
+      options.forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-number-choice';
+        if (num === answer) btn.setAttribute('data-correct', '1');
+        btn.innerHTML = `<span class="choice-num">${num}</span>`;
+        btn.addEventListener('click', () => this.handleSequenceChoice(num));
+        this.dom.sequenceOptions.appendChild(btn);
+      });
+    }
+    this.renderMascot('happy', 'Angka berapa yang hilang di urutan ini? 🔢');
+    soundEngine.speak(speakText);
+  }
+
+  handleSequenceChoice(num) {
+    if (!this.sequenceState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { answer, seq } = this.sequenceState;
+    if (num === answer) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Betul! Urutannya ${seq.join(', ')}! 🥳`);
+      soundEngine.speak(`Betul! Angkanya ${answer}!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Urutan Tepat! 🔢', `Benar! Urutannya adalah <b>${seq.join(' - ')}</b>!`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE MENGENAL JAM SEDERHANA
+  // ==========================================
+  startClockMode() {
+    this.switchScreen('clock');
+    this.loadClockRound();
+  }
+
+  loadClockRound() {
+    const hour = Math.floor(Math.random() * 12) + 1; // 1..12
+    const opts = new Set([hour]);
+    while (opts.size < 3) {
+      opts.add(Math.floor(Math.random() * 12) + 1);
+    }
+    const options = [...opts].sort((x, y) => x - y);
+    this.clockState = { hour, options };
+
+    if (this.dom.clockFaceWrap) {
+      const hourAngle = (hour % 12) * 30;
+      let numsSvg = '';
+      for (let h = 1; h <= 12; h++) {
+        const rad = ((h * 30) - 90) * (Math.PI / 180);
+        const nx = 100 + Math.cos(rad) * 72;
+        const ny = 100 + Math.sin(rad) * 72 + 5;
+        numsSvg += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#1E293B">${h}</text>`;
+      }
+      this.dom.clockFaceWrap.innerHTML = `
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="92" fill="#FFFFFF" stroke="#FACC15" stroke-width="10"/>
+          <circle cx="100" cy="100" r="85" fill="#FEFCE8" stroke="#FEF08A" stroke-width="2"/>
+          ${numsSvg}
+          <!-- Jarum Menit (ke 12) -->
+          <line x1="100" y1="100" x2="100" y2="34" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          <!-- Jarum Jam -->
+          <g transform="rotate(${hourAngle} 100 100)">
+            <line x1="100" y1="100" x2="100" y2="52" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <circle cx="100" cy="100" r="7" fill="#1E293B"/>
+        </svg>
+      `;
+    }
+
+    if (this.dom.clockOptions) {
+      this.dom.clockOptions.innerHTML = '';
+      options.forEach(h => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-clock-choice';
+        if (h === hour) btn.setAttribute('data-correct', '1');
+        btn.textContent = `Pukul ${h}`;
+        btn.addEventListener('click', () => this.handleClockChoice(h));
+        this.dom.clockOptions.appendChild(btn);
+      });
+    }
+
+    this.renderMascot('happy', 'Lihat jarum pendek berwarna merah menunjuk angka berapa? 🕒');
+    soundEngine.speak('Sekarang pukul berapa ya? Lihat jarum pendeknya!');
+  }
+
+  handleClockChoice(selectedHour) {
+    if (!this.clockState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { hour } = this.clockState;
+    if (selectedHour === hour) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Hebat! Sekarang pukul ${hour}! 🥳`);
+      soundEngine.speak(`Pintar! Sekarang pukul ${hour}!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Tepat Waktu! 🕒', `Benar! Jarum jam menunjukkan <b>Pukul ${hour}</b>!`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
   // SPELLING MODE LOGIC
   // ==========================================
   startSpellingMode() {
