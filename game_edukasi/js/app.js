@@ -1243,8 +1243,10 @@ class EduGameApp {
   }
 
   loadAdditionRound() {
-    const a = Math.floor(Math.random() * 5) + 1;
-    const b = Math.floor(Math.random() * 5) + 1;
+    const maxTotal = this.mathMax || 10;
+    const halfMax = Math.max(2, Math.floor(maxTotal / 2));
+    const a = Math.floor(Math.random() * halfMax) + 1;
+    const b = Math.floor(Math.random() * Math.max(1, maxTotal - a)) + 1;
     const sum = a + b;
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
 
@@ -1254,10 +1256,10 @@ class EduGameApp {
     while (opts.size < 3 && guard++ < 50) {
       const delta = Math.floor(Math.random() * 5) - 2;
       const cand = sum + delta;
-      if (cand >= 2 && cand <= 10) opts.add(cand);
+      if (cand >= 2 && cand <= maxTotal) opts.add(cand);
     }
     while (opts.size < 3) {
-      opts.add(Math.floor(Math.random() * 9) + 2);
+      opts.add(Math.floor(Math.random() * (maxTotal - 1)) + 2);
     }
     const options = [...opts].sort((x, y) => x - y);
 
@@ -1393,9 +1395,10 @@ class EduGameApp {
   }
 
   loadSubtractionRound() {
-    const a = Math.floor(Math.random() * 9) + 2; // 2..10
+    const maxTotal = this.mathMax || 10;
+    const a = Math.floor(Math.random() * (maxTotal - 1)) + 2; // 2..maxTotal
     const b = Math.floor(Math.random() * (a - 1)) + 1; // 1..(a-1)
-    const diff = a - b; // 1..9
+    const diff = a - b; // 1..(maxTotal-1)
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
 
     // Buat 3 pilihan angka unik di sekitar jawaban benar
@@ -1404,10 +1407,10 @@ class EduGameApp {
     while (opts.size < 3 && guard++ < 50) {
       const delta = Math.floor(Math.random() * 5) - 2;
       const cand = diff + delta;
-      if (cand >= 1 && cand <= 9) opts.add(cand);
+      if (cand >= 1 && cand <= Math.max(3, maxTotal - 1)) opts.add(cand);
     }
     while (opts.size < 3) {
-      opts.add(Math.floor(Math.random() * 9) + 1);
+      opts.add(Math.floor(Math.random() * Math.max(3, maxTotal - 1)) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
 
@@ -1522,6 +1525,391 @@ class EduGameApp {
           'Hebat Pengurangannya! ➖',
           `Benar! <b>${a} - ${b} = ${correctNum}</b>!`
         );
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE MEMORI KARTU (COCOKKAN PASANGAN)
+  // ==========================================
+  startMemoryMode() {
+    this.switchScreen('memory');
+    this.loadMemoryRound();
+  }
+
+  loadMemoryRound() {
+    const pairCount = this.mathMax <= 5 ? 4 : 6;
+    const pool = [...NUMBERS_DATABASE].sort(() => Math.random() - 0.5).slice(0, pairCount);
+    const cards = [];
+    pool.forEach((item, idx) => {
+      cards.push({ pairId: idx, item, matched: false, flipped: false });
+      cards.push({ pairId: idx, item, matched: false, flipped: false });
+    });
+    cards.sort(() => Math.random() - 0.5);
+
+    this.memoryState = { cards, pairCount, matchedPairs: 0, openIndices: [], locked: false };
+    if (this.dom.memoryStatusPill) this.dom.memoryStatusPill.textContent = `Pasangan: 0 / ${pairCount}`;
+
+    if (this.dom.memoryGrid) {
+      this.dom.memoryGrid.innerHTML = '';
+      cards.forEach((card, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'memory-card';
+        btn.setAttribute('data-idx', i);
+        btn.setAttribute('data-pair', card.pairId);
+        btn.innerHTML = `
+          <span class="mem-back">❓</span>
+          <span class="mem-front">${card.item.svg}<span>${card.item.name}</span></span>
+        `;
+        btn.addEventListener('click', () => this.handleMemoryCardTap(i));
+        this.dom.memoryGrid.appendChild(btn);
+      });
+    }
+    this.renderMascot('happy', 'Ayo cari pasangan gambar yang sama! 🃏');
+    soundEngine.speak('Ayo cari pasangan gambar yang sama!');
+  }
+
+  handleMemoryCardTap(idx) {
+    const st = this.memoryState;
+    if (!st || st.locked) return;
+    const card = st.cards[idx];
+    if (!card || card.matched || card.flipped) return;
+
+    soundEngine.playPop();
+    card.flipped = true;
+    const el = this.dom.memoryGrid.querySelector(`[data-idx="${idx}"]`);
+    if (el) el.classList.add('flipped');
+    st.openIndices.push(idx);
+
+    if (st.openIndices.length === 2) {
+      st.locked = true;
+      const [i1, i2] = st.openIndices;
+      const c1 = st.cards[i1];
+      const c2 = st.cards[i2];
+      const el1 = this.dom.memoryGrid.querySelector(`[data-idx="${i1}"]`);
+      const el2 = this.dom.memoryGrid.querySelector(`[data-idx="${i2}"]`);
+
+      if (c1.pairId === c2.pairId) {
+        c1.matched = true;
+        c2.matched = true;
+        if (el1) el1.classList.add('matched');
+        if (el2) el2.classList.add('matched');
+        st.matchedPairs += 1;
+        st.openIndices = [];
+        st.locked = false;
+        if (this.dom.memoryStatusPill) this.dom.memoryStatusPill.textContent = `Pasangan: ${st.matchedPairs} / ${st.pairCount}`;
+        soundEngine.playCorrect();
+        soundEngine.speak(`Cocok! ${c1.item.name}!`);
+
+        if (st.matchedPairs >= st.pairCount) {
+          this.addStar();
+          confetti.burst({ count: 90 });
+          this.renderMascot('cheer', 'Hebat! Semua kartu cocok! 🥳');
+          setTimeout(() => {
+            if (this.pendingClownReward) {
+              this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+            } else {
+              this.showCelebrationModal('Ingatan Hebat! 🃏', 'Semua pasangan gambar berhasil kamu cocokkan!');
+            }
+          }, 450);
+        }
+      } else {
+        setTimeout(() => {
+          c1.flipped = false;
+          c2.flipped = false;
+          if (el1) el1.classList.remove('flipped');
+          if (el2) el2.classList.remove('flipped');
+          st.openIndices = [];
+          st.locked = false;
+        }, 700);
+      }
+    }
+  }
+
+  // ==========================================
+  // MODE BANDINGKAN (LEBIH BANYAK / SEDIKIT)
+  // ==========================================
+  startCompareMode() {
+    this.switchScreen('compare');
+    this.loadCompareRound();
+  }
+
+  loadCompareRound() {
+    const maxVal = Math.min(10, this.mathMax || 10);
+    const a = Math.floor(Math.random() * maxVal) + 1;
+    let b = Math.floor(Math.random() * maxVal) + 1;
+    while (b === a) b = Math.floor(Math.random() * maxVal) + 1;
+
+    const askMore = Math.random() < 0.5;
+    const answer = askMore ? (a > b ? 'left' : 'right') : (a < b ? 'left' : 'right');
+    const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
+    const promptText = askMore ? 'Mana yang LEBIH BANYAK? ⚖️' : 'Mana yang LEBIH SEDIKIT? ⚖️';
+    const promptSpeak = askMore ? 'Mana yang lebih banyak? Kiri atau kanan?' : 'Mana yang lebih sedikit? Kiri atau kanan?';
+
+    this.compareState = { a, b, askMore, answer, item, promptSpeak };
+    if (this.dom.comparePrompt) this.dom.comparePrompt.textContent = promptText;
+    if (this.dom.compareVsBadge) this.dom.compareVsBadge.textContent = '?';
+
+    if (this.dom.compareGroupLeft) this.dom.compareGroupLeft.innerHTML = item.svg.repeat(a);
+    if (this.dom.compareGroupRight) this.dom.compareGroupRight.innerHTML = item.svg.repeat(b);
+
+    this.renderMascot('happy', askMore ? 'Pilih kotak yang jumlahnya lebih banyak! ⚖️' : 'Pilih kotak yang jumlahnya lebih sedikit! ⚖️');
+    soundEngine.speak(promptSpeak);
+  }
+
+  handleCompareChoice(side) {
+    if (!this.compareState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { a, b, askMore, answer } = this.compareState;
+    if (side === answer) {
+      if (this.dom.compareVsBadge) this.dom.compareVsBadge.textContent = a > b ? '>' : '<';
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      const msg = askMore ? `Benar! ${Math.max(a, b)} lebih banyak dari ${Math.min(a, b)}!` : `Benar! ${Math.min(a, b)} lebih sedikit dari ${Math.max(a, b)}!`;
+      this.renderMascot('cheer', `${msg} 🥳`);
+      soundEngine.speak(msg);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Hebat Membandingkan! ⚖️', `<b>${a} ${a > b ? '&gt;' : '&lt;'} ${b}</b> — ${msg}`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE TEBAK POLA BERULANG
+  // ==========================================
+  startPatternMode() {
+    this.switchScreen('pattern');
+    this.loadPatternRound();
+  }
+
+  loadPatternRound() {
+    const tokens = [
+      { emoji: '🍎', name: 'Apel' },
+      { emoji: '🍌', name: 'Pisang' },
+      { emoji: '🍇', name: 'Anggur' },
+      { emoji: '🍓', name: 'Stroberi' },
+      { emoji: '🚗', name: 'Mobil' },
+      { emoji: '⭐', name: 'Bintang' },
+      { emoji: '🌸', name: 'Bunga' },
+      { emoji: '🐶', name: 'Anjing' }
+    ].sort(() => Math.random() - 0.5);
+
+    const [tA, tB, tC] = tokens;
+    const isABAB = Math.random() < 0.65;
+    const seq = isABAB ? [tA, tB, tA, tB] : [tA, tA, tB, tA, tA];
+    const answer = isABAB ? tA : tB;
+    const options = [tA, tB, tC].sort(() => Math.random() - 0.5);
+    const speakText = `Perhatikan polanya: ${seq.map(x => x.name).join(', ')}. Selanjutnya apa ya?`;
+
+    this.patternState = { seq, answer, options, speakText };
+    if (this.dom.patternSequence) {
+      this.dom.patternSequence.innerHTML =
+        seq.map(t => `<div class="pattern-token">${t.emoji}</div>`).join('') +
+        `<div class="pattern-token missing">?</div>`;
+    }
+    if (this.dom.patternOptions) {
+      this.dom.patternOptions.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-pattern-choice';
+        btn.textContent = opt.emoji;
+        if (opt.name === answer.name) btn.setAttribute('data-correct', '1');
+        btn.addEventListener('click', () => this.handlePatternChoice(opt));
+        this.dom.patternOptions.appendChild(btn);
+      });
+    }
+    this.renderMascot('happy', 'Ayo tebak gambar setelahnya! 🧩');
+    soundEngine.speak(speakText);
+  }
+
+  handlePatternChoice(opt) {
+    if (!this.patternState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { answer } = this.patternState;
+    if (opt.name === answer.name) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Tepat sekali! Jawabannya ${answer.name} ${answer.emoji}! 🥳`);
+      soundEngine.speak(`Hebat! Jawabannya ${answer.name}!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Hebat Menebak Pola! 🧩', `Benar! Gambar berikutnya adalah <b>${answer.emoji} ${answer.name}</b>!`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE MEWARNAI GAMBAR (TAP-TO-FILL)
+  // ==========================================
+  startColoringMode() {
+    this.switchScreen('coloring');
+    this.renderColoringPalette();
+    this.renderColoringTemplate();
+    this.renderMascot('happy', 'Pilih warna kesukaanmu lalu sentuh gambarnya! 🖍️');
+    soundEngine.speak('Pilih warna kesukaanmu lalu sentuh gambarnya ya!');
+  }
+
+  renderColoringPalette() {
+    if (!this.dom.coloringPalette) return;
+    const colors = ['#FF595E', '#FF924C', '#FFCA3A', '#8AC926', '#1982C4', '#6A4C93', '#FF70A6', '#FFFFFF'];
+    this.dom.coloringPalette.innerHTML = '';
+    colors.forEach(col => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `color-swatch ${this.coloringColor === col ? 'active' : ''}`;
+      btn.style.background = col;
+      btn.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.coloringColor = col;
+        this.dom.coloringPalette.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+      });
+      this.dom.coloringPalette.appendChild(btn);
+    });
+  }
+
+  renderColoringTemplate() {
+    const templates = [
+      {
+        title: 'Rumah Ceria',
+        svg: `<svg viewBox="0 0 220 180">
+          <polygon class="colorable" points="110,18 28,82 192,82" fill="#FFFFFF" stroke="#334155" stroke-width="4" stroke-linejoin="round"/>
+          <rect class="colorable" x="46" y="82" width="128" height="82" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <rect class="colorable" x="92" y="114" width="36" height="50" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <rect class="colorable" x="58" y="98" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <rect class="colorable" x="138" y="98" width="24" height="24" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="184" cy="34" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+        </svg>`
+      },
+      {
+        title: 'Mobil Lucu',
+        svg: `<svg viewBox="0 0 220 160">
+          <path class="colorable" d="M55,75 L78,40 L145,40 L168,75 Z" fill="#FFFFFF" stroke="#334155" stroke-width="4" stroke-linejoin="round"/>
+          <rect class="colorable" x="26" y="75" width="168" height="44" rx="16" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <rect class="colorable" x="78" y="48" width="28" height="22" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="3"/>
+          <rect class="colorable" x="114" y="48" width="28" height="22" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="3"/>
+          <circle class="colorable" cx="65" cy="122" r="20" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <circle class="colorable" cx="155" cy="122" r="20" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        title: 'Bunga Matahari',
+        svg: `<svg viewBox="0 0 200 180">
+          <rect class="colorable" x="94" y="96" width="12" height="70" rx="5" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <ellipse class="colorable" cx="72" cy="132" rx="22" ry="11" transform="rotate(-25 72 132)" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <ellipse class="colorable" cx="128" cy="132" rx="22" ry="11" transform="rotate(25 128 132)" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="100" cy="30" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="136" cy="48" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="136" cy="86" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="64" cy="48" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="64" cy="86" r="18" fill="#FFFFFF" stroke="#334155" stroke-width="3.5"/>
+          <circle class="colorable" cx="100" cy="67" r="24" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        title: 'Kupu-Kupu',
+        svg: `<svg viewBox="0 0 220 170">
+          <ellipse class="colorable" cx="68" cy="60" rx="40" ry="32" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <ellipse class="colorable" cx="152" cy="60" rx="40" ry="32" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <ellipse class="colorable" cx="76" cy="114" rx="30" ry="26" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <ellipse class="colorable" cx="144" cy="114" rx="30" ry="26" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <rect class="colorable" x="101" y="42" width="18" height="92" rx="9" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+          <circle class="colorable" cx="110" cy="34" r="14" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+        </svg>`
+      }
+    ];
+    const tpl = templates[this.coloringIndex % templates.length];
+    if (this.dom.coloringTitlePill) this.dom.coloringTitlePill.textContent = tpl.title;
+    if (this.dom.coloringCanvasWrap) {
+      this.dom.coloringCanvasWrap.innerHTML = tpl.svg;
+      this.dom.coloringCanvasWrap.querySelectorAll('.colorable').forEach(part => {
+        part.addEventListener('click', () => {
+          soundEngine.playPop();
+          part.setAttribute('fill', this.coloringColor);
+        });
+      });
+    }
+  }
+
+  finishColoring() {
+    this.addStar();
+    soundEngine.playCorrect();
+    confetti.burst({ count: 90 });
+    this.renderMascot('cheer', 'Wah bagus sekali warnanya! Kamu seniman hebat! 🎨');
+    soundEngine.speak('Wah bagus sekali warnanya! Kamu hebat!');
+    if (this.pendingClownReward) {
+      this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+    } else {
+      this.showCelebrationModal('Karya Indah! 🖍️', 'Gambarmu sangat berwarna dan cantik!');
+    }
+  }
+
+  // ==========================================
+  // MODE KUIS TEBAK CIKO (PETUNJUK BERSUARA)
+  // ==========================================
+  startRiddleMode() {
+    this.switchScreen('riddle');
+    this.loadRiddleRound();
+  }
+
+  loadRiddleRound() {
+    const riddles = [
+      { word: 'APEL', clue: 'Aku buah berwarna merah, bulat, dan rasanya segar. Siapa aku?' },
+      { word: 'PISANG', clue: 'Aku buah panjang berwarna kuning dan sangat disukai monyet. Siapa aku?' },
+      { word: 'MOBIL', clue: 'Aku punya empat roda dan berjalan di jalan raya. Siapa aku?' },
+      { word: 'KUCING', clue: 'Aku hewan berbulu lembut yang suaranya meong. Siapa aku?' },
+      { word: 'BOLA', clue: 'Bentukku bulat dan aku suka ditendang saat bermain. Siapa aku?' },
+      { word: 'BUKU', clue: 'Aku punya banyak halaman berisi cerita dan gambar. Siapa aku?' },
+      { word: 'BALON', clue: 'Aku ringan, berwarna-warni, dan bisa terbang tinggi. Siapa aku?' },
+      { word: 'BINTANG', clue: 'Aku bersinar terang di langit malam hari. Siapa aku?' }
+    ];
+    const picked = riddles[Math.floor(Math.random() * riddles.length)];
+    const targetWord = WORDS_DATABASE.find(w => w.word === picked.word) || WORDS_DATABASE[0];
+    const distractors = WORDS_DATABASE.filter(w => w.word !== targetWord.word).sort(() => Math.random() - 0.5).slice(0, 2);
+    const options = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
+
+    this.riddleState = { clue: picked.clue, target: targetWord, options };
+    if (this.dom.riddleClueText) this.dom.riddleClueText.textContent = picked.clue;
+    if (this.dom.riddleOptions) {
+      this.dom.riddleOptions.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-riddle-choice';
+        if (opt.word === targetWord.word) btn.setAttribute('data-correct', '1');
+        btn.innerHTML = `${opt.svg}<span>${opt.word}</span>`;
+        btn.addEventListener('click', () => this.handleRiddleChoice(opt));
+        this.dom.riddleOptions.appendChild(btn);
+      });
+    }
+    this.renderMascot('happy', 'Dengarkan teka-teki Ciko ya! 🕵️');
+    soundEngine.speak(picked.clue);
+  }
+
+  handleRiddleChoice(opt) {
+    if (!this.riddleState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { target } = this.riddleState;
+    if (opt.word === target.word) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Benar! Jawabannya adalah ${target.word}! 🥳`);
+      soundEngine.speak(`Pintar! Jawabannya adalah ${target.word}!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Tebakan Tepat! 🕵️', `Hebat! Jawabannya adalah <b>${target.word}</b>!`);
       }
     } else {
       this.triggerGentleEncouragement();
