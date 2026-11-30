@@ -1943,7 +1943,12 @@ class EduGameApp {
       balloons: '#screen-balloons .balloons-box',
       shapes: '#screen-shapes .shapes-box',
       addition: '#screen-addition .addition-box',
-      subtraction: '#screen-subtraction .subtraction-box'
+      subtraction: '#screen-subtraction .subtraction-box',
+      memory: '#screen-memory .memory-box',
+      compare: '#screen-compare .compare-box',
+      pattern: '#screen-pattern .pattern-box',
+      coloring: '#screen-coloring .coloring-box',
+      riddle: '#screen-riddle .riddle-box'
     };
     const activeBox = boxSelectors[this.currentMode] ? document.querySelector(boxSelectors[this.currentMode]) : null;
     
@@ -2054,6 +2059,12 @@ class EduGameApp {
     autoPills.forEach(p => {
       const val = parseInt(p.getAttribute('data-auto'), 10);
       p.classList.toggle('active', val === this.autoNextSeconds);
+    });
+
+    const mathPills = document.querySelectorAll('.btn-math-level-pill');
+    mathPills.forEach(p => {
+      const val = parseInt(p.getAttribute('data-max'), 10);
+      p.classList.toggle('active', val === this.mathMax);
     });
 
     // 2. Render Clown Models Selection Grid
