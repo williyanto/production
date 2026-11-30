@@ -2133,7 +2133,7 @@ class EduGameApp {
     tCtx.textBaseline = 'middle';
     tCtx.fillStyle = '#000000';
     tCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
-    tCtx.lineWidth = 34;
+    tCtx.lineWidth = 42;
     tCtx.lineJoin = 'round';
     tCtx.strokeStyle = '#000000';
     tCtx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
