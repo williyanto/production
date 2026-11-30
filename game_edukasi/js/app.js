@@ -2164,7 +2164,7 @@ class EduGameApp {
     const strokeSegment = (targetCtx, x1, y1, x2, y2) => {
       targetCtx.beginPath();
       targetCtx.moveTo(x1, y1);
-      targetCtx.lineWidth = 18;
+      targetCtx.lineWidth = 28;
       targetCtx.lineCap = 'round';
       targetCtx.lineJoin = 'round';
       targetCtx.strokeStyle = '#E11D48';
