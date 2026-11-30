@@ -3011,36 +3011,56 @@ html, body {
   color: #334155;
 }
 
-/* Memory Match Grid */
+/* Memory Match Grid — selalu muat tanpa scroll */
+#screen-memory {
+  overflow: hidden;
+}
+.memory-box {
+  border-color: #C7D2FE;
+  border-bottom-color: #6366F1;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2.5vw, 26px);
+  justify-content: space-between;
+  overflow: hidden;
+}
 .memory-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: clamp(6px, 1.2vh, 10px);
   width: 100%;
-  max-width: 540px;
-  margin: 12px 0;
+  max-width: min(400px, 48vh);
+  margin: 4px auto;
 }
 .memory-card {
   aspect-ratio: 1;
-  border-radius: 20px;
-  border: 3px solid #C7D2FE;
-  border-bottom: 6px solid #6366F1;
+  border-radius: 16px;
+  border: 2.5px solid #C7D2FE;
+  border-bottom: 5px solid #6366F1;
   background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 4px;
   transition: transform 0.16s, background 0.2s, border-color 0.2s;
   user-select: none;
   touch-action: manipulation;
 }
 .memory-card:active { transform: scale(0.94); }
-.memory-card .mem-back { font-size: clamp(26px, 5vw, 34px); font-weight: 900; color: #6366F1; }
+.memory-card .mem-back { font-size: clamp(22px, 4vw, 30px); font-weight: 900; color: #6366F1; }
 .memory-card .mem-front { display: none; flex-direction: column; align-items: center; gap: 2px; }
-.memory-card .mem-front svg { width: clamp(36px, 7vw, 52px); height: clamp(36px, 7vw, 52px); }
-.memory-card .mem-front span { font-size: 11px; font-weight: 800; color: #312E81; }
+.memory-card .mem-front svg { width: clamp(28px, 5.5vh, 44px); height: clamp(28px, 5.5vh, 44px); }
+.memory-card .mem-front span { font-size: clamp(9.5px, 1.4vh, 11px); font-weight: 800; color: #312E81; line-height: 1.1; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .memory-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: min(560px, 95vw);
+    gap: 6px;
+  }
+}
 .memory-card.flipped, .memory-card.matched {
   background: #FFFFFF;
   border-color: #818CF8;
