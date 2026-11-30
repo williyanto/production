@@ -1603,7 +1603,8 @@ class EduGameApp {
         st.locked = false;
         if (this.dom.memoryStatusPill) this.dom.memoryStatusPill.textContent = `Pasangan: ${st.matchedPairs} / ${st.pairCount}`;
         soundEngine.playCorrect();
-        soundEngine.speak(`Cocok! ${c1.item.name}!`);
+        const matchLabel = c1.item.itemWord || c1.item.itemName || 'Gambar';
+        soundEngine.speak(`Cocok! ${matchLabel}!`);
 
         if (st.matchedPairs >= st.pairCount) {
           this.addStar();
