@@ -62,6 +62,13 @@ class EduGameApp {
     this.coloringColor = '#FF595E';
     this.riddleState = null;
 
+    // Menjiplak, Urutkan Angka, Mengenal Jam
+    this.tracingIndex = 0;
+    this.tracingHasInk = false;
+    this.tracingDrawing = false;
+    this.sequenceState = null;
+    this.clockState = null;
+
     // Petunjuk (hint) & rapor belajar
     this.hintCooldown = false;
     this.stats = this.loadStats();
@@ -267,6 +274,31 @@ class EduGameApp {
       riddleOptions: document.getElementById('riddle-options'),
       btnSpeakRiddle: document.getElementById('btn-speak-riddle'),
       btnRefreshRiddle: document.getElementById('btn-refresh-riddle'),
+
+      // Menjiplak, Urutkan Angka, Mengenal Jam
+      screenTracing: document.getElementById('screen-tracing'),
+      cardTracing: document.getElementById('mode-card-tracing'),
+      tracingPrompt: document.getElementById('tracing-prompt'),
+      tracingTargetPill: document.getElementById('tracing-target-pill'),
+      tracingCanvas: document.getElementById('tracing-canvas'),
+      btnClearTracing: document.getElementById('btn-clear-tracing'),
+      btnSpeakTracing: document.getElementById('btn-speak-tracing'),
+      btnNextTracing: document.getElementById('btn-next-tracing'),
+      btnDoneTracing: document.getElementById('btn-done-tracing'),
+
+      screenSequence: document.getElementById('screen-sequence'),
+      cardSequence: document.getElementById('mode-card-sequence'),
+      sequenceRow: document.getElementById('sequence-row'),
+      sequenceOptions: document.getElementById('sequence-options'),
+      btnSpeakSequence: document.getElementById('btn-speak-sequence'),
+      btnRefreshSequence: document.getElementById('btn-refresh-sequence'),
+
+      screenClock: document.getElementById('screen-clock'),
+      cardClock: document.getElementById('mode-card-clock'),
+      clockFaceWrap: document.getElementById('clock-face-wrap'),
+      clockOptions: document.getElementById('clock-options'),
+      btnSpeakClock: document.getElementById('btn-speak-clock'),
+      btnRefreshClock: document.getElementById('btn-refresh-clock'),
 
       // Progres menu
       menuProgressLabel: document.getElementById('menu-progress-label'),
@@ -512,6 +544,24 @@ class EduGameApp {
     if (this.dom.cardRiddle) this.dom.cardRiddle.addEventListener('click', () => { soundEngine.playPop(); this.startRiddleMode(); });
     if (this.dom.btnSpeakRiddle) this.dom.btnSpeakRiddle.addEventListener('click', () => { soundEngine.playClick(); if (this.riddleState) soundEngine.speak(this.riddleState.clue); });
     if (this.dom.btnRefreshRiddle) this.dom.btnRefreshRiddle.addEventListener('click', () => { soundEngine.playClick(); this.loadRiddleRound(); });
+
+    // Mode Menjiplak Huruf & Angka
+    if (this.dom.cardTracing) this.dom.cardTracing.addEventListener('click', () => { soundEngine.playPop(); this.startTracingMode(); });
+    if (this.dom.btnClearTracing) this.dom.btnClearTracing.addEventListener('click', () => { soundEngine.playClick(); this.renderTracingGuide(); });
+    if (this.dom.btnSpeakTracing) this.dom.btnSpeakTracing.addEventListener('click', () => { soundEngine.playClick(); const ch = this.getTracingChars()[this.tracingIndex]; soundEngine.speak(`Ayo ikuti garis ${ch}`); });
+    if (this.dom.btnNextTracing) this.dom.btnNextTracing.addEventListener('click', () => { soundEngine.playClick(); this.tracingIndex = (this.tracingIndex + 1) % this.getTracingChars().length; this.renderTracingGuide(); });
+    if (this.dom.btnDoneTracing) this.dom.btnDoneTracing.addEventListener('click', () => this.finishTracing());
+    this.initTracingCanvasEvents();
+
+    // Mode Urutkan Angka
+    if (this.dom.cardSequence) this.dom.cardSequence.addEventListener('click', () => { soundEngine.playPop(); this.startSequenceMode(); });
+    if (this.dom.btnSpeakSequence) this.dom.btnSpeakSequence.addEventListener('click', () => { soundEngine.playClick(); if (this.sequenceState) soundEngine.speak(this.sequenceState.speakText); });
+    if (this.dom.btnRefreshSequence) this.dom.btnRefreshSequence.addEventListener('click', () => { soundEngine.playClick(); this.loadSequenceRound(); });
+
+    // Mode Mengenal Jam
+    if (this.dom.cardClock) this.dom.cardClock.addEventListener('click', () => { soundEngine.playPop(); this.startClockMode(); });
+    if (this.dom.btnSpeakClock) this.dom.btnSpeakClock.addEventListener('click', () => { soundEngine.playClick(); soundEngine.speak('Sekarang pukul berapa ya? Lihat jarum pendeknya!'); });
+    if (this.dom.btnRefreshClock) this.dom.btnRefreshClock.addEventListener('click', () => { soundEngine.playClick(); this.loadClockRound(); });
 
     // Level Kesulitan Matematika di Pengaturan
     document.querySelectorAll('.btn-math-level-pill').forEach(btn => {
