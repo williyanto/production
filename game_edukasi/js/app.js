@@ -48,6 +48,9 @@ class EduGameApp {
     // Penjumlahan state
     this.additionState = null;
 
+    // Pengurangan state
+    this.subtractionState = null;
+
     // Petunjuk (hint) & rapor belajar
     this.hintCooldown = false;
     this.stats = this.loadStats();
@@ -195,6 +198,17 @@ class EduGameApp {
       additionOptions: document.getElementById('addition-options'),
       btnSpeakAddition: document.getElementById('btn-speak-addition'),
       btnRefreshAddition: document.getElementById('btn-refresh-addition'),
+
+      // Pengurangan
+      screenSubtraction: document.getElementById('screen-subtraction'),
+      cardSubtraction: document.getElementById('mode-card-subtraction'),
+      subtractionPrompt: document.getElementById('subtraction-prompt'),
+      subNumA: document.getElementById('sub-num-a'),
+      subNumB: document.getElementById('sub-num-b'),
+      subtractionPlayground: document.getElementById('subtraction-playground'),
+      subtractionOptions: document.getElementById('subtraction-options'),
+      btnSpeakSubtraction: document.getElementById('btn-speak-subtraction'),
+      btnRefreshSubtraction: document.getElementById('btn-refresh-subtraction'),
 
       // Progres menu
       menuProgressLabel: document.getElementById('menu-progress-label'),
@@ -374,6 +388,26 @@ class EduGameApp {
       this.dom.btnRefreshAddition.addEventListener('click', () => {
         soundEngine.playClick();
         this.loadAdditionRound();
+      });
+    }
+
+    // Mode Pengurangan
+    if (this.dom.cardSubtraction) {
+      this.dom.cardSubtraction.addEventListener('click', () => {
+        soundEngine.playPop();
+        this.startSubtractionMode();
+      });
+    }
+    if (this.dom.btnSpeakSubtraction) {
+      this.dom.btnSpeakSubtraction.addEventListener('click', () => {
+        soundEngine.playClick();
+        if (this.subtractionState) soundEngine.speak(this.getSubtractionPromptText());
+      });
+    }
+    if (this.dom.btnRefreshSubtraction) {
+      this.dom.btnRefreshSubtraction.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.loadSubtractionRound();
       });
     }
 
@@ -667,6 +701,11 @@ class EduGameApp {
         if (!isNaN(digit) && this.additionState.options.includes(digit)) {
           this.handleAdditionChoice(digit, this.additionState.sum);
         }
+      } else if (this.currentMode === 'subtraction' && this.subtractionState) {
+        const digit = e.key === '0' ? 10 : parseInt(e.key, 10);
+        if (!isNaN(digit) && this.subtractionState.options.includes(digit)) {
+          this.handleSubtractionChoice(digit, this.subtractionState.diff);
+        }
       }
     });
   }
@@ -704,6 +743,8 @@ class EduGameApp {
       this.loadShapesRound();
     } else if (this.currentMode === 'addition') {
       this.loadAdditionRound();
+    } else if (this.currentMode === 'subtraction') {
+      this.loadSubtractionRound();
     }
   }
 
@@ -722,6 +763,7 @@ class EduGameApp {
     this.dom.screenBalloons.classList.remove('active');
     if (this.dom.screenShapes) this.dom.screenShapes.classList.remove('active');
     if (this.dom.screenAddition) this.dom.screenAddition.classList.remove('active');
+    if (this.dom.screenSubtraction) this.dom.screenSubtraction.classList.remove('active');
     if (this.dom.screenSettings) this.dom.screenSettings.classList.remove('active');
 
     if (screenName === 'menu') {
@@ -745,6 +787,9 @@ class EduGameApp {
     } else if (screenName === 'addition') {
       this.dom.screenAddition.classList.add('active');
       this.dom.screenTitle.textContent = '➕ Penjumlahan';
+    } else if (screenName === 'subtraction') {
+      this.dom.screenSubtraction.classList.add('active');
+      this.dom.screenTitle.textContent = '➖ Pengurangan';
     } else if (screenName === 'settings') {
       this.dom.screenSettings.classList.add('active');
       this.dom.screenTitle.textContent = '⚙️ Pengaturan & Kustom';
@@ -845,14 +890,14 @@ class EduGameApp {
 
   renderReport() {
     const m = this.stats.modes;
-    const total = m.spelling + m.counting + m.balloons + m.shapes + (m.addition || 0);
+    const total = m.spelling + m.counting + m.balloons + m.shapes + (m.addition || 0) + (m.subtraction || 0);
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('report-today', this.stats.days[this.dateKey()] || 0);
     set('report-streak', this.getStreak());
     set('report-total', total);
 
-    const maxMode = Math.max(1, m.spelling, m.counting, m.balloons, m.shapes, m.addition || 0);
-    ['spelling', 'counting', 'balloons', 'shapes', 'addition'].forEach(k => {
+    const maxMode = Math.max(1, m.spelling, m.counting, m.balloons, m.shapes, m.addition || 0, m.subtraction || 0);
+    ['spelling', 'counting', 'balloons', 'shapes', 'addition', 'subtraction'].forEach(k => {
       const val = m[k] || 0;
       set(`report-${k}`, val);
       const bar = document.getElementById(`report-bar-${k}`);
@@ -919,6 +964,8 @@ class EduGameApp {
       soundEngine.speak(this.getShapesPromptText());
     } else if (this.currentMode === 'addition') {
       cooldown = this.autoCountAdditionHint();
+    } else if (this.currentMode === 'subtraction') {
+      cooldown = this.autoCountSubtractionHint();
     }
 
     setTimeout(() => { this.hintCooldown = false; }, cooldown);
@@ -1181,6 +1228,156 @@ class EduGameApp {
         this.showCelebrationModal(
           'Hebat Penjumlahannya! ➕',
           `Benar! <b>${a} + ${b} = ${correctNum}</b>!`
+        );
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE PENGURANGAN (1–10)
+  // ==========================================
+  startSubtractionMode() {
+    this.switchScreen('subtraction');
+    this.loadSubtractionRound();
+  }
+
+  getSubtractionPromptText() {
+    if (!this.subtractionState) return '';
+    const { a, b } = this.subtractionState;
+    return `${a} dikurangi ${b} sama dengan berapa?`;
+  }
+
+  loadSubtractionRound() {
+    const a = Math.floor(Math.random() * 9) + 2; // 2..10
+    const b = Math.floor(Math.random() * (a - 1)) + 1; // 1..(a-1)
+    const diff = a - b; // 1..9
+    const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
+
+    // Buat 3 pilihan angka unik di sekitar jawaban benar
+    const opts = new Set([diff]);
+    let guard = 0;
+    while (opts.size < 3 && guard++ < 50) {
+      const delta = Math.floor(Math.random() * 5) - 2;
+      const cand = diff + delta;
+      if (cand >= 1 && cand <= 9) opts.add(cand);
+    }
+    while (opts.size < 3) {
+      opts.add(Math.floor(Math.random() * 9) + 1);
+    }
+    const options = [...opts].sort((x, y) => x - y);
+
+    this.subtractionState = { a, b, diff, item, options, tappedSet: new Set() };
+
+    if (this.dom.subtractionPrompt) this.dom.subtractionPrompt.textContent = `Berapa ${a} - ${b}?`;
+    if (this.dom.subNumA) this.dom.subNumA.textContent = a;
+    if (this.dom.subNumB) this.dom.subNumB.textContent = b;
+
+    if (this.dom.subtractionPlayground) {
+      this.dom.subtractionPlayground.innerHTML = '';
+      for (let i = 0; i < a; i++) {
+        const isRemoved = i >= diff;
+        const el = document.createElement('div');
+        el.className = isRemoved
+          ? 'counting-item subtraction-item removed'
+          : 'counting-item subtraction-item';
+        el.innerHTML = item.svg;
+        if (!isRemoved) {
+          const idx = i + 1;
+          el.addEventListener('click', () => this.handleSubtractionItemTap(el, idx));
+        } else {
+          el.title = 'Sudah diambil';
+        }
+        this.dom.subtractionPlayground.appendChild(el);
+      }
+    }
+
+    if (this.dom.subtractionOptions) {
+      this.dom.subtractionOptions.innerHTML = '';
+      options.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-number-choice subtraction-choice';
+        const dots = '●'.repeat(num);
+        btn.innerHTML = `
+          <span class="choice-num">${num}</span>
+          <span class="choice-dots">${dots}</span>
+        `;
+        btn.addEventListener('click', () => this.handleSubtractionChoice(num, diff));
+        this.dom.subtractionOptions.appendChild(btn);
+      });
+    }
+
+    const speakText = this.getSubtractionPromptText();
+    this.renderMascot('happy', `Ayo hitung sisa ${a} - ${b}! Sentuh gambar yang tersisa ya! ➖`);
+    soundEngine.speak(speakText);
+  }
+
+  handleSubtractionItemTap(itemEl, index) {
+    if (!this.subtractionState) return;
+    const { tappedSet } = this.subtractionState;
+    if (!tappedSet.has(index)) {
+      tappedSet.add(index);
+      itemEl.classList.add('tapped');
+      const tag = document.createElement('span');
+      tag.className = 'counting-tag';
+      tag.textContent = tappedSet.size;
+      itemEl.appendChild(tag);
+
+      soundEngine.playCountNote(tappedSet.size);
+      const indonesianNumbers = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh'];
+      const spokenNum = indonesianNumbers[tappedSet.size - 1] || `${tappedSet.size}`;
+      soundEngine.speak(spokenNum);
+    } else {
+      soundEngine.playPop();
+    }
+  }
+
+  autoCountSubtractionHint() {
+    if (!this.subtractionState) return 1000;
+    const items = [...this.dom.subtractionPlayground.querySelectorAll('.subtraction-item:not(.removed)')];
+    this.subtractionState.tappedSet.clear();
+    items.forEach(it => {
+      it.classList.remove('tapped');
+      const tag = it.querySelector('.counting-tag');
+      if (tag) tag.remove();
+    });
+
+    const { a, b, diff } = this.subtractionState;
+    this.renderMascot('happy', 'Ayo hitung sisa benda bersama Ciko! 👆');
+    const step = 750;
+    items.forEach((it, i) => {
+      setTimeout(() => {
+        if (this.currentMode !== 'subtraction' || !it.isConnected || this.dom.celebrationOverlay.classList.contains('active')) return;
+        this.handleSubtractionItemTap(it, i + 1);
+        if (i === items.length - 1) {
+          this.renderMascot('cheer', `${a} - ${b} = ${diff}! Ayo pilih angka ${diff}! ➖`);
+        }
+      }, 300 + i * step);
+    });
+    return 300 + items.length * step;
+  }
+
+  handleSubtractionChoice(selectedNum, correctNum) {
+    if (this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (selectedNum === correctNum) {
+      const { a, b } = this.subtractionState;
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+
+      this.renderMascot('cheer', `Hebat sekali! ${a} - ${b} = ${correctNum}! 🥳`);
+      soundEngine.speak(`Pintar! ${a} dikurangi ${b} sama dengan ${correctNum}!`);
+
+      if (this.pendingClownReward) {
+        this.showCelebrationModal(
+          '🎪 REWARD BINTANG TERCAPAI! 🎪',
+          `Horeee! Kamu berhasil mengumpulkan <b>${this.stars}</b> Bintang! Tekan Lanjut untuk menonton Badut Berjoget Ceria! 🎉`
+        );
+      } else {
+        this.showCelebrationModal(
+          'Hebat Pengurangannya! ➖',
+          `Benar! <b>${a} - ${b} = ${correctNum}</b>!`
         );
       }
     } else {
@@ -1602,7 +1799,8 @@ class EduGameApp {
       counting: '#screen-counting .counting-box',
       balloons: '#screen-balloons .balloons-box',
       shapes: '#screen-shapes .shapes-box',
-      addition: '#screen-addition .addition-box'
+      addition: '#screen-addition .addition-box',
+      subtraction: '#screen-subtraction .subtraction-box'
     };
     const activeBox = boxSelectors[this.currentMode] ? document.querySelector(boxSelectors[this.currentMode]) : null;
     

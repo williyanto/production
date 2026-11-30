@@ -101,6 +101,15 @@
             <p class="mode-desc">Hitung &amp; gabungkan benda-benda lucu bersama Ciko!</p>
             <span class="mode-badge-btn" style="background: #F97316;">Mulai Tambah ➕</span>
           </div>
+
+          <!-- Card Belajar Pengurangan -->
+          <div id="mode-card-subtraction" class="mode-card subtraction">
+            <span class="mode-tag-pill" style="background: #E0F2FE; color: #0369A1;">🆕 Kurang 1–10</span>
+            <div class="mode-icon-wrapper">➖</div>
+            <h2 class="mode-title" style="color: #0284C7;">Pengurangan</h2>
+            <p class="mode-desc">Ambil benda lucu &amp; hitung sisanya bersama Ciko!</p>
+            <span class="mode-badge-btn" style="background: #0EA5E9;">Mulai Kurang ➖</span>
+          </div>
         </div>
       </section>
 
@@ -301,6 +310,51 @@
               <span>Dengarkan</span>
             </button>
             <button id="btn-refresh-addition" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span>
+              <span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4d. SCREEN: BELAJAR PENGURANGAN -->
+      <section id="screen-subtraction" class="screen">
+        <div class="subtraction-box">
+          <div class="counting-header">
+            <h2 id="subtraction-prompt" class="counting-prompt">Berapa 5 - 2?</h2>
+            <div id="subtraction-equation-badge" class="subtraction-equation-badge">
+              <span id="sub-num-a">5</span>
+              <span class="sub-op">-</span>
+              <span id="sub-num-b">2</span>
+              <span class="sub-op">=</span>
+              <span class="sub-q">?</span>
+            </div>
+          </div>
+
+          <!-- Visual Subtraction Playground -->
+          <div id="subtraction-playground" class="subtraction-playground">
+            <!-- Dynamic items (remaining + taken-away) -->
+          </div>
+
+          <!-- Number Options Row -->
+          <div id="subtraction-options" class="number-options-row">
+            <!-- Dynamic 3 choice buttons -->
+          </div>
+
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span>
+              <span>Kembali</span>
+            </button>
+            <button id="btn-hint-subtraction" class="btn-action-pill btn-hint" title="Hitung Sisa Bersama Ciko">
+              <span class="btn-icon-emoji">💡</span>
+              <span>Hitung Sisa</span>
+            </button>
+            <button id="btn-speak-subtraction" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span>
+              <span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-subtraction" class="btn-action-pill btn-secondary" title="Soal Baru">
               <span class="btn-icon-emoji">🔄</span>
               <span>Soal Baru</span>
             </button>
@@ -533,6 +587,7 @@
           <div class="report-mode"><span>🎈 Balon</span><div class="report-bar"><i id="report-bar-balloons"></i></div><b id="report-balloons">0</b></div>
           <div class="report-mode"><span>🎨 Bentuk</span><div class="report-bar"><i id="report-bar-shapes"></i></div><b id="report-shapes">0</b></div>
           <div class="report-mode"><span>➕ Tambah</span><div class="report-bar"><i id="report-bar-addition"></i></div><b id="report-addition">0</b></div>
+          <div class="report-mode"><span>➖ Kurang</span><div class="report-bar"><i id="report-bar-subtraction"></i></div><b id="report-subtraction">0</b></div>
         </div>
         <p class="report-subtitle">Aktivitas 7 hari terakhir</p>
         <div class="report-week" id="report-week"></div>

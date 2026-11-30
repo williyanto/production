@@ -2755,11 +2755,11 @@ html, body {
   .addition-item { width: clamp(38px, 11vw, 52px); height: clamp(38px, 11vw, 52px); }
 }
 
-/* Mobile Lanskap: 5 kolom seimbang tanpa memotong kartu ke-5 (Penjumlahan) */
+/* Mobile Lanskap: 6 kolom seimbang tanpa memotong kartu */
 @media (max-height: 520px) and (orientation: landscape) {
   .mode-cards-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
   }
   .mode-card {
     min-width: 0;
@@ -2777,4 +2777,122 @@ html, body {
   .mode-icon-wrapper { width: 38px; height: 38px; min-width: 38px; font-size: 20px; }
   .mode-title, .mode-card .mode-title { font-size: 12.5px; margin-bottom: 3px; }
   .mode-badge-btn { padding: 3px 8px; font-size: 10.5px; white-space: nowrap; }
+}
+
+/* ==========================================================================
+   v6 — MODE PENGURANGAN (SUBTRACTION)
+   ========================================================================== */
+.mode-card.subtraction {
+  border-color: #BAE6FD;
+  border-bottom: 8px solid #0EA5E9;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.18);
+}
+.mode-card.subtraction:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 30px rgba(14, 165, 233, 0.28);
+}
+.mode-card.subtraction .mode-icon-wrapper { background: #F0F9FF; }
+
+.subtraction-box {
+  background: #FFFFFF;
+  border-radius: 36px;
+  padding: clamp(16px, 2.5vh, 26px) clamp(20px, 3.2vw, 36px);
+  width: 100%;
+  max-width: 920px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.09), 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 5px solid #BAE6FD;
+  border-bottom: 10px solid #38BDF8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  min-height: min(clamp(420px, 66vh, 560px), 100%);
+}
+
+.subtraction-equation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #F0F9FF;
+  border: 2.5px solid #7DD3FC;
+  border-radius: var(--radius-pill);
+  padding: 5px 20px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0369A1;
+}
+.subtraction-equation-badge .sub-op { color: #0EA5E9; }
+.subtraction-equation-badge .sub-q {
+  background: #0EA5E9;
+  color: #FFFFFF;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.subtraction-playground {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8vw, 14px);
+  width: 100%;
+  padding: 16px;
+  background: #F8FCFF;
+  border: 2.5px dashed #7DD3FC;
+  border-radius: 22px;
+  margin: 10px 0;
+  min-height: 165px;
+}
+
+.subtraction-item.removed {
+  opacity: 0.42;
+  filter: grayscale(0.55);
+  border: 2px dashed #F87171;
+  background: #FEF2F2;
+  transform: scale(0.92);
+  cursor: default;
+}
+.subtraction-item.removed::after {
+  content: '✕';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+}
+
+.btn-number-choice.subtraction-choice {
+  border-color: #38BDF8;
+  border-bottom-color: #0284C7;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.18);
+}
+.btn-number-choice.subtraction-choice:hover { background: #F0F9FF; }
+.btn-number-choice.subtraction-choice .choice-num { color: #075985; }
+.btn-number-choice.subtraction-choice .choice-dots { color: #0EA5E9; }
+
+@media (max-width: 680px) {
+  .subtraction-box {
+    padding: 12px;
+    border-radius: 24px;
+    border-width: 4px;
+    border-bottom-width: 8px;
+  }
+  .subtraction-equation-badge { font-size: 17px; padding: 4px 14px; }
+  .subtraction-equation-badge .sub-q { width: 25px; height: 25px; font-size: 15px; }
+  .subtraction-playground { padding: 10px; gap: 8px; min-height: 130px; }
 }
