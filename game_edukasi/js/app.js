@@ -2094,11 +2094,18 @@ class EduGameApp {
     ctx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
     ctx.restore();
 
-    // Siapkan offscreen mask huruf/angka (zona toleransi) & offscreen ink canvas
+    // Siapkan offscreen mask:
+    // 1) tracingMaskCanvas = garis tipis (untuk mengukur bentuk terjiplak sekali jalan)
+    // 2) tracingTolCanvas = zona toleransi lebar (untuk cek agar coretan tidak keluar jauh)
     if (!this.tracingMaskCanvas) {
       this.tracingMaskCanvas = document.createElement('canvas');
       this.tracingMaskCanvas.width = canvas.width;
       this.tracingMaskCanvas.height = canvas.height;
+    }
+    if (!this.tracingTolCanvas) {
+      this.tracingTolCanvas = document.createElement('canvas');
+      this.tracingTolCanvas.width = canvas.width;
+      this.tracingTolCanvas.height = canvas.height;
     }
     if (!this.tracingInkCanvas) {
       this.tracingInkCanvas = document.createElement('canvas');
@@ -2112,13 +2119,25 @@ class EduGameApp {
     mCtx.font = '900 175px system-ui, sans-serif';
     mCtx.textAlign = 'center';
     mCtx.textBaseline = 'middle';
-    mCtx.fillStyle = '#000000';
-    mCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
-    mCtx.lineWidth = 22;
+    mCtx.lineWidth = 10;
     mCtx.lineJoin = 'round';
     mCtx.strokeStyle = '#000000';
     mCtx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
     mCtx.restore();
+
+    const tCtx = this.tracingTolCanvas.getContext('2d');
+    tCtx.clearRect(0, 0, canvas.width, canvas.height);
+    tCtx.save();
+    tCtx.font = '900 175px system-ui, sans-serif';
+    tCtx.textAlign = 'center';
+    tCtx.textBaseline = 'middle';
+    tCtx.fillStyle = '#000000';
+    tCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    tCtx.lineWidth = 34;
+    tCtx.lineJoin = 'round';
+    tCtx.strokeStyle = '#000000';
+    tCtx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
+    tCtx.restore();
 
     const iCtx = this.tracingInkCanvas.getContext('2d');
     iCtx.clearRect(0, 0, canvas.width, canvas.height);
