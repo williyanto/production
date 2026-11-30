@@ -101,6 +101,9 @@ class EduGameApp {
       albumOverlay: document.getElementById('album-overlay'),
       stickersGrid: document.getElementById('stickers-grid'),
       btnInfo: document.getElementById('btn-info'),
+      btnAbout: document.getElementById('btn-about'),
+      aboutOverlay: document.getElementById('about-overlay'),
+      btnCloseAbout: document.getElementById('btn-close-about'),
       btnCloseInfo: document.getElementById('btn-close-info'),
       infoOverlay: document.getElementById('info-overlay'),
       btnResetStars: document.getElementById('btn-reset-stars'),
@@ -326,6 +329,23 @@ class EduGameApp {
         soundEngine.playClick();
         this.renderReport();
         this.dom.infoOverlay.classList.add('active');
+      });
+    }
+    if (this.dom.btnAbout && this.dom.aboutOverlay) {
+      this.dom.btnAbout.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.dom.aboutOverlay.classList.add('active');
+      });
+    }
+    if (this.dom.btnCloseAbout && this.dom.aboutOverlay) {
+      this.dom.btnCloseAbout.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.dom.aboutOverlay.classList.remove('active');
+      });
+      this.dom.aboutOverlay.addEventListener('click', (e) => {
+        if (e.target === this.dom.aboutOverlay) {
+          this.dom.aboutOverlay.classList.remove('active');
+        }
       });
     }
 
