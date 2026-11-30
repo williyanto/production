@@ -2145,7 +2145,7 @@ class EduGameApp {
     const strokeSegment = (targetCtx, x1, y1, x2, y2) => {
       targetCtx.beginPath();
       targetCtx.moveTo(x1, y1);
-      targetCtx.lineWidth = 15;
+      targetCtx.lineWidth = 18;
       targetCtx.lineCap = 'round';
       targetCtx.lineJoin = 'round';
       targetCtx.strokeStyle = '#E11D48';
@@ -2190,32 +2190,36 @@ class EduGameApp {
 
   evaluateTracingAccuracy() {
     const canvas = this.dom.tracingCanvas;
-    if (!canvas || !this.tracingMaskCanvas || !this.tracingInkCanvas) {
+    if (!canvas || !this.tracingMaskCanvas || !this.tracingTolCanvas || !this.tracingInkCanvas) {
       return { coverage: 0, precision: 0, inkCount: 0 };
     }
     const w = canvas.width;
     const h = canvas.height;
     const maskData = this.tracingMaskCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const tolData = this.tracingTolCanvas.getContext('2d').getImageData(0, 0, w, h).data;
     const inkData = this.tracingInkCanvas.getContext('2d').getImageData(0, 0, w, h).data;
 
     let guideCount = 0;
     let inkCount = 0;
-    let overlapCount = 0;
+    let hitGuideCount = 0;
+    let hitTolCount = 0;
 
     // Sampling tiap 2px untuk performa instan
     for (let y = 0; y < h; y += 2) {
       for (let x = 0; x < w; x += 2) {
         const alphaIdx = (y * w + x) * 4 + 3;
         const inGuide = maskData[alphaIdx] > 40;
+        const inTol = tolData[alphaIdx] > 40;
         const inInk = inkData[alphaIdx] > 40;
         if (inGuide) guideCount++;
         if (inInk) inkCount++;
-        if (inGuide && inInk) overlapCount++;
+        if (inGuide && inInk) hitGuideCount++;
+        if (inTol && inInk) hitTolCount++;
       }
     }
 
-    const coverage = guideCount > 0 ? overlapCount / guideCount : 0;
-    const precision = inkCount > 0 ? overlapCount / inkCount : 0;
+    const coverage = guideCount > 0 ? hitGuideCount / guideCount : 0;
+    const precision = inkCount > 0 ? hitTolCount / inkCount : 0;
     return { coverage, precision, inkCount };
   }
 
@@ -2225,15 +2229,15 @@ class EduGameApp {
     const ch = this.getTracingChars()[this.tracingIndex % this.getTracingChars().length];
 
     if (this.dom.tracingTargetPill) {
-      const pct = Math.min(100, Math.round(coverage * 100));
+      const pct = Math.min(100, Math.round((coverage / 0.36) * 100));
       this.dom.tracingTargetPill.textContent = `${ch} · ${pct}%`;
     }
 
-    // Koreksi otomatis saat garis sudah cukup penuh dan rapi
+    // Koreksi otomatis: cukup sekali jiplak membentuk huruf/angka langsung lulus
     if (isAuto) {
-      if (coverage >= 0.56 && precision >= 0.45) {
+      if (coverage >= 0.34 && precision >= 0.48) {
         this.completeTracingSuccess(ch);
-      } else if (inkCount > 180 && precision < 0.35) {
+      } else if (inkCount > 160 && precision < 0.38) {
         this.renderMascot('motivate', `Coretan keluar garis ${ch} ya! Tekan Ulangi lalu ikuti garis putus-putus pelan-pelan! ✍️`);
         soundEngine.speak(`Ups, keluar garis! Tekan ulangi dan ikuti garis ${ch} pelan-pelan ya.`);
       }
@@ -2241,7 +2245,7 @@ class EduGameApp {
     }
 
     // Saat tombol "Selesai!" diklik manual
-    if (coverage >= 0.42 && precision >= 0.42) {
+    if (coverage >= 0.24 && precision >= 0.42) {
       this.completeTracingSuccess(ch);
     } else if (precision < 0.42) {
       this.triggerGentleEncouragement();
@@ -2249,8 +2253,8 @@ class EduGameApp {
       soundEngine.speak(`Belum mirip ${ch}! Tekan ulangi dan ikuti garis putus-putusnya ya.`);
     } else {
       this.triggerGentleEncouragement();
-      this.renderMascot('motivate', `Garis ${ch} belum penuh! Yuk tebalkan bagian yang masih kosong! ✍️`);
-      soundEngine.speak(`Garis ${ch} belum penuh! Yuk tebalkan bagian yang masih kosong!`);
+      this.renderMascot('motivate', `Bentuk ${ch} belum lengkap! Yuk teruskan sedikit lagi! ✍️`);
+      soundEngine.speak(`Bentuk ${ch} belum lengkap! Yuk teruskan sedikit lagi!`);
     }
   }
 
