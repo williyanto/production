@@ -3388,3 +3388,110 @@ html, body {
 @media (max-width: 680px) {
   .math-level-grid { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* ==========================================================================
+   v8 — 3 MODE BARU (MENJIPLAK, URUTKAN ANGKA, MENGENAL JAM)
+   ========================================================================== */
+.mode-card.tracing { border-color: #FECDD3; border-bottom: 8px solid #F43F5E; box-shadow: 0 10px 24px rgba(244, 63, 94, 0.18); }
+.mode-card.tracing:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(244, 63, 94, 0.28); }
+.mode-card.tracing .mode-icon-wrapper { background: #FFF1F2; }
+
+.mode-card.sequence { border-color: #99F6E4; border-bottom: 8px solid #14B8A6; box-shadow: 0 10px 24px rgba(20, 184, 166, 0.18); }
+.mode-card.sequence:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(20, 184, 166, 0.28); }
+.mode-card.sequence .mode-icon-wrapper { background: #F0FDFA; }
+
+.mode-card.clock { border-color: #FEF08A; border-bottom: 8px solid #EAB308; box-shadow: 0 10px 24px rgba(234, 179, 8, 0.18); }
+.mode-card.clock:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(234, 179, 8, 0.28); }
+.mode-card.clock .mode-icon-wrapper { background: #FEFCE8; }
+
+.tracing-box { border-color: #FECDD3; border-bottom-color: #F43F5E; }
+.sequence-box { border-color: #99F6E4; border-bottom-color: #14B8A6; }
+.clock-box { border-color: #FEF08A; border-bottom-color: #EAB308; }
+
+.tracing-canvas-wrap {
+  width: 100%;
+  max-width: 340px;
+  background: #FFFDFD;
+  border: 3px dashed #FDA4AF;
+  border-radius: 24px;
+  padding: 8px;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#tracing-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  border-radius: 16px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sequence-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: #F0FDFA;
+  border: 2.5px dashed #5EEAD4;
+  border-radius: 24px;
+  padding: 18px 12px;
+  margin: 12px 0;
+}
+.sequence-tile {
+  width: clamp(54px, 13vw, 76px);
+  height: clamp(54px, 13vw, 76px);
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 3px solid #99F6E4;
+  border-bottom: 6px solid #14B8A6;
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 900;
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sequence-tile.missing {
+  background: #CCFBF1;
+  border-style: dashed;
+  border-color: #0D9488;
+  color: #0F766E;
+}
+
+.clock-face-wrap {
+  margin: 8px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.clock-face-wrap svg {
+  width: clamp(160px, 34vh, 220px);
+  height: clamp(160px, 34vh, 220px);
+  filter: drop-shadow(0 8px 18px rgba(234, 179, 8, 0.22));
+}
+.clock-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.btn-clock-choice {
+  padding: 12px 22px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 3px solid #FDE047;
+  border-bottom: 6px solid #CA8A04;
+  font-size: 18px;
+  font-weight: 800;
+  color: #854D0E;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.btn-clock-choice:hover { background: #FEFCE8; transform: translateY(-2px); }
+.btn-clock-choice:active { transform: scale(0.95); }

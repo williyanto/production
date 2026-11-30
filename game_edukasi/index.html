@@ -155,6 +155,33 @@
             <p class="mode-desc">Dengarkan petunjuk Ciko &amp; tebak gambarnya!</p>
             <span class="mode-badge-btn" style="background: #A855F7;">Tebak Yuk 🕵️</span>
           </div>
+
+          <!-- Card Menjiplak Huruf & Angka -->
+          <div id="mode-card-tracing" class="mode-card tracing">
+            <span class="mode-tag-pill" style="background: #FFE4E6; color: #BE123C;">✍️ Menulis</span>
+            <div class="mode-icon-wrapper">✍️</div>
+            <h2 class="mode-title" style="color: #E11D48;">Menjiplak</h2>
+            <p class="mode-desc">Ikuti garis huruf &amp; angka dengan jarimu!</p>
+            <span class="mode-badge-btn" style="background: #F43F5E;">Mulai Tulis ✍️</span>
+          </div>
+
+          <!-- Card Urutkan Angka -->
+          <div id="mode-card-sequence" class="mode-card sequence">
+            <span class="mode-tag-pill" style="background: #CCFBF1; color: #0F766E;">🔢 Urutan</span>
+            <div class="mode-icon-wrapper">🔢</div>
+            <h2 class="mode-title" style="color: #0D9488;">Urutkan Angka</h2>
+            <p class="mode-desc">Lengkapi angka yang hilang secara berurutan!</p>
+            <span class="mode-badge-btn" style="background: #14B8A6;">Urutkan 🔢</span>
+          </div>
+
+          <!-- Card Mengenal Jam -->
+          <div id="mode-card-clock" class="mode-card clock">
+            <span class="mode-tag-pill" style="background: #FEF9C3; color: #A16207;">🕒 Waktu</span>
+            <div class="mode-icon-wrapper">🕒</div>
+            <h2 class="mode-title" style="color: #CA8A04;">Mengenal Jam</h2>
+            <p class="mode-desc">Tebak jam berapa yang ditunjukkan jarum jam!</p>
+            <span class="mode-badge-btn" style="background: #EAB308;">Lihat Jam 🕒</span>
+          </div>
         </div>
       </section>
 
@@ -549,6 +576,86 @@
         </div>
       </section>
 
+      <!-- 4j. SCREEN: MENJIPLAK HURUF & ANGKA -->
+      <section id="screen-tracing" class="screen">
+        <div class="extra-game-box tracing-box">
+          <div class="counting-header">
+            <h2 id="tracing-prompt" class="counting-prompt">Ikuti garis huruf A dengan jarimu! ✍️</h2>
+            <span id="tracing-target-pill" class="extra-status-pill">Huruf A</span>
+          </div>
+          <div class="tracing-canvas-wrap">
+            <canvas id="tracing-canvas" width="320" height="240"></canvas>
+          </div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-clear-tracing" class="btn-action-pill btn-secondary" title="Hapus Coretan">
+              <span class="btn-icon-emoji">🧹</span><span>Ulangi</span>
+            </button>
+            <button id="btn-speak-tracing" class="btn-action-pill" title="Dengarkan">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-next-tracing" class="btn-action-pill btn-secondary" title="Ganti Huruf/Angka">
+              <span class="btn-icon-emoji">🔄</span><span>Ganti</span>
+            </button>
+            <button id="btn-done-tracing" class="btn-action-pill btn-hint" title="Selesai Menjiplak">
+              <span class="btn-icon-emoji">⭐</span><span>Selesai!</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4k. SCREEN: URUTKAN ANGKA -->
+      <section id="screen-sequence" class="screen">
+        <div class="extra-game-box sequence-box">
+          <div class="counting-header">
+            <h2 id="sequence-prompt" class="counting-prompt">Angka berapa yang hilang? 🔢</h2>
+          </div>
+          <div id="sequence-row" class="sequence-row"></div>
+          <div id="sequence-options" class="number-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-sequence" class="btn-action-pill btn-hint" title="Petunjuk">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-speak-sequence" class="btn-action-pill" title="Dengarkan Urutan">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-sequence" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4l. SCREEN: MENGENAL JAM -->
+      <section id="screen-clock" class="screen">
+        <div class="extra-game-box clock-box">
+          <div class="counting-header">
+            <h2 id="clock-prompt" class="counting-prompt">Sekarang pukul berapa ya? 🕒</h2>
+          </div>
+          <div id="clock-face-wrap" class="clock-face-wrap"></div>
+          <div id="clock-options" class="clock-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button id="btn-hint-clock" class="btn-action-pill btn-hint" title="Petunjuk">
+              <span class="btn-icon-emoji">💡</span><span>Petunjuk</span>
+            </button>
+            <button id="btn-speak-clock" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-clock" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- 5. SCREEN: PENGATURAN & KUSTOMISASI (HALAMAN TERPISAH) -->
       <section id="screen-settings" class="screen">
         <div class="settings-box">
@@ -812,6 +919,9 @@
           <div class="report-mode"><span>🧩 Pola</span><div class="report-bar"><i id="report-bar-pattern"></i></div><b id="report-pattern">0</b></div>
           <div class="report-mode"><span>🖍️ Mewarnai</span><div class="report-bar"><i id="report-bar-coloring"></i></div><b id="report-coloring">0</b></div>
           <div class="report-mode"><span>🕵️ Tebak</span><div class="report-bar"><i id="report-bar-riddle"></i></div><b id="report-riddle">0</b></div>
+          <div class="report-mode"><span>✍️ Menjiplak</span><div class="report-bar"><i id="report-bar-tracing"></i></div><b id="report-tracing">0</b></div>
+          <div class="report-mode"><span>🔢 Urutan</span><div class="report-bar"><i id="report-bar-sequence"></i></div><b id="report-sequence">0</b></div>
+          <div class="report-mode"><span>🕒 Jam</span><div class="report-bar"><i id="report-bar-clock"></i></div><b id="report-clock">0</b></div>
         </div>
         <p class="report-subtitle">Aktivitas 7 hari terakhir</p>
         <div class="report-week" id="report-week"></div>
