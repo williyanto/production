@@ -3429,6 +3429,48 @@ html, body {
   cursor: crosshair;
 }
 
+.tracing-brush-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.tracing-brush-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #9F1239;
+}
+.btn-brush-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #FECDD3;
+  border-bottom: 4px solid #FDA4AF;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #881337;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+.btn-brush-size:hover { background: #FFF1F2; }
+.btn-brush-size.active {
+  background: #FFE4E6;
+  border-color: #F43F5E;
+  border-bottom-color: #E11D48;
+  transform: translateY(-1px);
+}
+.brush-dot {
+  display: inline-block;
+  border-radius: 50%;
+  background: #E11D48;
+  flex-shrink: 0;
+}
+
 .sequence-row {
   display: flex;
   flex-wrap: wrap;

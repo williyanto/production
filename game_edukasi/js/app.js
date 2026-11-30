@@ -66,6 +66,7 @@ class EduGameApp {
     this.tracingIndex = 0;
     this.tracingHasInk = false;
     this.tracingDrawing = false;
+    this.tracingBrushSize = 26;
     this.tracingMaskCanvas = null;
     this.tracingInkCanvas = null;
     this.tracingCompleted = false;
@@ -554,6 +555,13 @@ class EduGameApp {
     if (this.dom.btnSpeakTracing) this.dom.btnSpeakTracing.addEventListener('click', () => { soundEngine.playClick(); const ch = this.getTracingChars()[this.tracingIndex]; soundEngine.speak(`Ayo ikuti garis ${ch}`); });
     if (this.dom.btnNextTracing) this.dom.btnNextTracing.addEventListener('click', () => { soundEngine.playClick(); this.tracingIndex = (this.tracingIndex + 1) % this.getTracingChars().length; this.renderTracingGuide(); });
     if (this.dom.btnDoneTracing) this.dom.btnDoneTracing.addEventListener('click', () => this.finishTracing());
+    document.querySelectorAll('.btn-brush-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.tracingBrushSize = parseInt(btn.getAttribute('data-size'), 10) || 26;
+        document.querySelectorAll('.btn-brush-size').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
     this.initTracingCanvasEvents();
 
     // Mode Urutkan Angka
@@ -2164,7 +2172,7 @@ class EduGameApp {
     const strokeSegment = (targetCtx, x1, y1, x2, y2) => {
       targetCtx.beginPath();
       targetCtx.moveTo(x1, y1);
-      targetCtx.lineWidth = 28;
+      targetCtx.lineWidth = this.tracingBrushSize || 26;
       targetCtx.lineCap = 'round';
       targetCtx.lineJoin = 'round';
       targetCtx.strokeStyle = '#E11D48';
