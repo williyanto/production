@@ -256,7 +256,7 @@
     // ------------------------------------------------------------------
 
     function kelasTema(a) {
-        const kartuDasar = 'transition-all duration-300 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
+        const kartuDasar = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3.5 sm:px-4 sm:pt-3 sm:pb-4 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
         const ikonPath = {
             lulus: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
             gagal: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -278,7 +278,7 @@
             pesanGagal: ['text-rose-600', 'dark:text-rose-400'],
             pesanEstimasi: [`text-${a}-600`, `dark:text-${a}-300`],
             pesanNetral: ['text-slate-500', 'dark:text-slate-400'],
-            pesanDasar: 'text-center text-xs sm:text-[13px] font-bold leading-snug min-h-0 transition-colors duration-300 mt-1',
+            pesanDasar: 'text-center text-[11px] sm:text-xs font-bold leading-snug min-h-0 transition-colors duration-300 mt-1.5',
             kartu: {
                 netral: `${kartuDasar} bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50`,
                 lulus: `${kartuDasar} bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-500/25 shadow-lg shadow-emerald-100/30 dark:shadow-none`,
