@@ -134,7 +134,7 @@
         return { lulus, selisih, persen: (selisih / batas) * 100, rasio: hasil / batas, jenis };
     }
 
-    /** Teks margin singkat, contoh: "Margin 8.17% di bawah batas maks (Δ 0.0125 Ω/km)". */
+    /** Teks margin singkat, contoh: "Margin 8.17% (Δ 0.0125 Ω/km)". */
     function teksMargin(m, satuan, desimal) {
         if (!m) return '';
         const d = fmt(m.selisih, desimal);
@@ -142,12 +142,12 @@
         const sat = satuan ? ` ${satuan}` : '';
         if (m.jenis === 'min') {
             return m.lulus
-                ? `Margin ${p}% di atas batas min (Δ ${d}${sat})`
-                : `Kurang ${p}% dari batas min (Δ ${d}${sat})`;
+                ? `Margin +${p}% (Δ ${d}${sat})`
+                : `Kurang ${p}% (Δ ${d}${sat})`;
         }
         return m.lulus
-            ? `Margin ${p}% di bawah batas maks (Δ ${d}${sat})`
-            : `Melebihi batas maks ${p}% (Δ ${d}${sat})`;
+            ? `Margin ${p}% (Δ ${d}${sat})`
+            : `Lebih ${p}% (Δ ${d}${sat})`;
     }
 
     /** Teks margin sangat singkat untuk kotak kecil, contoh "−8.2%" / "+3.1%". */
@@ -173,7 +173,7 @@
             '<div class="relative h-1 w-full rounded-full bg-slate-200/80 dark:bg-slate-700/60 overflow-hidden">' +
             '<div data-bar class="h-full rounded-full transition-all duration-300" style="width:0%"></div>' +
             '</div>' +
-            '<p data-teks class="text-[9px] font-medium mt-0.5 leading-tight text-slate-500 dark:text-slate-400"></p>';
+            '<p data-teks class="text-[8.5px] sm:text-[9px] font-medium mt-0.5 leading-tight text-slate-500 dark:text-slate-400 truncate"></p>';
         wadah.insertBefore(el, sebelum || null);
         const bar = el.querySelector('[data-bar]');
         const teks = el.querySelector('[data-teks]');
@@ -187,8 +187,8 @@
                 bar.style.width = lebar.toFixed(1) + '%';
                 bar.className = 'h-full rounded-full transition-all duration-300 ' +
                     (m.lulus ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-rose-500 dark:bg-rose-400');
-                teks.textContent = `${teksMargin(m, satuan, desimal)} · ${(m.rasio * 100).toFixed(1)}% dari batas`;
-                teks.className = 'text-[9px] font-medium mt-0.5 leading-tight text-slate-500 dark:text-slate-400';
+                teks.textContent = `${teksMargin(m, satuan, desimal)} · ${(m.rasio * 100).toFixed(1)}% batas`;
+                teks.className = 'text-[8.5px] sm:text-[9px] font-medium mt-0.5 leading-tight text-slate-500 dark:text-slate-400 truncate';
                 el.classList.remove('hidden');
             },
             sembunyikan() {
@@ -256,7 +256,7 @@
     // ------------------------------------------------------------------
 
     function kelasTema(a) {
-        const kartuDasar = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3.5 sm:px-4 sm:pt-3 sm:pb-4 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
+        const kartuDasar = 'transition-all duration-300 rounded-2xl px-3.5 pt-2 pb-2.5 sm:px-4 sm:pt-3 sm:pb-3.5 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
         const ikonPath = {
             lulus: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
             gagal: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -278,7 +278,7 @@
             pesanGagal: ['text-rose-600', 'dark:text-rose-400'],
             pesanEstimasi: [`text-${a}-600`, `dark:text-${a}-300`],
             pesanNetral: ['text-slate-500', 'dark:text-slate-400'],
-            pesanDasar: 'text-center text-[11px] sm:text-xs font-bold leading-snug min-h-0 transition-colors duration-300 mt-1.5',
+            pesanDasar: 'text-center text-[11px] sm:text-xs font-bold leading-snug min-h-0 transition-colors duration-300 mt-1',
             kartu: {
                 netral: `${kartuDasar} bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50`,
                 lulus: `${kartuDasar} bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-500/25 shadow-lg shadow-emerald-100/30 dark:shadow-none`,
