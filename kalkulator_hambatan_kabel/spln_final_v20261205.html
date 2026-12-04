@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id" class="transition-all duration-300">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Hambatan Konduktor SPLN</title>
+    <link rel="icon" type="image/png" href="../icons/logo_spln.png"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        select { background-image: none !important; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-tr from-slate-100 via-orange-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 min-h-[100dvh] flex flex-col justify-center items-center py-2 px-3 overflow-x-hidden transition-colors duration-300">
+
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none opacity-40 dark:opacity-20 hidden md:block">
+        <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-orange-400 blur-[100px] animate-pulse"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-amber-300 blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl border border-slate-200/50 dark:border-slate-800/80 shadow-xl p-3.5 sm:p-4 transition-all duration-300 flex flex-col w-full max-h-[calc(100dvh-1rem)] my-auto overflow-hidden">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-md shadow-orange-200 dark:shadow-none">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h4.5a7 7 0 1 1 7 0H20" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">Kalkulator Hambatan</h1>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">SPLN 41-8 Standard</p>
+                </div>
+            </div>
+            <button id="theme-toggle" type="button" title="Ubah Tema Gelap/Terang" class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/80 active:scale-95 transition-all">
+                <svg id="theme-toggle-dark-icon" class="w-4 h-4 text-slate-600 dark:text-slate-300 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    <path d="M19 3v4" />
+                    <path d="M21 5h-4" />
+                </svg>
+                <svg id="theme-toggle-light-icon" class="w-4 h-4 text-amber-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" /><path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" /><path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Segmented Standard Switcher -->
+        <div class="grid grid-cols-5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl my-1.5 border border-slate-200/20 dark:border-slate-700/20">
+            <a href="./iec_final_v20261205.html" class="text-center py-1.5 px-1 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/50">
+                IEC
+            </a>
+            <a href="./icea_final_v20261205.html" class="text-center py-1.5 px-1 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/50">
+                ICEA
+            </a>
+            <a href="./as_final_v20261205.html" class="text-center py-1.5 px-1 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/50">
+                AS/NZS
+            </a>
+            <a href="./spln_final_v20261205.html" class="text-center py-1.5 px-1 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30">
+                SPLN
+            </a>
+            <a href="./bsen_final_v20261205.html" class="text-center py-1.5 px-1 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/50">
+                BS EN
+            </a>
+        </div>
+
+        <!-- Inputs container -->
+        <div class="space-y-2 flex-1 flex flex-col justify-between my-1 px-1 -mx-1 overflow-y-auto scrollbar-none">
+
+            <!-- Mode Selector Toggle -->
+            <div class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mb-1 border border-slate-200/20 dark:border-slate-700/20">
+                <button type="button" id="modeHambatanBtn" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30">
+                    <svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4.5a7 7 0 1 1 7 0H20" /></svg>Hitung Hambatan
+                </button>
+                <button type="button" id="modePanjangBtn" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                    📏 Estimasi Panjang
+                </button>
+            </div>
+
+            <!-- Group 1: Parameter Pengukuran -->
+            <div>
+                <span class="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-1.5">Parameter Pengukuran</span>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="relative group">
+                        <div class="flex items-center justify-between mb-1 min-h-[20px]">
+                            <label id="labelPembacaan" for="pembacaanAlat" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider whitespace-nowrap">PEMBACAAN<span class="hidden sm:inline"> (mΩ)</span></label>
+                            <div class="inline-flex p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
+                                <button type="button" id="satuanUohmBtn" title="Satuan mikro ohm" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none">µΩ</button>
+                                <button type="button" id="satuanMohmBtn" title="Satuan mili ohm" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30 leading-none">mΩ</button>
+                                <button type="button" id="satuanOhmBtn" title="Satuan ohm" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none">Ω</button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 group-focus-within:text-orange-500 transition-colors">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
+                            </div>
+                            <input type="text" inputmode="decimal" name="pembacaanAlat" id="pembacaanAlat" class="pl-9 pr-9 block w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-xs font-semibold" placeholder="mili ohm">
+                            <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+                                <span id="badgeSatuan" class="text-[10px] font-bold text-slate-400 dark:text-slate-500">mΩ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <div class="flex items-center justify-between mb-1 min-h-[20px]">
+                            <label id="labelPanjang" for="panjang" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider">PANJANG (m)</label>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 group-focus-within:text-orange-500 transition-colors">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                            </div>
+                            <input type="text" inputmode="decimal" name="panjang" id="panjang" class="pl-9 block w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-xs font-semibold" placeholder="meter">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group 2: Kondisi & Faktor Koreksi -->
+            <div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="relative group">
+                        <label for="suhu" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Suhu (°C)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 group-focus-within:text-orange-500 transition-colors">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z" /></svg>
+                            </div>
+                            <input type="text" inputmode="decimal" name="suhu" id="suhu" class="pl-9 block w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-xs font-semibold" placeholder="21–40 °C">
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <label for="faktorKoreksi" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Faktor Koreksi</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                            </div>
+                            <input type="text" name="faktorKoreksi" id="faktorKoreksi" readonly class="pl-9 block w-full px-3 py-2 bg-slate-100/75 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl text-slate-500 dark:text-slate-400 focus:outline-none transition-all font-mono text-xs font-bold" placeholder="-">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group 3: Spesifikasi Kabel -->
+            <div>
+                <span class="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-1.5">Spesifikasi Kabel</span>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="relative group">
+                        <label for="konduktor" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Penghantar</label>
+                        <div class="relative">
+                            <select id="konduktor" name="konduktor" class="appearance-none block w-full pl-3 pr-7 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-xs font-bold">
+                                <option>AAAC</option>
+                                <option>ACSR</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400 dark:text-slate-500">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative group">
+                        <label for="penampang" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Penampang</label>
+                        <div class="relative">
+                            <select id="penampang" name="penampang" class="appearance-none block w-full pl-3 pr-7 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-xs font-bold">
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400 dark:text-slate-500">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative group">
+                        <label for="spekMax" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Spek. Maks</label>
+                        <input type="text" name="spekMax" id="spekMax" readonly class="block w-full px-2 py-2 bg-slate-100/70 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl text-slate-500 dark:text-slate-400 focus:outline-none transition-all font-mono text-xs font-bold text-center" placeholder="-">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info spacer (empty to keep layout balanced) -->
+            <div class="text-center text-[10px] text-slate-400 dark:text-slate-600 font-medium bg-slate-100/60 dark:bg-slate-800/30 py-1 px-2 rounded-lg border border-slate-200/40 dark:border-slate-700/30">
+                Standar SPLN 41-8 · Basis suhu <strong>20°C</strong> · Ω/km
+            </div>
+
+            <!-- Dynamic Result Card -->
+            <div id="resultCard" class="transition-all duration-300 rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 text-center relative overflow-hidden my-1 flex flex-col justify-center items-center flex-1">
+                <div class="absolute -right-10 -bottom-10 w-24 h-24 rounded-full bg-orange-500/5 blur-xl pointer-events-none"></div>
+                
+                <div class="w-full flex items-center justify-between mb-1">
+                    <span id="resultTitle" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Hasil Kalkulasi</span>
+                    <div id="statusIcon" class="hidden"></div>
+                </div>
+                
+                <div class="my-auto py-0.5 w-full">
+                    <div id="hasilKalkulasi" class="w-full text-center font-extrabold text-2xl sm:text-3xl text-slate-700 dark:text-slate-200 leading-tight transition-colors duration-300 select-all">---</div>
+                    <span id="resultUnit" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mt-1">Ohm / Kilometer (Ω/km)</span>
+                </div>
+                
+                <p id="pesanHasil" class="text-center text-xs font-semibold leading-snug min-h-[1.1rem] transition-colors duration-300 mt-auto"></p>
+            </div>
+            
+            <!-- Controls Menu -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onclick="history.back()" class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    Kembali
+                </button>
+                <button type="button" id="hapusBtn" class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-transparent rounded-full text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 active:scale-95 transition-all shadow-md shadow-rose-100 dark:shadow-none">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                    Reset
+                </button>
+                <a href="../index.html" class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                    Beranda
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-400 dark:text-slate-600 text-[10px] mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 font-medium">
+            Williyanto Adi - 20261205
+        </footer>
+
+    </div>
+
+    <script src="./kalkulator_common.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // SPLN temperatur data (basis 20°C, hanya AAAC & ACSR, kisaran 21-40°C)
+        const temperatureData = {
+            "21": "0.996", "22": "0.992", "23": "0.988", "24": "0.984", "25": "0.980",
+            "26": "0.977", "27": "0.973", "28": "0.969", "29": "0.965", "30": "0.962",
+            "31": "0.958", "32": "0.954", "33": "0.951", "34": "0.947", "35": "0.943",
+            "36": "0.940", "37": "0.936", "38": "0.933", "39": "0.929", "40": "0.926"
+        };
+
+        const correctionFactors = {
+            AAAC: temperatureData,
+            ACSR: temperatureData
+        };
+
+        // Menggunakan Map untuk menjaga urutan penampang
+        const specMaxValues = {
+            AAAC: new Map([
+                ["16", "1,955"], ["25", "1,183"], ["35", "0,958"], ["50/7", "0,665"],
+                ["50/19", "0,724"], ["55", "0,567"], ["70", "0,438"], ["95", "0,355"],
+                ["100", "0,332"], ["120", "0,293"], ["150/19", "0,210"], ["150/37", "0,225"],
+                ["185", "0,183"], ["240/19", "0,137"], ["240/61", "0,139"], ["300", "0,111"],
+                ["400", "0,077"], ["500", "0,066"], ["630", "0,052"], ["800", "0,044"],
+                ["1000", "0,033"]
+            ]),
+            ACSR: new Map([
+                ["16/2,5", "1,879"], ["25/4", "1,203"], ["35/6", "0,8353"],
+                ["44/32", "-"], ["50/8", "0,5946"], ["50/30", "0,5644"],
+                ["70/12", "0,4130"], ["95/15", "0,3053"], ["95/55", "0,2992"],
+                ["105/75", "-"], ["120/20", "0,2374"], ["120/70", "0,2364"],
+                ["125/30", "0,2259"], ["150/25", "0,1939"], ["170/40", "0,1682"],
+                ["185/30", "0,1571"], ["210/35", "0,1980"], ["210/50", "0,1363"],
+                ["230/30", "0,1249"], ["240/40", "0,1183"], ["265/35", "0,1094"],
+                ["300/50", "0,09497"], ["305/40", "0,09490"], ["340/30", "0,09513"],
+                ["360/50", "0,07573"], ["385/33", "0,07432"], ["435/55", "0,06656"],
+                ["430/40", "0,05437"], ["490/65", "0,05896"], ["493/35", "0,05142"],
+                ["510/45", "0,03957"], ["550/70", "0,05259"], ["560/50", "0,03142"],
+                ["570/40", "0,05057"], ["650/45", "0,04420"], ["680/83", "0,04260"],
+                ["1043/45", "-"]
+            ])
+        };
+
+        KalkulatorHambatan.buatKalkulatorKonduktor({
+            aksen: 'orange',
+            suhuReferensi: 20,
+            tabelKoreksi: correctionFactors,
+            kunciSuhu: 'bulat',
+            konstantaC: () => 228,
+            isiPenampang: (konduktor, selectEl) => {
+                const penampangDataMap = specMaxValues[konduktor];
+                selectEl.innerHTML = '';
+                if (penampangDataMap) {
+                    penampangDataMap.forEach((value, key) => {
+                        const option = document.createElement('option');
+                        option.value = key;
+                        option.textContent = `${key} mm²`;
+                        selectEl.appendChild(option);
+                    });
+                }
+            },
+            ambilSpek: (konduktor, penampang) => {
+                const map = specMaxValues[konduktor];
+                return map && map.has(penampang) ? map.get(penampang) : '';
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>
