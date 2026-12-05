@@ -281,9 +281,6 @@
     tasksCategoryFilter: 'Semua',
     tasksSearch: '',
     houseFilter: 'Semua Area',
-    timelineSearch: '',
-    timelineAdvOpen: false,
-    timelineAdv: { pattern: 'all', range: 'any', sort: 'default' },
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth() + 1,
     calSelected: null,
@@ -631,37 +628,6 @@
       list = completedToday;
     }
 
-    // Pencarian & filter lanjutan
-    const tlAdv = state.timelineAdv;
-    const tlQuery = state.timelineSearch.trim().toLowerCase();
-    if (tlQuery) {
-      list = list.filter((t) =>
-        t.title.toLowerCase().includes(tlQuery) ||
-        t.category.toLowerCase().includes(tlQuery) ||
-        (t.notes || '').toLowerCase().includes(tlQuery));
-    }
-    if (tlAdv.pattern !== 'all') {
-      list = list.filter((t) => getRecurrence(t).type === tlAdv.pattern);
-    }
-    if (tlAdv.range !== 'any') {
-      const limitDate = addDays(startOfDay(new Date()), Number(tlAdv.range));
-      list = list.filter((t) => startOfDay(t.nextDueDate) <= limitDate);
-    }
-    if (tlAdv.sort === 'due') {
-      list = [...list].sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate));
-    } else if (tlAdv.sort === 'name') {
-      list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'id'));
-    } else if (tlAdv.sort === 'category') {
-      list = [...list].sort((a, b) => a.category.localeCompare(b.category, 'id') || a.title.localeCompare(b.title, 'id'));
-    }
-    const tlActiveFilters =
-      (tlAdv.pattern !== 'all' ? 1 : 0) +
-      (tlAdv.range !== 'any' ? 1 : 0) +
-      (tlAdv.sort !== 'default' ? 1 : 0) +
-      (state.houseFilter !== 'Semua Area' ? 1 : 0);
-    const hasTlFilter = Boolean(tlQuery) || tlActiveFilters > 0;
-    const tlAreaOptions = ['Semua Area', ...new Set(state.tasks.map((t) => t.category))];
-
     const rooms = getRoomHealthList();
     const tip = DAILY_TIPS[state.tipIndex % DAILY_TIPS.length];
 
@@ -731,60 +697,6 @@
         </button>
       </div>
 
-      <!-- Search & Advanced Filter -->
-      <div class="tl-search-row">
-        <div class="field-wrap">
-          <span class="field-prefix">
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </span>
-          <input class="input-field input-with-prefix" id="timelineSearchInput" type="search" placeholder="Cari tugas di timeline..." value="${esc(state.timelineSearch)}" />
-        </div>
-        <button class="icon-btn tl-filter-btn ${state.timelineAdvOpen || tlActiveFilters > 0 ? 'active' : ''}" id="timelineFilterToggleBtn" type="button" aria-label="Filter lanjutan" aria-expanded="${state.timelineAdvOpen ? 'true' : 'false'}" title="Filter lanjutan">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18"/><path d="M6 12h12"/><path d="M10 19h4"/></svg>
-          ${tlActiveFilters > 0 ? `<span class="tl-filter-badge">${tlActiveFilters}</span>` : ''}
-        </button>
-      </div>
-
-      <div class="tl-adv-panel ${state.timelineAdvOpen ? '' : 'hidden'}">
-        <div class="form-row-2">
-          <div class="input-group">
-            <label class="input-label" for="tlAdvArea">Area</label>
-            <select class="select-field" id="tlAdvArea">
-              ${tlAreaOptions.map((a) => `<option value="${esc(a)}" ${state.houseFilter === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="input-group">
-            <label class="input-label" for="tlAdvPattern">Pola Ulang</label>
-            <select class="select-field" id="tlAdvPattern">
-              <option value="all" ${tlAdv.pattern === 'all' ? 'selected' : ''}>Semua</option>
-              <option value="interval" ${tlAdv.pattern === 'interval' ? 'selected' : ''}>Interval</option>
-              <option value="weekdays" ${tlAdv.pattern === 'weekdays' ? 'selected' : ''}>Hari tertentu</option>
-              <option value="monthday" ${tlAdv.pattern === 'monthday' ? 'selected' : ''}>Tanggal bulanan</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="input-group">
-            <label class="input-label" for="tlAdvRange">Jatuh Tempo</label>
-            <select class="select-field" id="tlAdvRange">
-              <option value="any" ${tlAdv.range === 'any' ? 'selected' : ''}>Kapan saja</option>
-              <option value="7" ${tlAdv.range === '7' ? 'selected' : ''}>≤ 7 hari</option>
-              <option value="30" ${tlAdv.range === '30' ? 'selected' : ''}>≤ 30 hari</option>
-            </select>
-          </div>
-          <div class="input-group">
-            <label class="input-label" for="tlAdvSort">Urutkan</label>
-            <select class="select-field" id="tlAdvSort">
-              <option value="default" ${tlAdv.sort === 'default' ? 'selected' : ''}>Bawaan</option>
-              <option value="due" ${tlAdv.sort === 'due' ? 'selected' : ''}>Jatuh tempo terdekat</option>
-              <option value="name" ${tlAdv.sort === 'name' ? 'selected' : ''}>Nama A–Z</option>
-              <option value="category" ${tlAdv.sort === 'category' ? 'selected' : ''}>Area</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn-secondary btn-sm" id="tlAdvResetBtn" type="button" style="align-self:flex-start;">Reset Filter</button>
-      </div>
-
       <!-- Segmented Filter -->
       <div class="segmented-control" role="tablist" aria-label="Filter timeline">
         <button class="seg-btn ${state.timelineFilter === 'today' ? 'active' : ''}" data-tl-filter="today" type="button">Hari Ini</button>
@@ -798,7 +710,7 @@
         ${list.length > 0 ? list.map((t) => renderTaskCard(t, false)).join('') : `
           <div class="empty-state">
             <div class="empty-state-title">Tidak ada tugas di filter ini</div>
-            <div class="empty-state-sub">${hasTlFilter ? 'Tidak ada tugas yang cocok. Ubah kata kunci atau reset filter.' : 'Semua area bersih atau coba pilih tab filter lainnya.'}</div>
+            <div class="empty-state-sub">Semua area bersih atau coba pilih tab filter lainnya.</div>
           </div>
         `}
       </div>
@@ -988,6 +900,20 @@
       </div>`;
   }
 
+  function renderCalendar() {
+    const container = document.getElementById('view-calendar');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="page-header-row">
+        <div>
+          <h1 class="page-title">Kalender</h1>
+          <p class="page-caption">Jadwal pembersihan dan riwayat selesai</p>
+        </div>
+      </div>
+      ${renderCalendarCard()}
+    `;
+  }
+
   function renderStats() {
     const container = document.getElementById('view-stats');
     const streaks = computeStreaks();
@@ -1053,8 +979,6 @@
           <p class="page-caption">Pantau konsistensi kebersihan rumah</p>
         </div>
       </div>
-
-      ${renderCalendarCard()}
 
       <div class="segmented-control">
         <button class="seg-btn ${state.statsMode === 'monthly' ? 'active' : ''}" data-stats-mode="monthly" type="button">Bulanan</button>
@@ -1241,6 +1165,7 @@
     renderHeader();
     renderTimeline();
     renderTasks();
+    renderCalendar();
     renderStats();
     renderSettings();
   }
@@ -1838,7 +1763,7 @@
         state.calMonth = m;
         state.calYear = y;
         state.calSelected = null;
-        renderStats();
+        renderCalendar();
         return;
       }
 
@@ -1847,30 +1772,17 @@
         state.calYear = now.getFullYear();
         state.calMonth = now.getMonth() + 1;
         state.calSelected = toDateInputValue(now);
-        renderStats();
+        renderCalendar();
         return;
       }
 
       const calDay = e.target.closest('[data-cal-day]');
       if (calDay) {
         state.calSelected = calDay.dataset.calDay;
-        renderStats();
+        renderCalendar();
         return;
       }
 
-      if (e.target.closest('#timelineFilterToggleBtn')) {
-        state.timelineAdvOpen = !state.timelineAdvOpen;
-        renderTimeline();
-        return;
-      }
-
-      if (e.target.closest('#tlAdvResetBtn')) {
-        state.timelineAdv = { pattern: 'all', range: 'any', sort: 'default' };
-        state.timelineSearch = '';
-        state.houseFilter = 'Semua Area';
-        renderAll();
-        return;
-      }
       const scrollBtn = e.target.closest('[data-scroll-target]');
       if (scrollBtn) {
         const targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
@@ -2017,36 +1929,6 @@
           input.focus();
           input.setSelectionRange(caret, caret);
         }
-      }
-    });
-
-    content.addEventListener('input', (e) => {
-      if (e.target.id === 'timelineSearchInput') {
-        state.timelineSearch = e.target.value;
-        const caret = e.target.selectionStart;
-        renderTimeline();
-        const input = document.getElementById('timelineSearchInput');
-        if (input) {
-          input.focus();
-          try { input.setSelectionRange(caret, caret); } catch { /* abaikan */ }
-        }
-      }
-    });
-
-    content.addEventListener('change', (e) => {
-      const id = e.target.id;
-      if (id === 'tlAdvArea') {
-        state.houseFilter = e.target.value;
-        renderAll();
-      } else if (id === 'tlAdvPattern') {
-        state.timelineAdv.pattern = e.target.value;
-        renderTimeline();
-      } else if (id === 'tlAdvRange') {
-        state.timelineAdv.range = e.target.value;
-        renderTimeline();
-      } else if (id === 'tlAdvSort') {
-        state.timelineAdv.sort = e.target.value;
-        renderTimeline();
       }
     });
 
