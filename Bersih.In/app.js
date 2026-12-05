@@ -1225,6 +1225,7 @@
         </div>
 
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
+        <button class="btn-secondary" id="openGuideBtn" type="button">Cara Pakai Aplikasi (Tutorial)</button>
         <button class="btn-secondary" id="exitAppBtn" type="button">Keluar</button>
       </div>
     `;
@@ -1679,6 +1680,52 @@
     }
   }
 
+  function openGuideSheet() {
+    openSheet('Cara Pakai Bersih.In', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">1. Tambah &amp; Atur Jadwal Tugas</div>
+          <div style="font-size:12px;line-height:1.48;color:var(--text-secondary);">
+            Tekan tombol <strong>+ Tugas</strong> di pojok kanan bawah atau gunakan <strong>Template</strong> di tab <strong>Tugas</strong>. Anda dapat memilih pola <em>Interval</em> (tiap beberapa hari/minggu/bulan), <em>Hari tertentu</em> (mis. tiap Sabtu), atau <em>Tanggal bulanan</em>.
+          </div>
+        </div>
+
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">2. Catat Tanggal Mundur (Jika Lupa Input)</div>
+          <div style="font-size:12px;line-height:1.48;color:var(--text-secondary);">
+            Ketuk kartu tugas untuk mengedit, lalu pilih tanggal pada kolom <strong>Terakhir Dikerjakan</strong>. Jadwal berikutnya akan otomatis dihitung dari tanggal tersebut.
+          </div>
+        </div>
+
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">3. Tandai Selesai atau Tunda Besok</div>
+          <div style="font-size:12px;line-height:1.48;color:var(--text-secondary);">
+            Ketuk kotak centang di sebelah kiri tugas untuk menandai selesai (bisa dibatalkan lewat tombol <strong>Urungkan</strong>). Gunakan tombol <strong>Besok</strong> jika tugas hari ini ingin ditunda 1 hari.
+          </div>
+        </div>
+
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">4. Pantau Kalender, Statistik &amp; Notifikasi</div>
+          <div style="font-size:12px;line-height:1.48;color:var(--text-secondary);">
+            Buka tab <strong>Kalender</strong> untuk melihat jadwal per tanggal (hijau: selesai, biru: jadwal, merah: terlambat), tab <strong>Statistik</strong> untuk streak &amp; tren, serta ikon <strong>Lonceng</strong> di atas untuk riwayat pengingat.
+          </div>
+        </div>
+
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">5. Cadangkan &amp; Pulihkan Data JSON</div>
+          <div style="font-size:12px;line-height:1.48;color:var(--text-secondary);">
+            Karena data disimpan lokal di browser, aktifkan <strong>Backup Otomatis JSON</strong> atau gunakan <strong>Ekspor / Impor JSON</strong> di Pengaturan agar data aman saat ganti perangkat.
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" id="closeGuideBtn" type="button">Mengerti</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('closeGuideBtn').addEventListener('click', closeSheet);
+  }
+
   function openAboutSheet() {
     openSheet('Tentang Bersih.In', `
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -2070,6 +2117,11 @@
       if (e.target.closest('#importBackupBtn')) {
         const fileInput = document.getElementById('importBackupInput');
         if (fileInput) fileInput.click();
+        return;
+      }
+
+      if (e.target.closest('#openGuideBtn')) {
+        openGuideSheet();
         return;
       }
 
