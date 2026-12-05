@@ -1316,9 +1316,8 @@
         </div>
 
         <div class="sheet-footer">
-          <button class="btn-primary" id="testNewNotifBtn" type="button">Kirim Pengingat Baru</button>
           ${state.notifications.length > 0 ? '<button class="btn-secondary" id="clearNotifHistoryBtn" type="button">Bersihkan Riwayat</button>' : ''}
-          <button class="btn-secondary" id="closeNotifBtn" type="button">Tutup</button>
+          <button class="btn-primary" id="closeNotifBtn" type="button">Tutup</button>
         </div>
       </div>
     `);
@@ -1330,28 +1329,6 @@
     }
 
     document.getElementById('closeNotifBtn').addEventListener('click', closeSheet);
-
-    const testBtn = document.getElementById('testNewNotifBtn');
-    if (testBtn) {
-      testBtn.addEventListener('click', () => {
-        const idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
-        state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
-        const msg = REMINDER_MODELS[idx];
-        const hhmm = (state.settings.reminderTime || '07:00').slice(0, 5);
-        state.notifications.unshift({
-          id: `notif_${Date.now()}`,
-          type: 'manual',
-          title: `Pengingat (${hhmm})`,
-          message: msg,
-          createdAt: new Date().toISOString(),
-          read: true,
-        });
-        state.notifications = state.notifications.slice(0, 30);
-        saveNotifications();
-        openNotificationsSheet();
-        showToast(`Pengingat [${idx + 1}/6]: "${msg}" 🔔`);
-      });
-    }
 
     const clearBtn = document.getElementById('clearNotifHistoryBtn');
     if (clearBtn) {
