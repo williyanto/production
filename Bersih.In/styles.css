@@ -340,7 +340,7 @@ body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 14px 16px 86px;
+  padding: 0 16px 86px;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
@@ -382,10 +382,31 @@ body {
 
 /* Typography Hierarchy */
 .page-header-row {
+  position: sticky;
+  top: 0;
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: 0 -16px;
+  padding: 14px 16px 10px;
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.2s ease, backdrop-filter 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-content.is-scrolled .page-header-row {
+  background-color: rgba(248, 250, 252, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: var(--border);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .app-content.is-scrolled .page-header-row {
+  background-color: rgba(15, 23, 42, 0.78);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
 .page-title {

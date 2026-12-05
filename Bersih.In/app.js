@@ -1263,6 +1263,7 @@
         document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
         document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
         document.getElementById('appContent').scrollTop = 0;
+        document.getElementById('appContent').classList.remove('is-scrolled');
       });
     });
 
@@ -1308,6 +1309,9 @@
 
     // Delegated clicks inside appContent
     const content = document.getElementById('appContent');
+    content.addEventListener('scroll', () => {
+      content.classList.toggle('is-scrolled', content.scrollTop > 6);
+    }, { passive: true });
     content.addEventListener('click', (e) => {
       const scrollBtn = e.target.closest('[data-scroll-target]');
       if (scrollBtn) {
