@@ -1263,7 +1263,9 @@
         document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
         document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
         document.getElementById('appContent').scrollTop = 0;
-        document.getElementById('appContent').classList.remove('is-scrolled');
+        document.getElementById('appShell').classList.remove('is-scrolled');
+        const fab = document.getElementById('fabAddTaskBtn');
+        if (fab) fab.classList.toggle('hidden', tab !== 'timeline' && tab !== 'tasks');
       });
     });
 
@@ -1284,6 +1286,11 @@
     });
 
     document.getElementById('aboutBtn').addEventListener('click', openAboutSheet);
+
+    const fabAddBtn = document.getElementById('fabAddTaskBtn');
+    if (fabAddBtn) {
+      fabAddBtn.addEventListener('click', () => openTaskFormSheet());
+    }
 
     document.getElementById('streakBadgeBtn').addEventListener('click', () => {
       document.querySelector('.nav-item[data-tab="stats"]').click();
@@ -1309,8 +1316,9 @@
 
     // Delegated clicks inside appContent
     const content = document.getElementById('appContent');
+    const shell = document.getElementById('appShell');
     content.addEventListener('scroll', () => {
-      content.classList.toggle('is-scrolled', content.scrollTop > 6);
+      shell.classList.toggle('is-scrolled', content.scrollTop > 6);
     }, { passive: true });
     content.addEventListener('click', (e) => {
       const scrollBtn = e.target.closest('[data-scroll-target]');
