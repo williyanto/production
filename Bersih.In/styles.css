@@ -1090,6 +1090,47 @@ body {
   background-color: var(--danger-soft);
 }
 
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--bg-shell);
+  border: 1px solid var(--border);
+}
+
+.notif-item.unread {
+  border-color: var(--accent);
+  background-color: var(--bg-card);
+}
+
+.notif-dot-badge {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+  background-color: var(--accent);
+}
+
+.notif-dot-badge.danger {
+  background-color: var(--danger);
+}
+
+.notif-dot-badge.read {
+  background-color: var(--text-muted);
+  opacity: 0.4;
+}
+
 /* Statistics Specific */
 .metric-grid-2 {
   display: grid;
@@ -1244,14 +1285,13 @@ body {
 .time-pill-box {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 4px;
+  padding: 6px 11px;
   border-radius: 999px;
   background-color: var(--bg-shell);
   border: 1px solid var(--border);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   flex-shrink: 0;
-  cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -1263,9 +1303,12 @@ body {
 .time-pill-icon {
   color: var(--accent);
   flex-shrink: 0;
+  margin-right: 2px;
 }
 
-.time-input-clean {
+.time-select {
+  appearance: none;
+  -webkit-appearance: none;
   border: none;
   background: transparent;
   color: var(--text-primary);
@@ -1274,14 +1317,16 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   outline: none;
-  padding: 0;
-  width: auto;
+  padding: 0 2px;
   cursor: pointer;
+  text-align: center;
 }
 
-.time-input-clean::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.6;
+.time-sep {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
 }
 
 .setting-name {
