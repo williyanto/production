@@ -6,6 +6,7 @@
     tasks: 'bersihin_web_tasks_v1',
     history: 'bersihin_web_history_v1',
     settings: 'bersihin_web_settings_v1',
+    notifications: 'bersihin_web_notifications_v1',
     initialized: 'bersihin_web_initialized_v1',
   };
 
@@ -226,6 +227,7 @@
     statsMonth: new Date().getMonth() + 1,
     tasks: [],
     history: [],
+    notifications: [],
     settings: {
       houseName: 'Rumah Utama',
       dailyReminderEnabled: true,
@@ -253,12 +255,42 @@
         state.history = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
         const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}');
         state.settings = { ...state.settings, ...savedSettings };
+        const rawNotifs = JSON.parse(localStorage.getItem(STORAGE_KEYS.notifications) || '[]');
+        if (Array.isArray(rawNotifs)) state.notifications = rawNotifs;
       }
     } catch {
       state.tasks = getDefaultPresets();
       state.history = getSeedHistory();
     }
+    syncDailyNotifications();
     applyTheme(state.settings.theme);
+  }
+
+  function saveNotifications() {
+    localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(state.notifications));
+  }
+
+  function syncDailyNotifications() {
+    if (!state.settings.dailyReminderEnabled) return;
+    const now = new Date();
+    const [hh, mm] = (state.settings.reminderTime || '07:00').split(':').map(Number);
+    const scheduledToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 7, mm || 0, 0, 0);
+    if (now >= scheduledToday) {
+      const alreadyLoggedToday = state.notifications.some((n) => n.type === 'daily' && isSameDay(n.createdAt, now));
+      if (!alreadyLoggedToday) {
+        const idx = (now.getDate() + state.notifications.length) % REMINDER_MODELS.length;
+        state.notifications.unshift({
+          id: `notif_${Date.now()}`,
+          type: 'daily',
+          title: `Pengingat Harian (${(state.settings.reminderTime || '07:00').slice(0, 5)})`,
+          message: REMINDER_MODELS[idx],
+          createdAt: scheduledToday.toISOString(),
+          read: false,
+        });
+        state.notifications = state.notifications.slice(0, 30);
+        saveNotifications();
+      }
+    }
   }
 
   function saveTasks() {
@@ -467,7 +499,9 @@
     const streakBtn = document.getElementById('streakBadgeBtn');
     streakBtn.classList.toggle('inactive', streaks.current === 0);
     document.getElementById('headerStreakText').textContent = `${streaks.current} hari`;
-    document.getElementById('notifyDot').classList.toggle('hidden', !state.settings.dailyReminderEnabled);
+    const hasUnread = state.notifications.some((n) => !n.read);
+    const hasOverdue = state.tasks.some(isTaskOverdue);
+    document.getElementById('notifyDot').classList.toggle('hidden', !(hasUnread || hasOverdue));
   }
 
   // Task Card HTML
@@ -892,10 +926,23 @@
             <span class="setting-name">Jam Pengingat</span>
             <span class="setting-desc">Waktu notifikasi harian dikirim</span>
           </div>
-          <label class="time-pill-box" for="settingReminderTime">
-            <svg class="icon icon-xs time-pill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            <input class="time-input-clean" id="settingReminderTime" type="time" step="60" value="${esc((state.settings.reminderTime || '07:00').slice(0, 5))}" />
-          </label>
+          ${(() => {
+            const [curH, curM] = (state.settings.reminderTime || '07:00').slice(0, 5).split(':');
+            const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+            const mins = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+            return `
+              <div class="time-pill-box">
+                <svg class="icon icon-xs time-pill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <select class="time-select" id="settingReminderHour" aria-label="Jam pengingat">
+                  ${hours.map((h) => `<option value="${h}" ${curH === h ? 'selected' : ''}>${h}</option>`).join('')}
+                </select>
+                <span class="time-sep">:</span>
+                <select class="time-select" id="settingReminderMinute" aria-label="Menit pengingat">
+                  ${mins.map((m) => `<option value="${m}" ${curM === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+              </div>
+            `;
+          })()}
         </div>
 
         <div class="setting-row">
@@ -908,16 +955,16 @@
             <span class="slider"></span>
           </label>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="setting-info" style="margin-bottom:10px;">
-          <span class="setting-name">Tema Tampilan</span>
-          <span class="setting-desc">Pilih mode terang atau gelap</span>
-        </div>
-        <div class="segmented-control">
-          <button class="seg-btn ${state.settings.theme === 'light' ? 'active' : ''}" data-theme-set="light" type="button">Terang</button>
-          <button class="seg-btn ${state.settings.theme === 'dark' ? 'active' : ''}" data-theme-set="dark" type="button">Gelap</button>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Mode Gelap</span>
+            <span class="setting-desc">Ubah tampilan antara mode terang dan gelap</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingThemeToggle" ${state.settings.theme === 'dark' ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
         </div>
       </div>
 
@@ -1241,6 +1288,93 @@
     });
   }
 
+  function openNotificationsSheet() {
+    syncDailyNotifications();
+    const overdueTasks = state.tasks.filter(isTaskOverdue);
+    const dueTodayTasks = state.tasks.filter((t) => isTaskDueToday(t) && !isTaskOverdue(t));
+
+    openSheet('Riwayat Notifikasi', `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${(overdueTasks.length > 0 || dueTodayTasks.length > 0) ? `
+          <div class="notif-item unread">
+            <span class="notif-dot-badge ${overdueTasks.length > 0 ? 'danger' : ''}"></span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:12.5px;color:var(--text-primary);">
+                ${overdueTasks.length > 0 ? `${overdueTasks.length} Tugas Terlewat` : 'Tugas Hari Ini'}
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                ${overdueTasks.length > 0 ? `Terlewat: ${esc(overdueTasks.map((t) => t.title).slice(0, 3).join(', '))}${overdueTasks.length > 3 ? '…' : ''}. ` : ''}
+                ${dueTodayTasks.length > 0 ? `${dueTodayTasks.length} tugas jatuh tempo hari ini.` : ''}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="notif-list" id="notifHistoryList">
+          ${state.notifications.length > 0 ? state.notifications.map((n) => `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+              <span class="notif-dot-badge ${n.read ? 'read' : ''}"></span>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span style="font-weight:700;font-size:12px;color:var(--text-primary);">${esc(n.title)}</span>
+                  <span style="font-size:10.5px;color:var(--text-muted);">${esc(formatIndoDate(n.createdAt))}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${esc(n.message)}</div>
+              </div>
+            </div>
+          `).join('') : '<div class="empty-state"><div class="empty-state-title">Belum ada riwayat notifikasi</div><div class="empty-state-sub">Notifikasi pengingat harian yang muncul atau terlewat akan tercatat di sini.</div></div>'}
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" id="testNewNotifBtn" type="button">Kirim Pengingat Baru</button>
+          ${state.notifications.length > 0 ? '<button class="btn-secondary" id="clearNotifHistoryBtn" type="button">Bersihkan Riwayat</button>' : ''}
+          <button class="btn-secondary" id="closeNotifBtn" type="button">Tutup</button>
+        </div>
+      </div>
+    `);
+
+    if (state.notifications.some((n) => !n.read)) {
+      state.notifications.forEach((n) => { n.read = true; });
+      saveNotifications();
+      renderHeader();
+    }
+
+    document.getElementById('closeNotifBtn').addEventListener('click', closeSheet);
+
+    const testBtn = document.getElementById('testNewNotifBtn');
+    if (testBtn) {
+      testBtn.addEventListener('click', () => {
+        const idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
+        state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
+        const msg = REMINDER_MODELS[idx];
+        const hhmm = (state.settings.reminderTime || '07:00').slice(0, 5);
+        state.notifications.unshift({
+          id: `notif_${Date.now()}`,
+          type: 'manual',
+          title: `Pengingat (${hhmm})`,
+          message: msg,
+          createdAt: new Date().toISOString(),
+          read: true,
+        });
+        state.notifications = state.notifications.slice(0, 30);
+        saveNotifications();
+        openNotificationsSheet();
+        showToast(`Pengingat [${idx + 1}/6]: "${msg}" 🔔`);
+      });
+    }
+
+    const clearBtn = document.getElementById('clearNotifHistoryBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.notifications = [];
+        saveNotifications();
+        renderHeader();
+        openNotificationsSheet();
+        showToast('Riwayat notifikasi dibersihkan');
+      });
+    }
+  }
+
   function openAboutSheet() {
     openSheet('Tentang Bersih.In', `
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1350,11 +1484,7 @@
       renderSettings();
     });
 
-    document.getElementById('notifyTestBtn').addEventListener('click', () => {
-      const idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
-      state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
-      showToast(`Pengingat [${idx + 1}/6]: "${REMINDER_MODELS[idx]}" 🔔`);
-    });
+    document.getElementById('notifyTestBtn').addEventListener('click', openNotificationsSheet);
 
     document.getElementById('aboutBtn').addEventListener('click', openAboutSheet);
 
@@ -1558,11 +1688,17 @@
         saveSettings();
         renderHeader();
         showToast(e.target.checked ? 'Pengingat harian diaktifkan' : 'Pengingat harian dimatikan');
-      } else if (e.target.id === 'settingReminderTime') {
-        state.settings.reminderTime = (e.target.value || '07:00').slice(0, 5);
+      } else if (e.target.id === 'settingReminderHour' || e.target.id === 'settingReminderMinute') {
+        const hEl = document.getElementById('settingReminderHour');
+        const mEl = document.getElementById('settingReminderMinute');
+        state.settings.reminderTime = `${hEl ? hEl.value : '07'}:${mEl ? mEl.value : '00'}`;
         saveSettings();
         renderHeader();
         showToast(`Jam pengingat diubah ke ${state.settings.reminderTime}`);
+      } else if (e.target.id === 'settingThemeToggle') {
+        state.settings.theme = e.target.checked ? 'dark' : 'light';
+        applyTheme(state.settings.theme);
+        saveSettings();
       } else if (e.target.id === 'settingSoundToggle') {
         state.settings.soundEnabled = e.target.checked;
         saveSettings();
