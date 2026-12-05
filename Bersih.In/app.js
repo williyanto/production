@@ -108,6 +108,15 @@
     },
   ];
 
+  const REMINDER_MODELS = [
+    'Sudahkah membersihkan rumah hari ini?',
+    'Yuk cek jadwal bersih-bersih! Ada tugas yang menunggu hari ini.',
+    'Rumah bersih, pikiran tenang. Luangkan 10 menit untuk merapikan area utama!',
+    'Waktunya cek area rumah—jangan sampai tugas pembersihan menumpuk ya!',
+    'Sedikit demi sedikit setiap hari menjaga rumah tetap sehat dan nyaman.',
+    'Pengingat rutin: yuk selesaikan satu tugas kebersihan sekarang!',
+  ];
+
   // Date Utilities
   function startOfDay(d) {
     const dt = new Date(d);
@@ -211,6 +220,7 @@
     tasksSearch: '',
     houseFilter: 'Semua Area',
     tipIndex: new Date().getDate() % DAILY_TIPS.length,
+    reminderPreviewIndex: 0,
     statsMode: 'monthly', // monthly | yearly
     statsYear: new Date().getFullYear(),
     statsMonth: new Date().getMonth() + 1,
@@ -220,6 +230,7 @@
       houseName: 'Rumah Utama',
       dailyReminderEnabled: true,
       reminderTime: '07:00',
+      reminderModelIndex: -1, // -1 = bergantian 6 model, 0..5 = model spesifik
       soundEnabled: true,
       theme: 'light', // light | dark
     },
@@ -845,10 +856,21 @@
             <span class="setting-name">Jam Pengingat</span>
             <span class="setting-desc">Waktu notifikasi harian dikirim</span>
           </div>
-          <div class="field-wrap" style="width:128px;">
-            <input class="input-field input-with-suffix" id="settingReminderTime" type="time" value="${esc(state.settings.reminderTime)}" />
-            <span class="field-suffix-badge">WIB</span>
+          <div class="time-setting-wrap">
+            <input class="input-field time-input-clean" id="settingReminderTime" type="time" value="${esc(state.settings.reminderTime)}" />
+            <span class="chip chip-neutral">WIB</span>
           </div>
+        </div>
+
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div class="setting-info">
+            <span class="setting-name">Model Notifikasi Pengingat</span>
+            <span class="setting-desc">Pilih gaya pesan pengingat (6 model tersedia)</span>
+          </div>
+          <select class="select-field" id="settingReminderModel">
+            <option value="-1" ${Number(state.settings.reminderModelIndex ?? -1) === -1 ? 'selected' : ''}>Bergantian Otomatis (Semua 6 Model)</option>
+            ${REMINDER_MODELS.map((msg, i) => `<option value="${i}" ${Number(state.settings.reminderModelIndex) === i ? 'selected' : ''}>Model ${i + 1}: ${esc(msg)}</option>`).join('')}
+          </select>
         </div>
 
         <div class="setting-row">
@@ -881,8 +903,7 @@
       </div>
 
       <div class="card card-compact" style="text-align:center;">
-        <div style="font-weight:700;font-size:13px;">BersihIn Web v1.0</div>
-        <div class="page-caption">Diubah dari aplikasi Flutter Bersih.In • Soft Minimalist UI</div>
+        <div style="font-weight:700;font-size:13px;">Williyanto Adi - 20261206</div>
       </div>
     `;
   }
@@ -1130,6 +1151,46 @@
     });
   }
 
+  function openAboutSheet() {
+    openSheet('Tentang Bersih.In', `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card-compact" style="display:flex;align-items:center;gap:12px;">
+          <div class="header-avatar" style="width:42px;height:42px;border-radius:12px;flex-shrink:0;">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:15px;">Bersih.In</div>
+            <div class="page-caption">Pengingat & Pelacak Kebersihan Rumah</div>
+          </div>
+        </div>
+
+        <p style="font-size:13px;line-height:1.55;color:var(--text-secondary);margin:0;">
+          <strong>Bersih.In</strong> membantu Anda menjadwalkan, mencatat, dan memantau rutinitas kebersihan rumah secara berkala—mulai dari tugas harian, mingguan, hingga bulanan—agar setiap sudut rumah tetap bersih, sehat, dan nyaman.
+        </p>
+
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--text-primary);">Fitur Utama</div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text-secondary);">
+            <li><strong>Timeline Harian & Filter Area</strong>: pantau tugas hari ini, terlambat, atau per ruangan.</li>
+            <li><strong>Input Tanggal Fleksibel</strong>: catat tugas dengan tanggal mundur jika lupa menginput tepat waktu.</li>
+            <li><strong>Statistik & Streak</strong>: lacak konsistensi kebersihan harian dan pencapaian lencana.</li>
+            <li><strong>Multi-Profil & Pengingat</strong>: dukung banyak profil rumah dengan 6 model notifikasi pengingat.</li>
+            <li><strong>Offline & Privat</strong>: seluruh data tersimpan lokal di perangkat Anda (ekspor/impor JSON).</li>
+          </ul>
+        </div>
+
+        <div style="text-align:center;font-size:12px;font-weight:600;color:var(--text-muted);padding-top:4px;">
+          Williyanto Adi - 20261206
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" id="closeAboutBtn" type="button">Tutup</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('closeAboutBtn').addEventListener('click', closeSheet);
+  }
+
   function openHouseSwitcherSheet() {
     const rooms = ['Semua Area', ...new Set(state.tasks.map((t) => t.category))];
     openSheet('Pilih Area / Profil Rumah', `
@@ -1196,8 +1257,18 @@
     });
 
     document.getElementById('notifyTestBtn').addEventListener('click', () => {
-      showToast('Pengingat: "Apakah sudah membersihkan rumah hari ini?" 🔔');
+      const idxSetting = Number(state.settings.reminderModelIndex ?? -1);
+      let idx;
+      if (idxSetting >= 0 && idxSetting < REMINDER_MODELS.length) {
+        idx = idxSetting;
+      } else {
+        idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
+        state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
+      }
+      showToast(`Pengingat [${idx + 1}/6]: "${REMINDER_MODELS[idx]}" 🔔`);
     });
+
+    document.getElementById('aboutBtn').addEventListener('click', openAboutSheet);
 
     document.getElementById('streakBadgeBtn').addEventListener('click', () => {
       document.querySelector('.nav-item[data-tab="stats"]').click();
@@ -1373,6 +1444,14 @@
         saveSettings();
         renderHeader();
         showToast(`Jam pengingat diubah ke ${state.settings.reminderTime}`);
+      } else if (e.target.id === 'settingReminderModel') {
+        state.settings.reminderModelIndex = parseInt(e.target.value, 10);
+        saveSettings();
+        showToast(
+          state.settings.reminderModelIndex === -1
+            ? 'Model notifikasi: Bergantian otomatis (6 model)'
+            : `Model notifikasi ${state.settings.reminderModelIndex + 1} dipilih`
+        );
       } else if (e.target.id === 'settingSoundToggle') {
         state.settings.soundEnabled = e.target.checked;
         saveSettings();
