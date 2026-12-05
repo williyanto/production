@@ -1261,6 +1261,9 @@
     const title = task ? 'Edit Tugas' : 'Tambah Tugas Kustom';
     const isCustomCategory = Boolean(task && !CATEGORIES.includes(task.category));
     const selectedCategory = task ? (isCustomCategory ? 'Lainnya' : task.category) : CATEGORIES[0];
+    const taskRec = task ? getRecurrence(task) : { type: 'interval' };
+    const recWeekdays = taskRec.type === 'weekdays' ? taskRec.weekdays : [new Date().getDay()];
+    const recMonthDay = taskRec.type === 'monthday' ? taskRec.monthDay : new Date().getDate();
     openSheet(title, `
       <form id="taskForm" data-edit-id="${esc(task ? task.id : '')}" style="display:flex;flex-direction:column;gap:12px;">
         <div class="input-group">
@@ -1280,7 +1283,16 @@
           <input class="input-field" id="tfCustomCategory" placeholder="Misal: Balkon, Garasi, Teras..." value="${esc(isCustomCategory ? task.category : '')}" />
         </div>
 
-        <div class="form-row-2">
+        <div class="input-group">
+          <label class="input-label" for="tfRecType">Pola Pengulangan</label>
+          <select class="select-field" id="tfRecType">
+            <option value="interval" ${taskRec.type === 'interval' ? 'selected' : ''}>Setiap beberapa hari / minggu / bulan</option>
+            <option value="weekdays" ${taskRec.type === 'weekdays' ? 'selected' : ''}>Hari tertentu dalam seminggu</option>
+            <option value="monthday" ${taskRec.type === 'monthday' ? 'selected' : ''}>Tanggal tertentu tiap bulan</option>
+          </select>
+        </div>
+
+        <div class="form-row-2 ${taskRec.type === 'interval' ? '' : 'hidden'}" id="tfIntervalGroup">
           <div class="input-group">
             <label class="input-label" for="tfFreqVal">Setiap</label>
             <div class="field-wrap">
@@ -1296,6 +1308,24 @@
               <option value="bulan" ${task && task.frequencyUnit === 'bulan' ? 'selected' : ''}>Bulan</option>
             </select>
           </div>
+        </div>
+
+        <div class="input-group ${taskRec.type === 'weekdays' ? '' : 'hidden'}" id="tfWeekdayGroup">
+          <label class="input-label">Ulangi pada hari</label>
+          <div class="weekday-row">
+            ${WEEKDAY_ORDER.map((d) => `
+              <label class="wd-chip">
+                <input type="checkbox" class="tf-wd" value="${d}" ${recWeekdays.includes(d) ? 'checked' : ''} />
+                <span>${WEEKDAY_SHORT[d]}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="input-group ${taskRec.type === 'monthday' ? '' : 'hidden'}" id="tfMonthDayGroup">
+          <label class="input-label" for="tfMonthDay">Tanggal tiap bulan</label>
+          <input class="input-field" id="tfMonthDay" type="number" min="1" max="31" value="${esc(recMonthDay)}" />
+          <span style="font-size:11px;color:var(--text-muted);">Jika bulan lebih pendek, dipakai tanggal terakhir bulan tersebut.</span>
         </div>
 
         <div class="input-group">
@@ -1355,19 +1385,52 @@
     const freqValInput = document.getElementById('tfFreqVal');
     const lastDoneInput = document.getElementById('tfLastDone');
     const nextDueHint = document.getElementById('tfNextDueHint');
+    const recTypeSel = document.getElementById('tfRecType');
+    const intervalGroup = document.getElementById('tfIntervalGroup');
+    const weekdayGroup = document.getElementById('tfWeekdayGroup');
+    const monthDayGroup = document.getElementById('tfMonthDayGroup');
+    const monthDayInput = document.getElementById('tfMonthDay');
 
-    function updateNextDueHint() {
+    function readRecurrenceForm() {
+      const type = recTypeSel.value;
       const freqVal = Math.max(1, parseInt(freqValInput.value, 10) || 1);
-      const intervalDays = calcIntervalDays(freqVal, unitSel.value);
-      const doneDate = fromDateInputValue(lastDoneInput.value);
-      if (doneDate) {
-        const nextDue = startOfDay(addDays(doneDate, intervalDays));
-        nextDueHint.textContent = `Jadwal berikutnya: ${formatIndoDate(nextDue)}`;
-      } else {
-        nextDueHint.textContent = 'Jadwal berikutnya: Hari ini (belum dikerjakan)';
+      const freqUnit = unitSel.value;
+      if (type === 'weekdays') {
+        const days = Array.from(document.querySelectorAll('.tf-wd:checked')).map((i) => Number(i.value));
+        return {
+          recurrence: { type, weekdays: days },
+          intervalDays: Math.max(1, Math.round(7 / Math.max(1, days.length))),
+          freqVal,
+          freqUnit,
+        };
       }
+      if (type === 'monthday') {
+        const md = Math.min(31, Math.max(1, parseInt(monthDayInput.value, 10) || 1));
+        return { recurrence: { type, monthDay: md }, intervalDays: 30, freqVal, freqUnit };
+      }
+      return { recurrence: { type: 'interval' }, intervalDays: calcIntervalDays(freqVal, freqUnit), freqVal, freqUnit };
     }
 
+    function updateNextDueHint() {
+      const rf = readRecurrenceForm();
+      if (rf.recurrence.type === 'weekdays' && rf.recurrence.weekdays.length === 0) {
+        nextDueHint.textContent = 'Pilih minimal satu hari pengulangan.';
+        return;
+      }
+      const pseudo = { recurrence: rf.recurrence, intervalDays: rf.intervalDays };
+      const doneDate = fromDateInputValue(lastDoneInput.value);
+      const nextDue = doneDate ? computeNextDue(pseudo, doneDate) : computeNextDue(pseudo, new Date(), true);
+      nextDueHint.textContent = `Jadwal berikutnya: ${formatIndoDate(nextDue)}`;
+    }
+
+    recTypeSel.addEventListener('change', () => {
+      intervalGroup.classList.toggle('hidden', recTypeSel.value !== 'interval');
+      weekdayGroup.classList.toggle('hidden', recTypeSel.value !== 'weekdays');
+      monthDayGroup.classList.toggle('hidden', recTypeSel.value !== 'monthday');
+      updateNextDueHint();
+    });
+    weekdayGroup.addEventListener('change', updateNextDueHint);
+    monthDayInput.addEventListener('input', updateNextDueHint);
     unitSel.addEventListener('change', () => {
       unitBadge.textContent = unitSel.value;
       updateNextDueHint();
@@ -1401,10 +1464,10 @@
           .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
         if (remaining.length > 0) {
           task.lastCompletedAt = remaining[0].completedAt;
-          task.nextDueDate = startOfDay(addDays(remaining[0].completedAt, task.intervalDays)).toISOString();
+          task.nextDueDate = computeNextDue(task, remaining[0].completedAt).toISOString();
         } else {
           task.lastCompletedAt = null;
-          task.nextDueDate = startOfDay(new Date()).toISOString();
+          task.nextDueDate = computeNextDue(task, new Date(), true).toISOString();
         }
         saveHistory();
         saveTasks();
@@ -1420,27 +1483,35 @@
       const rawCat = document.getElementById('tfCategory').value;
       const customCat = document.getElementById('tfCustomCategory').value.trim();
       const categoryVal = rawCat === 'Lainnya' ? (customCat || 'Lainnya') : rawCat;
-      const freqVal = Math.max(1, parseInt(document.getElementById('tfFreqVal').value, 10) || 1);
-      const freqUnit = document.getElementById('tfFreqUnit').value;
+      const rf = readRecurrenceForm();
+      const freqVal = rf.freqVal;
+      const freqUnit = rf.freqUnit;
       const notesVal = document.getElementById('tfNotes').value.trim();
       const lastDoneRaw = document.getElementById('tfLastDone').value;
       const doneDate = fromDateInputValue(lastDoneRaw);
-      const intervalDays = calcIntervalDays(freqVal, freqUnit);
+      const intervalDays = rf.intervalDays;
 
       if (!titleVal) return;
+      if (rf.recurrence.type === 'weekdays' && rf.recurrence.weekdays.length === 0) {
+        showToast('Pilih minimal satu hari pengulangan');
+        return;
+      }
 
       if (task) {
         const prevDay = task.lastCompletedAt ? toDateInputValue(task.lastCompletedAt) : '';
+        const prevRecKey = recKeyOf(task);
         task.title = titleVal;
         task.category = categoryVal;
         task.frequencyValue = freqVal;
         task.frequencyUnit = freqUnit;
         task.intervalDays = intervalDays;
         task.notes = notesVal;
+        task.recurrence = rf.recurrence;
+        const recChanged = prevRecKey !== recKeyOf(task);
 
         if (doneDate) {
           task.lastCompletedAt = doneDate.toISOString();
-          task.nextDueDate = startOfDay(addDays(doneDate, intervalDays)).toISOString();
+          task.nextDueDate = computeNextDue(task, doneDate).toISOString();
           if (lastDoneRaw !== prevDay) {
             const existsInHistory = state.history.some(
               (h) => h.taskId === task.id && isSameDay(h.completedAt, doneDate)
@@ -1456,9 +1527,9 @@
               saveHistory();
             }
           }
-        } else if (prevDay) {
+        } else if (prevDay || recChanged) {
           task.lastCompletedAt = null;
-          task.nextDueDate = startOfDay(new Date()).toISOString();
+          task.nextDueDate = computeNextDue(task, new Date(), true).toISOString();
         }
       } else {
         const newId = `custom_${Date.now()}`;
@@ -1467,12 +1538,14 @@
           title: titleVal,
           category: categoryVal,
           intervalDays,
+          recurrence: rf.recurrence,
           frequencyUnit: freqUnit,
           frequencyValue: freqVal,
           lastCompletedAt: doneDate ? doneDate.toISOString() : null,
-          nextDueDate: doneDate
-            ? startOfDay(addDays(doneDate, intervalDays)).toISOString()
-            : startOfDay(new Date()).toISOString(),
+          nextDueDate: (doneDate
+            ? computeNextDue({ recurrence: rf.recurrence, intervalDays }, doneDate)
+            : computeNextDue({ recurrence: rf.recurrence, intervalDays }, new Date(), true)
+          ).toISOString(),
           notes: notesVal,
           isPreset: false,
         });
@@ -1757,6 +1830,47 @@
       shell.classList.toggle('is-scrolled', content.scrollTop > 6);
     }, { passive: true });
     content.addEventListener('click', (e) => {
+      const calNav = e.target.closest('[data-cal-nav]');
+      if (calNav) {
+        let m = state.calMonth + Number(calNav.dataset.calNav);
+        let y = state.calYear;
+        if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+        state.calMonth = m;
+        state.calYear = y;
+        state.calSelected = null;
+        renderStats();
+        return;
+      }
+
+      if (e.target.closest('[data-cal-today]')) {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth() + 1;
+        state.calSelected = toDateInputValue(now);
+        renderStats();
+        return;
+      }
+
+      const calDay = e.target.closest('[data-cal-day]');
+      if (calDay) {
+        state.calSelected = calDay.dataset.calDay;
+        renderStats();
+        return;
+      }
+
+      if (e.target.closest('#timelineFilterToggleBtn')) {
+        state.timelineAdvOpen = !state.timelineAdvOpen;
+        renderTimeline();
+        return;
+      }
+
+      if (e.target.closest('#tlAdvResetBtn')) {
+        state.timelineAdv = { pattern: 'all', range: 'any', sort: 'default' };
+        state.timelineSearch = '';
+        state.houseFilter = 'Semua Area';
+        renderAll();
+        return;
+      }
       const scrollBtn = e.target.closest('[data-scroll-target]');
       if (scrollBtn) {
         const targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
@@ -1903,6 +2017,36 @@
           input.focus();
           input.setSelectionRange(caret, caret);
         }
+      }
+    });
+
+    content.addEventListener('input', (e) => {
+      if (e.target.id === 'timelineSearchInput') {
+        state.timelineSearch = e.target.value;
+        const caret = e.target.selectionStart;
+        renderTimeline();
+        const input = document.getElementById('timelineSearchInput');
+        if (input) {
+          input.focus();
+          try { input.setSelectionRange(caret, caret); } catch { /* abaikan */ }
+        }
+      }
+    });
+
+    content.addEventListener('change', (e) => {
+      const id = e.target.id;
+      if (id === 'tlAdvArea') {
+        state.houseFilter = e.target.value;
+        renderAll();
+      } else if (id === 'tlAdvPattern') {
+        state.timelineAdv.pattern = e.target.value;
+        renderTimeline();
+      } else if (id === 'tlAdvRange') {
+        state.timelineAdv.range = e.target.value;
+        renderTimeline();
+      } else if (id === 'tlAdvSort') {
+        state.timelineAdv.sort = e.target.value;
+        renderTimeline();
       }
     });
 
