@@ -1744,8 +1744,8 @@
 
     const houseInput = document.getElementById('welcomeHouseName');
     const ownerInput = document.getElementById('welcomeOwnerName');
-    if (houseInput) houseInput.value = state.settings.houseName || 'Rumah Utama';
-    if (ownerInput) ownerInput.value = state.settings.ownerName || '';
+    if (houseInput) houseInput.value = '';
+    if (ownerInput) ownerInput.value = '';
 
     overlay.classList.remove('hidden');
 
