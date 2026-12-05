@@ -159,8 +159,8 @@
   }
 
   function formatIndoDate(date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const d = new Date(date);
     return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
@@ -872,9 +872,10 @@
             <span class="setting-name">Jam Pengingat</span>
             <span class="setting-desc">Waktu notifikasi harian dikirim</span>
           </div>
-          <div class="time-setting-wrap">
-            <input class="input-field time-input-clean" id="settingReminderTime" type="time" value="${esc(state.settings.reminderTime)}" />
-          </div>
+          <label class="time-pill-box" for="settingReminderTime">
+            <svg class="icon icon-xs time-pill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <input class="time-input-clean" id="settingReminderTime" type="time" step="60" value="${esc((state.settings.reminderTime || '07:00').slice(0, 5))}" />
+          </label>
         </div>
 
         <div class="setting-row">
@@ -1463,7 +1464,7 @@
         renderHeader();
         showToast(e.target.checked ? 'Pengingat harian diaktifkan' : 'Pengingat harian dimatikan');
       } else if (e.target.id === 'settingReminderTime') {
-        state.settings.reminderTime = e.target.value || '07:00';
+        state.settings.reminderTime = (e.target.value || '07:00').slice(0, 5);
         saveSettings();
         renderHeader();
         showToast(`Jam pengingat diubah ke ${state.settings.reminderTime}`);
