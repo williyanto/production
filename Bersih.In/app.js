@@ -159,6 +159,67 @@
     return `${value} ${unit} sekali`;
   }
 
+  // ---- Pengulangan fleksibel (interval | hari tertentu | tanggal bulanan) ----
+  const WEEKDAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Senin ... Minggu
+
+  function getRecurrence(task) {
+    const r = task && task.recurrence;
+    if (r && r.type === 'weekdays' && Array.isArray(r.weekdays) && r.weekdays.length > 0) {
+      return { type: 'weekdays', weekdays: r.weekdays.map(Number) };
+    }
+    if (r && r.type === 'monthday' && Number(r.monthDay) >= 1) {
+      return { type: 'monthday', monthDay: Math.min(31, Math.max(1, Number(r.monthDay))) };
+    }
+    return { type: 'interval' };
+  }
+
+  function recKeyOf(task) {
+    return `${JSON.stringify(getRecurrence(task))}|${task.frequencyValue}|${task.frequencyUnit}`;
+  }
+
+  function monthDayOn(year, month, day) {
+    // month boleh 12 (=Januari tahun berikutnya); tanggal dipotong ke hari terakhir bulan tsb
+    const last = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(day, last));
+  }
+
+  /**
+   * Hitung jadwal berikutnya.
+   * inclusive=false: tanggal SETELAH fromDate. inclusive=true: boleh fromDate itu sendiri.
+   */
+  function computeNextDue(task, fromDate, inclusive = false) {
+    const rec = getRecurrence(task);
+    const from = startOfDay(fromDate);
+    if (rec.type === 'weekdays') {
+      let d = inclusive ? from : addDays(from, 1);
+      for (let i = 0; i < 8; i += 1) {
+        if (rec.weekdays.includes(d.getDay())) return d;
+        d = addDays(d, 1);
+      }
+      return d;
+    }
+    if (rec.type === 'monthday') {
+      let cand = monthDayOn(from.getFullYear(), from.getMonth(), rec.monthDay);
+      if (inclusive ? cand < from : cand <= from) {
+        cand = monthDayOn(from.getFullYear(), from.getMonth() + 1, rec.monthDay);
+      }
+      return cand;
+    }
+    return inclusive ? from : startOfDay(addDays(from, Math.max(1, task.intervalDays || 1)));
+  }
+
+  function formatTaskFrequency(task) {
+    const rec = getRecurrence(task);
+    if (rec.type === 'weekdays') {
+      if (rec.weekdays.length === 7) return 'Setiap hari';
+      const names = WEEKDAY_ORDER.filter((d) => rec.weekdays.includes(d)).map((d) => WEEKDAY_SHORT[d]);
+      return `Setiap ${names.join(', ')}`;
+    }
+    if (rec.type === 'monthday') return `Tgl ${rec.monthDay} tiap bulan`;
+    return formatFrequency(task.frequencyValue, task.frequencyUnit);
+  }
+
   function formatIndoDate(date) {
     const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -220,6 +281,12 @@
     tasksCategoryFilter: 'Semua',
     tasksSearch: '',
     houseFilter: 'Semua Area',
+    timelineSearch: '',
+    timelineAdvOpen: false,
+    timelineAdv: { pattern: 'all', range: 'any', sort: 'default' },
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth() + 1,
+    calSelected: null,
     tipIndex: new Date().getDate() % DAILY_TIPS.length,
     statsMode: 'monthly', // monthly | yearly
     statsYear: new Date().getFullYear(),
@@ -437,7 +504,7 @@
     if (isTaskCompletedToday(task)) {
       // Undo today's completion
       task.lastCompletedAt = null;
-      task.nextDueDate = startOfDay(new Date()).toISOString();
+      task.nextDueDate = computeNextDue(task, new Date(), true).toISOString();
       state.history = state.history.filter(
         (h) => !(h.taskId === task.id && isSameDay(h.completedAt, new Date()))
       );
@@ -448,7 +515,7 @@
     } else {
       const now = new Date();
       task.lastCompletedAt = now.toISOString();
-      task.nextDueDate = startOfDay(addDays(now, task.intervalDays)).toISOString();
+      task.nextDueDate = computeNextDue(task, now).toISOString();
       state.history.push({
         id: `rec_${Date.now()}`,
         taskId: task.id,
@@ -521,7 +588,7 @@
             <span class="chip chip-primary">${esc(task.category)}</span>
             <span class="task-freq">
               <svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              ${esc(formatFrequency(task.frequencyValue, task.frequencyUnit))}
+              ${esc(formatTaskFrequency(task))}
             </span>
             ${due ? `
               <button class="snooze-btn" data-action="snooze" data-id="${esc(task.id)}" type="button" title="Tunda ke besok">
@@ -563,6 +630,37 @@
     } else if (state.timelineFilter === 'completed') {
       list = completedToday;
     }
+
+    // Pencarian & filter lanjutan
+    const tlAdv = state.timelineAdv;
+    const tlQuery = state.timelineSearch.trim().toLowerCase();
+    if (tlQuery) {
+      list = list.filter((t) =>
+        t.title.toLowerCase().includes(tlQuery) ||
+        t.category.toLowerCase().includes(tlQuery) ||
+        (t.notes || '').toLowerCase().includes(tlQuery));
+    }
+    if (tlAdv.pattern !== 'all') {
+      list = list.filter((t) => getRecurrence(t).type === tlAdv.pattern);
+    }
+    if (tlAdv.range !== 'any') {
+      const limitDate = addDays(startOfDay(new Date()), Number(tlAdv.range));
+      list = list.filter((t) => startOfDay(t.nextDueDate) <= limitDate);
+    }
+    if (tlAdv.sort === 'due') {
+      list = [...list].sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate));
+    } else if (tlAdv.sort === 'name') {
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'id'));
+    } else if (tlAdv.sort === 'category') {
+      list = [...list].sort((a, b) => a.category.localeCompare(b.category, 'id') || a.title.localeCompare(b.title, 'id'));
+    }
+    const tlActiveFilters =
+      (tlAdv.pattern !== 'all' ? 1 : 0) +
+      (tlAdv.range !== 'any' ? 1 : 0) +
+      (tlAdv.sort !== 'default' ? 1 : 0) +
+      (state.houseFilter !== 'Semua Area' ? 1 : 0);
+    const hasTlFilter = Boolean(tlQuery) || tlActiveFilters > 0;
+    const tlAreaOptions = ['Semua Area', ...new Set(state.tasks.map((t) => t.category))];
 
     const rooms = getRoomHealthList();
     const tip = DAILY_TIPS[state.tipIndex % DAILY_TIPS.length];
@@ -633,6 +731,60 @@
         </button>
       </div>
 
+      <!-- Search & Advanced Filter -->
+      <div class="tl-search-row">
+        <div class="field-wrap">
+          <span class="field-prefix">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input class="input-field input-with-prefix" id="timelineSearchInput" type="search" placeholder="Cari tugas di timeline..." value="${esc(state.timelineSearch)}" />
+        </div>
+        <button class="icon-btn tl-filter-btn ${state.timelineAdvOpen || tlActiveFilters > 0 ? 'active' : ''}" id="timelineFilterToggleBtn" type="button" aria-label="Filter lanjutan" aria-expanded="${state.timelineAdvOpen ? 'true' : 'false'}" title="Filter lanjutan">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18"/><path d="M6 12h12"/><path d="M10 19h4"/></svg>
+          ${tlActiveFilters > 0 ? `<span class="tl-filter-badge">${tlActiveFilters}</span>` : ''}
+        </button>
+      </div>
+
+      <div class="tl-adv-panel ${state.timelineAdvOpen ? '' : 'hidden'}">
+        <div class="form-row-2">
+          <div class="input-group">
+            <label class="input-label" for="tlAdvArea">Area</label>
+            <select class="select-field" id="tlAdvArea">
+              ${tlAreaOptions.map((a) => `<option value="${esc(a)}" ${state.houseFilter === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="tlAdvPattern">Pola Ulang</label>
+            <select class="select-field" id="tlAdvPattern">
+              <option value="all" ${tlAdv.pattern === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="interval" ${tlAdv.pattern === 'interval' ? 'selected' : ''}>Interval</option>
+              <option value="weekdays" ${tlAdv.pattern === 'weekdays' ? 'selected' : ''}>Hari tertentu</option>
+              <option value="monthday" ${tlAdv.pattern === 'monthday' ? 'selected' : ''}>Tanggal bulanan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="input-group">
+            <label class="input-label" for="tlAdvRange">Jatuh Tempo</label>
+            <select class="select-field" id="tlAdvRange">
+              <option value="any" ${tlAdv.range === 'any' ? 'selected' : ''}>Kapan saja</option>
+              <option value="7" ${tlAdv.range === '7' ? 'selected' : ''}>≤ 7 hari</option>
+              <option value="30" ${tlAdv.range === '30' ? 'selected' : ''}>≤ 30 hari</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="tlAdvSort">Urutkan</label>
+            <select class="select-field" id="tlAdvSort">
+              <option value="default" ${tlAdv.sort === 'default' ? 'selected' : ''}>Bawaan</option>
+              <option value="due" ${tlAdv.sort === 'due' ? 'selected' : ''}>Jatuh tempo terdekat</option>
+              <option value="name" ${tlAdv.sort === 'name' ? 'selected' : ''}>Nama A–Z</option>
+              <option value="category" ${tlAdv.sort === 'category' ? 'selected' : ''}>Area</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-secondary btn-sm" id="tlAdvResetBtn" type="button" style="align-self:flex-start;">Reset Filter</button>
+      </div>
+
       <!-- Segmented Filter -->
       <div class="segmented-control" role="tablist" aria-label="Filter timeline">
         <button class="seg-btn ${state.timelineFilter === 'today' ? 'active' : ''}" data-tl-filter="today" type="button">Hari Ini</button>
@@ -646,7 +798,7 @@
         ${list.length > 0 ? list.map((t) => renderTaskCard(t, false)).join('') : `
           <div class="empty-state">
             <div class="empty-state-title">Tidak ada tugas di filter ini</div>
-            <div class="empty-state-sub">Semua area bersih atau coba pilih tab filter lainnya.</div>
+            <div class="empty-state-sub">${hasTlFilter ? 'Tidak ada tugas yang cocok. Ubah kata kunci atau reset filter.' : 'Semua area bersih atau coba pilih tab filter lainnya.'}</div>
           </div>
         `}
       </div>
@@ -721,6 +873,121 @@
   }
 
   // Render Tab 3: Statistics
+  // ---- Kalender Bulanan ----
+  const CAL_WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+  function getCalendarData(year, month) {
+    const monthStart = new Date(year, month - 1, 1);
+    const monthEnd = new Date(year, month, 0);
+    const today = startOfDay(new Date());
+    const done = {};
+    const due = {};
+    const overdue = {};
+
+    state.history.forEach((h) => {
+      const d = new Date(h.completedAt);
+      if (d.getFullYear() === year && d.getMonth() === month - 1) {
+        const key = toDateInputValue(d);
+        (done[key] = done[key] || []).push(h);
+      }
+    });
+
+    state.tasks.forEach((task) => {
+      let d = startOfDay(task.nextDueDate);
+      let guard = 0;
+      while (d <= monthEnd && guard < 800) {
+        if (d >= monthStart) {
+          const key = toDateInputValue(d);
+          if (d < today) {
+            if (guard === 0) (overdue[key] = overdue[key] || []).push(task);
+          } else {
+            (due[key] = due[key] || []).push(task);
+          }
+        }
+        d = computeNextDue(task, d);
+        guard += 1;
+      }
+    });
+
+    return { done, due, overdue, monthStart };
+  }
+
+  function renderCalendarCard() {
+    const monthsFull = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const year = state.calYear;
+    const month = state.calMonth;
+    const mm = String(month).padStart(2, '0');
+    const prefix = `${year}-${mm}-`;
+    const { done, due, overdue, monthStart } = getCalendarData(year, month);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const offset = (monthStart.getDay() + 6) % 7; // minggu dimulai Senin
+    const todayKey = toDateInputValue(new Date());
+    const defaultKey = todayKey.startsWith(prefix) ? todayKey : null;
+    const selectedKey = state.calSelected && state.calSelected.startsWith(prefix) ? state.calSelected : defaultKey;
+
+    let cells = '';
+    for (let i = 0; i < offset; i += 1) cells += '<span class="cal-day empty" aria-hidden="true"></span>';
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const key = `${prefix}${String(day).padStart(2, '0')}`;
+      cells += `
+        <button class="cal-day${key === todayKey ? ' today' : ''}${key === selectedKey ? ' selected' : ''}" data-cal-day="${key}" type="button" aria-label="${day} ${monthsFull[month - 1]} ${year}">
+          <span class="cal-num">${day}</span>
+          <span class="cal-dots">${done[key] ? '<i class="cal-dot done"></i>' : ''}${due[key] ? '<i class="cal-dot due"></i>' : ''}${overdue[key] ? '<i class="cal-dot overdue"></i>' : ''}</span>
+        </button>`;
+    }
+
+    let detail = '';
+    if (selectedKey) {
+      const [sy, sm, sd] = selectedKey.split('-').map(Number);
+      const selDate = new Date(sy, sm - 1, sd);
+      const row = (type, id, title, cat, label) => {
+        const exists = state.tasks.some((t) => t.id === id);
+        return `
+          <div class="cal-item" ${exists ? `data-action="edit" data-id="${esc(id)}"` : ''}>
+            <i class="cal-dot ${type}"></i>
+            <span class="cal-item-title">${esc(title)}</span>
+            <span class="cal-item-state">${label}</span>
+            <span class="chip chip-primary">${esc(cat)}</span>
+          </div>`;
+      };
+      const items = [
+        ...(done[selectedKey] || []).map((h) => row('done', h.taskId, h.taskTitle, h.category, 'Selesai')),
+        ...(overdue[selectedKey] || []).map((t) => row('overdue', t.id, t.title, t.category, 'Terlambat')),
+        ...(due[selectedKey] || []).map((t) => row('due', t.id, t.title, t.category, 'Jadwal')),
+      ];
+      detail = `
+        <div class="cal-detail">
+          <div class="cal-detail-title">${esc(formatIndoDate(selDate))}</div>
+          ${items.length > 0 ? `<div class="cal-list">${items.join('')}</div>` : '<div class="page-caption">Tidak ada tugas pada tanggal ini.</div>'}
+        </div>`;
+    }
+
+    return `
+      <div class="card">
+        <div class="section-label-row" style="margin-top:0;margin-bottom:6px;">
+          <span class="card-title">Kalender Bulanan</span>
+          <button class="chip chip-primary" data-cal-today type="button" style="border:none;cursor:pointer;">Hari ini</button>
+        </div>
+        <div class="cal-nav">
+          <button class="icon-btn" data-cal-nav="-1" type="button" aria-label="Bulan sebelumnya">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="cal-month-label">${monthsFull[month - 1]} ${year}</span>
+          <button class="icon-btn" data-cal-nav="1" type="button" aria-label="Bulan berikutnya">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="cal-grid cal-head">${CAL_WEEKDAYS.map((d) => `<span>${d}</span>`).join('')}</div>
+        <div class="cal-grid">${cells}</div>
+        <div class="cal-legend">
+          <span><i class="cal-dot done"></i>Selesai</span>
+          <span><i class="cal-dot due"></i>Jadwal</span>
+          <span><i class="cal-dot overdue"></i>Terlambat</span>
+        </div>
+        ${detail}
+      </div>`;
+  }
+
   function renderStats() {
     const container = document.getElementById('view-stats');
     const streaks = computeStreaks();
@@ -786,6 +1053,8 @@
           <p class="page-caption">Pantau konsistensi kebersihan rumah</p>
         </div>
       </div>
+
+      ${renderCalendarCard()}
 
       <div class="segmented-control">
         <button class="seg-btn ${state.statsMode === 'monthly' ? 'active' : ''}" data-stats-mode="monthly" type="button">Bulanan</button>
