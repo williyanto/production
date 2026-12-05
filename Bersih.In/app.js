@@ -1729,11 +1729,8 @@
   }
 
   function exitApp() {
-    if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      window.location.href = '../index.html';
-    }
+    localStorage.removeItem(STORAGE_KEYS.onboarded);
+    initWelcomeScreen();
   }
 
   function initWelcomeScreen() {
@@ -1762,23 +1759,26 @@
         const packEl = form.querySelector('input[name="welcomePack"]:checked');
         const pack = packEl ? packEl.value : 'full';
 
+        const alreadyInitialized = localStorage.getItem(STORAGE_KEYS.initialized) === '1';
         state.settings.houseName = houseName;
         state.settings.ownerName = ownerName;
 
-        if (pack === 'compact') {
-          const coreIds = new Set(['preset_menyapu', 'preset_mengepel', 'preset_kamar_mandi', 'preset_kaca']);
-          state.tasks = getDefaultPresets().filter((t) => coreIds.has(t.id));
-        } else if (pack === 'empty') {
-          state.tasks = [];
-          state.history = [];
-        } else {
-          state.tasks = getDefaultPresets();
+        if (!alreadyInitialized) {
+          if (pack === 'compact') {
+            const coreIds = new Set(['preset_menyapu', 'preset_mengepel', 'preset_kamar_mandi', 'preset_kaca']);
+            state.tasks = getDefaultPresets().filter((t) => coreIds.has(t.id));
+          } else if (pack === 'empty') {
+            state.tasks = [];
+            state.history = [];
+          } else {
+            state.tasks = getDefaultPresets();
+          }
+          saveTasks();
+          saveHistory();
+          localStorage.setItem(STORAGE_KEYS.initialized, '1');
         }
 
-        saveTasks();
-        saveHistory();
         saveSettings();
-        localStorage.setItem(STORAGE_KEYS.initialized, '1');
         localStorage.setItem(STORAGE_KEYS.onboarded, '1');
         overlay.classList.add('hidden');
         renderAll();
