@@ -1695,6 +1695,39 @@
     });
   }
 
+  function importBackupFile(file, inputEl, onSuccess) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || !Array.isArray(parsed.tasks)) {
+          showToast('Format file JSON tidak valid');
+          return;
+        }
+        state.tasks = parsed.tasks;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+        applyTheme(state.settings.theme);
+        saveTasks();
+        saveHistory();
+        saveSettings();
+        localStorage.setItem(STORAGE_KEYS.initialized, '1');
+        localStorage.setItem(STORAGE_KEYS.onboarded, '1');
+        if (onSuccess) onSuccess();
+        renderAll();
+        showToast('Data backup berhasil dipulihkan ✨');
+      } catch {
+        showToast('Gagal membaca file JSON');
+      } finally {
+        if (inputEl) inputEl.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
   function exitApp() {
     if (window.history.length > 1) {
       window.history.back();
@@ -1712,30 +1745,6 @@
       return;
     }
 
-    const hourSel = document.getElementById('welcomeReminderHour');
-    const minSel = document.getElementById('welcomeReminderMinute');
-    const [curH, curM] = (state.settings.reminderTime || '07:00').slice(0, 5).split(':');
-    if (hourSel && !hourSel.options.length) {
-      for (let i = 0; i < 24; i += 1) {
-        const val = String(i).padStart(2, '0');
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        if (val === curH) opt.selected = true;
-        hourSel.appendChild(opt);
-      }
-    }
-    if (minSel && !minSel.options.length) {
-      for (let i = 0; i < 60; i += 1) {
-        const val = String(i).padStart(2, '0');
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        if (val === curM) opt.selected = true;
-        minSel.appendChild(opt);
-      }
-    }
-
     const houseInput = document.getElementById('welcomeHouseName');
     const ownerInput = document.getElementById('welcomeOwnerName');
     if (houseInput) houseInput.value = state.settings.houseName || 'Rumah Utama';
@@ -1750,14 +1759,11 @@
         e.preventDefault();
         const houseName = (houseInput ? houseInput.value.trim() : '') || 'Rumah Utama';
         const ownerName = ownerInput ? ownerInput.value.trim() : '';
-        const hh = hourSel ? hourSel.value : '07';
-        const mm = minSel ? minSel.value : '00';
         const packEl = form.querySelector('input[name="welcomePack"]:checked');
         const pack = packEl ? packEl.value : 'full';
 
         state.settings.houseName = houseName;
         state.settings.ownerName = ownerName;
-        state.settings.reminderTime = `${hh}:${mm}`;
 
         if (pack === 'compact') {
           const coreIds = new Set(['preset_menyapu', 'preset_mengepel', 'preset_kamar_mandi', 'preset_kaca']);
@@ -1780,10 +1786,15 @@
       });
     }
 
-    const exitBtn = document.getElementById('welcomeExitBtn');
-    if (exitBtn && !exitBtn.dataset.bound) {
-      exitBtn.dataset.bound = '1';
-      exitBtn.addEventListener('click', exitApp);
+    const welcomeImportBtn = document.getElementById('welcomeImportBtn');
+    const welcomeImportInput = document.getElementById('welcomeImportInput');
+    if (welcomeImportBtn && welcomeImportInput && !welcomeImportBtn.dataset.bound) {
+      welcomeImportBtn.dataset.bound = '1';
+      welcomeImportBtn.addEventListener('click', () => welcomeImportInput.click());
+      welcomeImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        importBackupFile(file, e.target, () => overlay.classList.add('hidden'));
+      });
     }
   }
 
@@ -2057,34 +2068,7 @@
         saveSettings();
       } else if (e.target.id === 'importBackupInput') {
         const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            if (!parsed || !Array.isArray(parsed.tasks)) {
-              showToast('Format file JSON tidak valid');
-              return;
-            }
-            state.tasks = parsed.tasks;
-            if (Array.isArray(parsed.history)) state.history = parsed.history;
-            if (parsed.settings && typeof parsed.settings === 'object') {
-              state.settings = { ...state.settings, ...parsed.settings };
-            }
-            applyTheme(state.settings.theme);
-            saveTasks();
-            saveHistory();
-            saveSettings();
-            localStorage.setItem(STORAGE_KEYS.initialized, '1');
-            renderAll();
-            showToast('Data backup berhasil dipulihkan ✨');
-          } catch {
-            showToast('Gagal membaca file JSON');
-          } finally {
-            e.target.value = '';
-          }
-        };
-        reader.readAsText(file);
+        importBackupFile(file, e.target);
       }
     });
   }

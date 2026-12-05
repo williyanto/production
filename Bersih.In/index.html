@@ -139,18 +139,6 @@
             <input class="input-field" id="welcomeOwnerName" placeholder="Misal: Adi" />
           </div>
 
-          <div class="welcome-row">
-            <div class="input-group" style="flex:1;">
-              <label class="input-label">Jam Pengingat</label>
-              <div class="time-pill-box" style="width:fit-content;">
-                <svg class="icon icon-xs time-pill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                <select class="time-select" id="welcomeReminderHour" aria-label="Jam pengingat awal"></select>
-                <span class="time-sep">:</span>
-                <select class="time-select" id="welcomeReminderMinute" aria-label="Menit pengingat awal"></select>
-              </div>
-            </div>
-          </div>
-
           <div class="input-group">
             <label class="input-label">Paket Jadwal Awal</label>
             <div class="welcome-pack-grid">
@@ -180,9 +168,12 @@
 
           <div class="welcome-actions">
             <button class="btn-primary" id="welcomeStartBtn" type="submit">Siap, Mulai Sekarang!</button>
-            <button class="btn-secondary" id="welcomeExitBtn" type="button">Keluar</button>
+            <button class="btn-secondary" id="welcomeImportBtn" type="button">Impor Data JSON</button>
+            <input type="file" id="welcomeImportInput" accept="application/json,.json" class="hidden" />
           </div>
         </form>
+
+        <div class="welcome-footer">Bersih.In by Williyanto Adi</div>
       </div>
     </div>
   </div>
