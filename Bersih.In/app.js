@@ -958,8 +958,10 @@
 
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <span class="card-title">Cadangkan & Data</span>
-        <button class="btn-secondary" id="exportBackupBtn" type="button">Ekspor Data JSON</button>
-        <button class="btn-secondary" id="importBackupBtn" type="button">Impor / Pulihkan Data JSON</button>
+        <div class="form-row-2">
+          <button class="btn-secondary" id="exportBackupBtn" type="button" style="padding:9px 10px;font-size:12.5px;">Ekspor JSON</button>
+          <button class="btn-secondary" id="importBackupBtn" type="button" style="padding:9px 10px;font-size:12.5px;">Impor JSON</button>
+        </div>
         <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
       </div>
