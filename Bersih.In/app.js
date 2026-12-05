@@ -1342,39 +1342,38 @@
 
   function openAboutSheet() {
     openSheet('Tentang Bersih.In', `
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="card card-compact" style="display:flex;align-items:center;gap:12px;">
-          <div class="header-avatar" style="width:42px;height:42px;border-radius:12px;flex-shrink:0;">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="card card-compact" style="display:flex;align-items:center;gap:10px;padding:10px 12px;">
+          <div class="header-avatar" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
           </div>
           <div>
-            <div style="font-weight:700;font-size:15px;">Bersih.In</div>
-            <div class="page-caption">Pengingat & Pelacak Kebersihan Rumah</div>
+            <div style="font-weight:700;font-size:14px;line-height:1.2;">Bersih.In</div>
+            <div class="page-caption" style="font-size:11.5px;">Pengingat &amp; Pelacak Kebersihan Rumah</div>
           </div>
         </div>
 
-        <p style="font-size:13px;line-height:1.55;color:var(--text-secondary);margin:0;">
-          <strong>Bersih.In</strong> membantu Anda menjadwalkan, mencatat, dan memantau rutinitas kebersihan rumah secara berkala—mulai dari tugas harian, mingguan, hingga bulanan—agar setiap sudut rumah tetap bersih, sehat, dan nyaman.
+        <p style="font-size:12px;line-height:1.45;color:var(--text-secondary);margin:0;">
+          <strong>Bersih.In</strong> membantu menjadwalkan dan memantau rutinitas kebersihan rumah (harian, mingguan, bulanan) agar setiap area tetap bersih dan nyaman.
         </p>
 
-        <div class="card card-compact" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-weight:700;font-size:12.5px;color:var(--text-primary);">Fitur Utama</div>
-          <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text-secondary);">
-            <li><strong>Timeline Harian & Filter Area</strong>: pantau tugas hari ini, terlambat, atau per ruangan.</li>
-            <li><strong>Input Tanggal Fleksibel</strong>: catat tugas dengan tanggal mundur jika lupa menginput tepat waktu.</li>
-            <li><strong>Statistik & Streak</strong>: lacak konsistensi kebersihan harian dan pencapaian lencana.</li>
-            <li><strong>Multi-Profil & Pengingat</strong>: dukung banyak profil rumah dengan 6 model notifikasi pengingat.</li>
-            <li><strong>Offline & Privat</strong>: seluruh data tersimpan lokal di perangkat Anda (ekspor/impor JSON).</li>
+        <div class="card card-compact" style="display:flex;flex-direction:column;gap:5px;padding:9px 12px;">
+          <div style="font-weight:700;font-size:12px;color:var(--text-primary);">Fitur Utama</div>
+          <ul style="margin:0;padding-left:16px;font-size:11.5px;line-height:1.42;color:var(--text-secondary);display:flex;flex-direction:column;gap:2px;">
+            <li><strong>Timeline &amp; Filter Area</strong>: pantau tugas harian, terlambat, atau per ruangan.</li>
+            <li><strong>Tanggal Fleksibel &amp; Tunda</strong>: catat tanggal mundur atau tunda ke besok.</li>
+            <li><strong>Statistik &amp; Riwayat</strong>: lacak streak harian, lencana, dan riwayat tugas.</li>
+            <li><strong>Multi-Profil &amp; Backup</strong>: dukung banyak area, pengingat, serta ekspor/impor JSON.</li>
           </ul>
         </div>
 
-        <div class="card card-compact" style="text-align:center;font-size:12px;line-height:1.6;color:var(--text-secondary);">
+        <div class="card card-compact" style="text-align:center;font-size:11.5px;line-height:1.5;color:var(--text-secondary);padding:8px 12px;">
           <div><strong>Dibuat oleh :</strong> Williyanto Adi</div>
           <div><strong>Email :</strong> <a href="mailto:williyanto.adi@proton.me" style="color:var(--accent);text-decoration:none;font-weight:600;">williyanto.adi@proton.me</a></div>
         </div>
 
-        <div class="sheet-footer">
-          <button class="btn-primary" id="closeAboutBtn" type="button">Tutup</button>
+        <div class="sheet-footer" style="margin-top:2px;">
+          <button class="btn-primary" id="closeAboutBtn" type="button" style="padding:9px 14px;">Tutup</button>
         </div>
       </div>
     `);
