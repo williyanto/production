@@ -860,6 +860,44 @@ body {
   pointer-events: none;
 }
 
+.scroll-nav-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scroll-nav-container .h-scroll,
+.scroll-nav-container .chip-filter-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.scroll-nav-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.scroll-nav-btn:hover {
+  background-color: var(--bg-alt);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.scroll-nav-btn:active {
+  transform: scale(0.92);
+}
+
 /* Filter Chips Row */
 .chip-filter-row {
   display: flex;

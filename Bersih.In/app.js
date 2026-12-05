@@ -565,16 +565,24 @@
         <span class="section-label">Kesehatan Area</span>
         ${state.houseFilter !== 'Semua Area' ? `<button class="toast-action" id="resetAreaFilterBtn" type="button">Reset</button>` : ''}
       </div>
-      <div class="h-scroll">
-        ${rooms.map((r) => `
-          <div class="room-pill-card" data-room="${esc(r.room)}">
-            <div class="room-pill-head">
-              <span class="room-pill-name">${esc(r.room)}</span>
-              <span class="room-dot ${r.status}"></span>
+      <div class="scroll-nav-container">
+        <button class="scroll-nav-btn" data-scroll-target="roomHealthScroll" data-scroll-dir="-1" type="button" aria-label="Geser area ke kiri">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="h-scroll" id="roomHealthScroll">
+          ${rooms.map((r) => `
+            <div class="room-pill-card" data-room="${esc(r.room)}">
+              <div class="room-pill-head">
+                <span class="room-pill-name">${esc(r.room)}</span>
+                <span class="room-dot ${r.status}"></span>
+              </div>
+              <div class="room-pill-meta">${esc(r.label)} • ${r.total} tugas</div>
             </div>
-            <div class="room-pill-meta">${esc(r.label)} • ${r.total} tugas</div>
-          </div>
-        `).join('')}
+          `).join('')}
+        </div>
+        <button class="scroll-nav-btn" data-scroll-target="roomHealthScroll" data-scroll-dir="1" type="button" aria-label="Geser area ke kanan">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       <!-- Daily Tip -->
@@ -645,10 +653,18 @@
         <input class="input-field input-with-prefix" id="taskSearchInput" type="search" placeholder="Cari tugas, ruangan, atau catatan..." value="${esc(state.tasksSearch)}" />
       </div>
 
-      <div class="chip-filter-row">
-        ${cats.map((c) => `
-          <button class="filter-chip ${state.tasksCategoryFilter === c ? 'active' : ''}" data-cat-filter="${esc(c)}" type="button">${esc(c)}</button>
-        `).join('')}
+      <div class="scroll-nav-container">
+        <button class="scroll-nav-btn" data-scroll-target="taskCategoryScroll" data-scroll-dir="-1" type="button" aria-label="Geser kategori ke kiri">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="chip-filter-row" id="taskCategoryScroll">
+          ${cats.map((c) => `
+            <button class="filter-chip ${state.tasksCategoryFilter === c ? 'active' : ''}" data-cat-filter="${esc(c)}" type="button">${esc(c)}</button>
+          `).join('')}
+        </div>
+        <button class="scroll-nav-btn" data-scroll-target="taskCategoryScroll" data-scroll-dir="1" type="button" aria-label="Geser kategori ke kanan">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       <div class="task-list">
@@ -858,7 +874,6 @@
           </div>
           <div class="time-setting-wrap">
             <input class="input-field time-input-clean" id="settingReminderTime" type="time" value="${esc(state.settings.reminderTime)}" />
-            <span class="chip chip-neutral">WIB</span>
           </div>
         </div>
 
@@ -890,10 +905,6 @@
         <button class="btn-secondary" id="exportBackupBtn" type="button">Ekspor Data JSON</button>
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
       </div>
-
-      <div class="card card-compact" style="text-align:center;">
-        <div style="font-weight:700;font-size:13px;">Williyanto Adi - 20261206</div>
-      </div>
     `;
   }
 
@@ -919,6 +930,8 @@
   function openTaskFormSheet(taskId = null) {
     const task = taskId ? state.tasks.find((t) => t.id === taskId) : null;
     const title = task ? 'Edit Tugas' : 'Tambah Tugas Kustom';
+    const isCustomCategory = Boolean(task && !CATEGORIES.includes(task.category));
+    const selectedCategory = task ? (isCustomCategory ? 'Lainnya' : task.category) : CATEGORIES[0];
     openSheet(title, `
       <form id="taskForm" data-edit-id="${esc(task ? task.id : '')}" style="display:flex;flex-direction:column;gap:12px;">
         <div class="input-group">
@@ -929,8 +942,13 @@
         <div class="input-group">
           <label class="input-label" for="tfCategory">Area / Kategori</label>
           <select class="select-field" id="tfCategory">
-            ${CATEGORIES.map((c) => `<option value="${esc(c)}" ${task && task.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            ${CATEGORIES.map((c) => `<option value="${esc(c)}" ${selectedCategory === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
           </select>
+        </div>
+
+        <div class="input-group ${selectedCategory === 'Lainnya' ? '' : 'hidden'}" id="tfCustomCategoryGroup">
+          <label class="input-label" for="tfCustomCategory">Nama Area Kustom (Opsional)</label>
+          <input class="input-field" id="tfCustomCategory" placeholder="Misal: Balkon, Garasi, Teras..." value="${esc(isCustomCategory ? task.category : '')}" />
         </div>
 
         <div class="form-row-2">
@@ -969,6 +987,15 @@
         </div>
       </form>
     `);
+
+    const catSel = document.getElementById('tfCategory');
+    const customCatGroup = document.getElementById('tfCustomCategoryGroup');
+    const customCatInput = document.getElementById('tfCustomCategory');
+    catSel.addEventListener('change', () => {
+      const isOther = catSel.value === 'Lainnya';
+      customCatGroup.classList.toggle('hidden', !isOther);
+      if (isOther) customCatInput.focus();
+    });
 
     const unitSel = document.getElementById('tfFreqUnit');
     const unitBadge = document.getElementById('tfUnitBadge');
@@ -1012,7 +1039,9 @@
     document.getElementById('taskForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const titleVal = document.getElementById('tfTitle').value.trim();
-      const categoryVal = document.getElementById('tfCategory').value;
+      const rawCat = document.getElementById('tfCategory').value;
+      const customCat = document.getElementById('tfCustomCategory').value.trim();
+      const categoryVal = rawCat === 'Lainnya' ? (customCat || 'Lainnya') : rawCat;
       const freqVal = Math.max(1, parseInt(document.getElementById('tfFreqVal').value, 10) || 1);
       const freqUnit = document.getElementById('tfFreqUnit').value;
       const notesVal = document.getElementById('tfNotes').value.trim();
@@ -1168,8 +1197,9 @@
           </ul>
         </div>
 
-        <div style="text-align:center;font-size:12px;font-weight:600;color:var(--text-muted);padding-top:4px;">
-          Williyanto Adi - 20261206
+        <div class="card card-compact" style="text-align:center;font-size:12px;line-height:1.6;color:var(--text-secondary);">
+          <div><strong>Dibuat oleh :</strong> Williyanto Adi</div>
+          <div><strong>Email :</strong> <a href="mailto:williyanto.adi@proton.me" style="color:var(--accent);text-decoration:none;font-weight:600;">williyanto.adi@proton.me</a></div>
         </div>
 
         <div class="sheet-footer">
@@ -1278,6 +1308,16 @@
     // Delegated clicks inside appContent
     const content = document.getElementById('appContent');
     content.addEventListener('click', (e) => {
+      const scrollBtn = e.target.closest('[data-scroll-target]');
+      if (scrollBtn) {
+        const targetEl = document.getElementById(scrollBtn.dataset.scrollTarget);
+        if (targetEl) {
+          const dir = Number(scrollBtn.dataset.scrollDir) || 1;
+          targetEl.scrollBy({ left: dir * 180, behavior: 'smooth' });
+        }
+        return;
+      }
+
       const toggleBtn = e.target.closest('[data-action="toggle"]');
       if (toggleBtn) {
         toggleTask(toggleBtn.dataset.id);
