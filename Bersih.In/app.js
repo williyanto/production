@@ -943,7 +943,7 @@
 
         <div class="input-group">
           <label class="input-label" for="tfLastDone">Terakhir Dikerjakan (Opsional)</label>
-          <input class="input-field" id="tfLastDone" type="date" value="${esc(task ? (task.lastCompletedAt ? toDateInputValue(task.lastCompletedAt) : '') : toDateInputValue(new Date()))}" />
+          <input class="input-field" id="tfLastDone" type="date" value="${esc(task && task.lastCompletedAt ? toDateInputValue(task.lastCompletedAt) : toDateInputValue(new Date()))}" />
           <span id="tfNextDueHint" style="font-size:11px;color:var(--text-muted);"></span>
         </div>
 
