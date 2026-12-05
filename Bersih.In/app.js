@@ -433,6 +433,19 @@
     }
   }
 
+  function snoozeTask(taskId) {
+    const task = state.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    state.lastUndoSnapshot = {
+      tasks: JSON.parse(JSON.stringify(state.tasks)),
+      history: JSON.parse(JSON.stringify(state.history)),
+    };
+    task.nextDueDate = startOfDay(addDays(new Date(), 1)).toISOString();
+    saveTasks();
+    renderAll();
+    showToast(`"${task.title}" ditunda ke besok`, true);
+  }
+
   // Escape HTML
   function esc(str) {
     return String(str ?? '')
@@ -460,6 +473,7 @@
   // Task Card HTML
   function renderTaskCard(task, showMeter = false) {
     const done = isTaskCompletedToday(task);
+    const due = isTaskDueToday(task);
     const meta = getTaskStatusMeta(task);
     return `
       <article class="task-card ${done ? 'completed' : ''}" data-task-id="${esc(task.id)}">
@@ -477,6 +491,12 @@
               <svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               ${esc(formatFrequency(task.frequencyValue, task.frequencyUnit))}
             </span>
+            ${due ? `
+              <button class="snooze-btn" data-action="snooze" data-id="${esc(task.id)}" type="button" title="Tunda ke besok">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                Besok
+              </button>
+            ` : ''}
           </div>
           ${task.notes ? `<p class="task-notes">${esc(task.notes)}</p>` : ''}
           ${showMeter ? `
@@ -904,6 +924,8 @@
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
         <span class="card-title">Cadangkan & Data</span>
         <button class="btn-secondary" id="exportBackupBtn" type="button">Ekspor Data JSON</button>
+        <button class="btn-secondary" id="importBackupBtn" type="button">Impor / Pulihkan Data JSON</button>
+        <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
       </div>
     `;
@@ -981,6 +1003,30 @@
           <textarea class="textarea-field" id="tfNotes" rows="2" placeholder="Detail langkah atau alat yang dibutuhkan...">${esc(task ? task.notes || '' : '')}</textarea>
         </div>
 
+        ${task ? (() => {
+          const taskHistory = state.history
+            .filter((h) => h.taskId === task.id)
+            .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+          return `
+            <div class="task-history-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="input-label">Riwayat Pengerjaan</span>
+                <span class="chip chip-neutral">${taskHistory.length}x</span>
+              </div>
+              ${taskHistory.length > 0 ? `
+                <div class="task-history-list" id="tfHistoryList">
+                  ${taskHistory.map((h) => `
+                    <div class="task-history-item" data-history-id="${esc(h.id)}">
+                      <span>${esc(formatIndoDate(h.completedAt))}</span>
+                      <button class="task-history-del" data-del-history="${esc(h.id)}" type="button" aria-label="Hapus riwayat" title="Hapus riwayat">&times;</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<div class="page-caption">Belum ada riwayat pengerjaan.</div>'}
+            </div>
+          `;
+        })() : ''}
+
         <div class="sheet-footer">
           <button class="btn-primary" type="submit">${task ? 'Simpan Perubahan' : 'Tambahkan Tugas'}</button>
           ${task ? `<button class="btn-secondary btn-danger-ghost" id="deleteTaskBtn" data-id="${esc(task.id)}" type="button">Hapus Tugas</button>` : ''}
@@ -1034,6 +1080,31 @@
         closeSheet();
         renderAll();
         showToast(`Tugas "${task.title}" dihapus`);
+      });
+    }
+
+    const histList = document.getElementById('tfHistoryList');
+    if (histList && task) {
+      histList.addEventListener('click', (e) => {
+        const delHistBtn = e.target.closest('[data-del-history]');
+        if (!delHistBtn) return;
+        const hId = delHistBtn.dataset.delHistory;
+        state.history = state.history.filter((h) => h.id !== hId);
+        const remaining = state.history
+          .filter((h) => h.taskId === task.id)
+          .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+        if (remaining.length > 0) {
+          task.lastCompletedAt = remaining[0].completedAt;
+          task.nextDueDate = startOfDay(addDays(remaining[0].completedAt, task.intervalDays)).toISOString();
+        } else {
+          task.lastCompletedAt = null;
+          task.nextDueDate = startOfDay(new Date()).toISOString();
+        }
+        saveHistory();
+        saveTasks();
+        renderAll();
+        openTaskFormSheet(task.id);
+        showToast('Riwayat pengerjaan dihapus');
       });
     }
 
@@ -1331,6 +1402,12 @@
         return;
       }
 
+      const snoozeBtn = e.target.closest('[data-action="snooze"]');
+      if (snoozeBtn) {
+        snoozeTask(snoozeBtn.dataset.id);
+        return;
+      }
+
       const toggleBtn = e.target.closest('[data-action="toggle"]');
       if (toggleBtn) {
         toggleTask(toggleBtn.dataset.id);
@@ -1448,6 +1525,12 @@
         return;
       }
 
+      if (e.target.closest('#importBackupBtn')) {
+        const fileInput = document.getElementById('importBackupInput');
+        if (fileInput) fileInput.click();
+        return;
+      }
+
       if (e.target.closest('#resetDataBtn')) {
         localStorage.removeItem(STORAGE_KEYS.initialized);
         loadState();
@@ -1483,6 +1566,36 @@
       } else if (e.target.id === 'settingSoundToggle') {
         state.settings.soundEnabled = e.target.checked;
         saveSettings();
+      } else if (e.target.id === 'importBackupInput') {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !Array.isArray(parsed.tasks)) {
+              showToast('Format file JSON tidak valid');
+              return;
+            }
+            state.tasks = parsed.tasks;
+            if (Array.isArray(parsed.history)) state.history = parsed.history;
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              state.settings = { ...state.settings, ...parsed.settings };
+            }
+            applyTheme(state.settings.theme);
+            saveTasks();
+            saveHistory();
+            saveSettings();
+            localStorage.setItem(STORAGE_KEYS.initialized, '1');
+            renderAll();
+            showToast('Data backup berhasil dipulihkan ✨');
+          } catch {
+            showToast('Gagal membaca file JSON');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
       }
     });
   }
