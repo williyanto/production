@@ -862,17 +862,6 @@
           </div>
         </div>
 
-        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <div class="setting-info">
-            <span class="setting-name">Model Notifikasi Pengingat</span>
-            <span class="setting-desc">Pilih gaya pesan pengingat (6 model tersedia)</span>
-          </div>
-          <select class="select-field" id="settingReminderModel">
-            <option value="-1" ${Number(state.settings.reminderModelIndex ?? -1) === -1 ? 'selected' : ''}>Bergantian Otomatis (Semua 6 Model)</option>
-            ${REMINDER_MODELS.map((msg, i) => `<option value="${i}" ${Number(state.settings.reminderModelIndex) === i ? 'selected' : ''}>Model ${i + 1}: ${esc(msg)}</option>`).join('')}
-          </select>
-        </div>
-
         <div class="setting-row">
           <div class="setting-info">
             <span class="setting-name">Suara Umpan Balik</span>
@@ -1257,14 +1246,8 @@
     });
 
     document.getElementById('notifyTestBtn').addEventListener('click', () => {
-      const idxSetting = Number(state.settings.reminderModelIndex ?? -1);
-      let idx;
-      if (idxSetting >= 0 && idxSetting < REMINDER_MODELS.length) {
-        idx = idxSetting;
-      } else {
-        idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
-        state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
-      }
+      const idx = state.reminderPreviewIndex % REMINDER_MODELS.length;
+      state.reminderPreviewIndex = (idx + 1) % REMINDER_MODELS.length;
       showToast(`Pengingat [${idx + 1}/6]: "${REMINDER_MODELS[idx]}" 🔔`);
     });
 
@@ -1444,14 +1427,6 @@
         saveSettings();
         renderHeader();
         showToast(`Jam pengingat diubah ke ${state.settings.reminderTime}`);
-      } else if (e.target.id === 'settingReminderModel') {
-        state.settings.reminderModelIndex = parseInt(e.target.value, 10);
-        saveSettings();
-        showToast(
-          state.settings.reminderModelIndex === -1
-            ? 'Model notifikasi: Bergantian otomatis (6 model)'
-            : `Model notifikasi ${state.settings.reminderModelIndex + 1} dipilih`
-        );
       } else if (e.target.id === 'settingSoundToggle') {
         state.settings.soundEnabled = e.target.checked;
         saveSettings();
