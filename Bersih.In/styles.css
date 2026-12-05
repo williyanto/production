@@ -1804,3 +1804,139 @@ body {
   font-size: 10.5px;
   color: var(--text-muted);
 }
+
+/* ===== Welcome / Onboarding Overlay ===== */
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: linear-gradient(165deg, var(--accent-soft) 0%, var(--bg-shell) 46%, var(--bg-card) 100%);
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
+  animation: fadeSlideIn 0.25s ease-out;
+}
+
+.welcome-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.welcome-hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent), #0284c7);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.5);
+}
+
+.welcome-emblem .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.welcome-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  max-width: 310px;
+}
+
+.welcome-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.welcome-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.welcome-pack {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.welcome-pack input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.welcome-pack-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-shell);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.welcome-pack-box strong {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.welcome-pack-box small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.welcome-pack input:checked + .welcome-pack-box {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.welcome-pack input:checked + .welcome-pack-box strong {
+  color: var(--accent);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}

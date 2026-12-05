@@ -115,6 +115,76 @@
         <div class="sheet-body" id="sheetBody"></div>
       </div>
     </div>
+
+    <!-- Welcome / First-Run Onboarding Overlay -->
+    <div class="welcome-overlay hidden" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="welcome-inner">
+        <div class="welcome-hero">
+          <div class="welcome-emblem" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+          </div>
+          <span class="chip chip-primary">Selamat Datang di Bersih.In ✨</span>
+          <h1 class="welcome-title" id="welcomeTitle">Rumah Rapi, Pikiran Tenang</h1>
+          <p class="welcome-sub">Yuk atur profil hunian dan pengingat harianmu terlebih dahulu sebelum mulai.</p>
+        </div>
+
+        <form class="welcome-card" id="welcomeForm">
+          <div class="input-group">
+            <label class="input-label" for="welcomeHouseName">Nama Hunian</label>
+            <input class="input-field" id="welcomeHouseName" required placeholder="Misal: Rumah Utama, Kosan, Apartemen" value="Rumah Utama" />
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="welcomeOwnerName">Nama Panggilan (Opsional)</label>
+            <input class="input-field" id="welcomeOwnerName" placeholder="Misal: Adi" />
+          </div>
+
+          <div class="welcome-row">
+            <div class="input-group" style="flex:1;">
+              <label class="input-label">Jam Pengingat</label>
+              <div class="time-pill-box" style="width:fit-content;">
+                <svg class="icon icon-xs time-pill-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <select class="time-select" id="welcomeReminderHour" aria-label="Jam pengingat awal"></select>
+                <span class="time-sep">:</span>
+                <select class="time-select" id="welcomeReminderMinute" aria-label="Menit pengingat awal"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Paket Jadwal Awal</label>
+            <div class="welcome-pack-grid">
+              <label class="welcome-pack">
+                <input type="radio" name="welcomePack" value="full" checked />
+                <span class="welcome-pack-box">
+                  <strong>Lengkap</strong>
+                  <small>9 tugas rumah</small>
+                </span>
+              </label>
+              <label class="welcome-pack">
+                <input type="radio" name="welcomePack" value="compact" />
+                <span class="welcome-pack-box">
+                  <strong>Ringkas</strong>
+                  <small>4 tugas inti</small>
+                </span>
+              </label>
+              <label class="welcome-pack">
+                <input type="radio" name="welcomePack" value="empty" />
+                <span class="welcome-pack-box">
+                  <strong>Kosong</strong>
+                  <small>Atur sendiri</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <button class="btn-primary" id="welcomeStartBtn" type="submit">Siap, Mulai Sekarang!</button>
+            <button class="btn-secondary" id="welcomeExitBtn" type="button">Keluar</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>

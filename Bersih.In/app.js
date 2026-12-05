@@ -8,6 +8,7 @@
     settings: 'bersihin_web_settings_v1',
     notifications: 'bersihin_web_notifications_v1',
     initialized: 'bersihin_web_initialized_v1',
+    onboarded: 'bersihin_web_onboarded_v1',
   };
 
   const CATEGORIES = [
@@ -293,6 +294,7 @@
     notifications: [],
     settings: {
       houseName: 'Rumah Utama',
+      ownerName: '',
       dailyReminderEnabled: true,
       reminderTime: '07:00',
       soundEnabled: true,
@@ -556,8 +558,9 @@
       ? state.settings.houseName
       : `${state.settings.houseName} • ${state.houseFilter}`;
     document.getElementById('headerHouseName').textContent = houseLabel;
+    const ownerPrefix = state.settings.ownerName ? `Halo, ${state.settings.ownerName} • ` : '';
     document.getElementById('headerSubtitle').textContent =
-      `${state.tasks.length} tugas • Pengingat ${state.settings.reminderTime}`;
+      `${ownerPrefix}${state.tasks.length} tugas • ${state.settings.reminderTime}`;
     const streakBtn = document.getElementById('streakBadgeBtn');
     streakBtn.classList.toggle('inactive', streaks.current === 0);
     document.getElementById('headerStreakText').textContent = `${streaks.current} hari`;
@@ -1157,6 +1160,7 @@
         </div>
         <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
+        <button class="btn-secondary" id="exitAppBtn" type="button">Keluar</button>
       </div>
     `;
   }
@@ -1691,6 +1695,98 @@
     });
   }
 
+  function exitApp() {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = '../index.html';
+    }
+  }
+
+  function initWelcomeScreen() {
+    const overlay = document.getElementById('welcomeOverlay');
+    if (!overlay) return;
+    const isOnboarded = localStorage.getItem(STORAGE_KEYS.onboarded) === '1';
+    if (isOnboarded) {
+      overlay.classList.add('hidden');
+      return;
+    }
+
+    const hourSel = document.getElementById('welcomeReminderHour');
+    const minSel = document.getElementById('welcomeReminderMinute');
+    const [curH, curM] = (state.settings.reminderTime || '07:00').slice(0, 5).split(':');
+    if (hourSel && !hourSel.options.length) {
+      for (let i = 0; i < 24; i += 1) {
+        const val = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (val === curH) opt.selected = true;
+        hourSel.appendChild(opt);
+      }
+    }
+    if (minSel && !minSel.options.length) {
+      for (let i = 0; i < 60; i += 1) {
+        const val = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (val === curM) opt.selected = true;
+        minSel.appendChild(opt);
+      }
+    }
+
+    const houseInput = document.getElementById('welcomeHouseName');
+    const ownerInput = document.getElementById('welcomeOwnerName');
+    if (houseInput) houseInput.value = state.settings.houseName || 'Rumah Utama';
+    if (ownerInput) ownerInput.value = state.settings.ownerName || '';
+
+    overlay.classList.remove('hidden');
+
+    const form = document.getElementById('welcomeForm');
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = '1';
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const houseName = (houseInput ? houseInput.value.trim() : '') || 'Rumah Utama';
+        const ownerName = ownerInput ? ownerInput.value.trim() : '';
+        const hh = hourSel ? hourSel.value : '07';
+        const mm = minSel ? minSel.value : '00';
+        const packEl = form.querySelector('input[name="welcomePack"]:checked');
+        const pack = packEl ? packEl.value : 'full';
+
+        state.settings.houseName = houseName;
+        state.settings.ownerName = ownerName;
+        state.settings.reminderTime = `${hh}:${mm}`;
+
+        if (pack === 'compact') {
+          const coreIds = new Set(['preset_menyapu', 'preset_mengepel', 'preset_kamar_mandi', 'preset_kaca']);
+          state.tasks = getDefaultPresets().filter((t) => coreIds.has(t.id));
+        } else if (pack === 'empty') {
+          state.tasks = [];
+          state.history = [];
+        } else {
+          state.tasks = getDefaultPresets();
+        }
+
+        saveTasks();
+        saveHistory();
+        saveSettings();
+        localStorage.setItem(STORAGE_KEYS.initialized, '1');
+        localStorage.setItem(STORAGE_KEYS.onboarded, '1');
+        overlay.classList.add('hidden');
+        renderAll();
+        showToast(ownerName ? `Selamat datang, ${ownerName}! ✨` : 'Selamat datang di Bersih.In! ✨');
+      });
+    }
+
+    const exitBtn = document.getElementById('welcomeExitBtn');
+    if (exitBtn && !exitBtn.dataset.bound) {
+      exitBtn.dataset.bound = '1';
+      exitBtn.addEventListener('click', exitApp);
+    }
+  }
+
   // Global Event Delegation
   function bindEvents() {
     // Bottom Navigation
@@ -1908,13 +2004,20 @@
         return;
       }
 
+      if (e.target.closest('#exitAppBtn')) {
+        exitApp();
+        return;
+      }
+
       if (e.target.closest('#resetDataBtn')) {
         localStorage.removeItem(STORAGE_KEYS.initialized);
         localStorage.removeItem(STORAGE_KEYS.notifications);
+        localStorage.removeItem(STORAGE_KEYS.onboarded);
         state.notifications = [];
         state.houseFilter = 'Semua Area';
         loadState();
         renderAll();
+        initWelcomeScreen();
         showToast('Data dikembalikan ke jadwal bawaan');
       }
     });
@@ -1990,4 +2093,5 @@
   loadState();
   bindEvents();
   renderAll();
+  initWelcomeScreen();
 })();
