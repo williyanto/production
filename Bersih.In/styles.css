@@ -448,18 +448,18 @@ body {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .summary-big-num {
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .summary-of {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -467,16 +467,18 @@ body {
 .summary-kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
   border-top: 1px solid var(--border);
+  text-align: center;
 }
 
 .kpi-mini {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 1px;
 }
 
 .kpi-mini-val {
@@ -550,11 +552,11 @@ body {
 }
 
 .room-pill-card {
-  min-width: 136px;
+  min-width: 118px;
   background-color: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 12px;
+  border-radius: 12px;
+  padding: 7px 10px;
   flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.12s ease;
