@@ -285,6 +285,7 @@
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth() + 1,
     calSelected: null,
+    justReset: false,
     tipIndex: new Date().getDate() % DAILY_TIPS.length,
     statsMode: 'monthly', // monthly | yearly
     statsYear: new Date().getFullYear(),
@@ -1443,6 +1444,7 @@
         saveTasks();
         closeSheet();
         renderAll();
+        maybeAutoBackup(true);
         showToast(`Tugas "${task.title}" dihapus`);
       });
     }
@@ -1467,6 +1469,7 @@
         saveHistory();
         saveTasks();
         renderAll();
+        maybeAutoBackup(true);
         openTaskFormSheet(task.id);
         showToast('Riwayat pengerjaan dihapus');
       });
@@ -1872,7 +1875,8 @@
         const packEl = form.querySelector('input[name="welcomePack"]:checked');
         const pack = packEl ? packEl.value : 'full';
 
-        const alreadyInitialized = localStorage.getItem(STORAGE_KEYS.initialized) === '1';
+        const alreadyInitialized = localStorage.getItem(STORAGE_KEYS.initialized) === '1' && !state.justReset;
+        state.justReset = false;
         state.settings.houseName = houseName;
         state.settings.ownerName = ownerName;
 
@@ -2134,8 +2138,22 @@
         localStorage.removeItem(STORAGE_KEYS.initialized);
         localStorage.removeItem(STORAGE_KEYS.notifications);
         localStorage.removeItem(STORAGE_KEYS.onboarded);
+        localStorage.removeItem(STORAGE_KEYS.settings);
         state.notifications = [];
         state.houseFilter = 'Semua Area';
+        state.justReset = true;
+        state.settings = {
+          houseName: 'Rumah Utama',
+          ownerName: '',
+          dailyReminderEnabled: true,
+          reminderTime: '07:00',
+          soundEnabled: true,
+          theme: state.settings.theme,
+          autoBackupEnabled: false,
+          autoBackupSchedule: 'activity',
+          autoBackupCustomDays: 3,
+          lastAutoBackupAt: null,
+        };
         loadState();
         renderAll();
         initWelcomeScreen();
