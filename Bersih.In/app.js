@@ -156,6 +156,23 @@
     return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 
+  function toDateInputValue(date) {
+    if (!date) return '';
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return '';
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function fromDateInputValue(str) {
+    if (!str) return null;
+    const parts = str.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+  }
+
   function getDefaultPresets() {
     const today = startOfDay(new Date()).toISOString();
     const yesterday = addDays(new Date(), -1).toISOString();
@@ -925,6 +942,12 @@
         </div>
 
         <div class="input-group">
+          <label class="input-label" for="tfLastDone">Terakhir Dikerjakan (Opsional)</label>
+          <input class="input-field" id="tfLastDone" type="date" value="${esc(task && task.lastCompletedAt ? toDateInputValue(task.lastCompletedAt) : '')}" />
+          <span id="tfNextDueHint" style="font-size:11px;color:var(--text-muted);"></span>
+        </div>
+
+        <div class="input-group">
           <label class="input-label" for="tfNotes">Catatan Tambahan (Opsional)</label>
           <textarea class="textarea-field" id="tfNotes" rows="2" placeholder="Detail langkah atau alat yang dibutuhkan...">${esc(task ? task.notes || '' : '')}</textarea>
         </div>
@@ -939,9 +962,29 @@
 
     const unitSel = document.getElementById('tfFreqUnit');
     const unitBadge = document.getElementById('tfUnitBadge');
+    const freqValInput = document.getElementById('tfFreqVal');
+    const lastDoneInput = document.getElementById('tfLastDone');
+    const nextDueHint = document.getElementById('tfNextDueHint');
+
+    function updateNextDueHint() {
+      const freqVal = Math.max(1, parseInt(freqValInput.value, 10) || 1);
+      const intervalDays = calcIntervalDays(freqVal, unitSel.value);
+      const doneDate = fromDateInputValue(lastDoneInput.value);
+      if (doneDate) {
+        const nextDue = startOfDay(addDays(doneDate, intervalDays));
+        nextDueHint.textContent = `Jadwal berikutnya: ${formatIndoDate(nextDue)}`;
+      } else {
+        nextDueHint.textContent = 'Jadwal berikutnya: Hari ini (belum dikerjakan)';
+      }
+    }
+
     unitSel.addEventListener('change', () => {
       unitBadge.textContent = unitSel.value;
+      updateNextDueHint();
     });
+    freqValInput.addEventListener('input', updateNextDueHint);
+    lastDoneInput.addEventListener('change', updateNextDueHint);
+    updateNextDueHint();
 
     document.getElementById('cancelSheetBtn').addEventListener('click', closeSheet);
 
@@ -963,30 +1006,69 @@
       const freqVal = Math.max(1, parseInt(document.getElementById('tfFreqVal').value, 10) || 1);
       const freqUnit = document.getElementById('tfFreqUnit').value;
       const notesVal = document.getElementById('tfNotes').value.trim();
+      const lastDoneRaw = document.getElementById('tfLastDone').value;
+      const doneDate = fromDateInputValue(lastDoneRaw);
       const intervalDays = calcIntervalDays(freqVal, freqUnit);
 
       if (!titleVal) return;
 
       if (task) {
+        const prevDay = task.lastCompletedAt ? toDateInputValue(task.lastCompletedAt) : '';
         task.title = titleVal;
         task.category = categoryVal;
         task.frequencyValue = freqVal;
         task.frequencyUnit = freqUnit;
         task.intervalDays = intervalDays;
         task.notes = notesVal;
+
+        if (doneDate) {
+          task.lastCompletedAt = doneDate.toISOString();
+          task.nextDueDate = startOfDay(addDays(doneDate, intervalDays)).toISOString();
+          if (lastDoneRaw !== prevDay) {
+            const existsInHistory = state.history.some(
+              (h) => h.taskId === task.id && isSameDay(h.completedAt, doneDate)
+            );
+            if (!existsInHistory) {
+              state.history.push({
+                id: `rec_${Date.now()}`,
+                taskId: task.id,
+                taskTitle: titleVal,
+                category: categoryVal,
+                completedAt: doneDate.toISOString(),
+              });
+              saveHistory();
+            }
+          }
+        } else if (prevDay) {
+          task.lastCompletedAt = null;
+          task.nextDueDate = startOfDay(new Date()).toISOString();
+        }
       } else {
+        const newId = `custom_${Date.now()}`;
         state.tasks.unshift({
-          id: `custom_${Date.now()}`,
+          id: newId,
           title: titleVal,
           category: categoryVal,
           intervalDays,
           frequencyUnit: freqUnit,
           frequencyValue: freqVal,
-          lastCompletedAt: null,
-          nextDueDate: startOfDay(new Date()).toISOString(),
+          lastCompletedAt: doneDate ? doneDate.toISOString() : null,
+          nextDueDate: doneDate
+            ? startOfDay(addDays(doneDate, intervalDays)).toISOString()
+            : startOfDay(new Date()).toISOString(),
           notes: notesVal,
           isPreset: false,
         });
+        if (doneDate) {
+          state.history.push({
+            id: `rec_${Date.now()}`,
+            taskId: newId,
+            taskTitle: titleVal,
+            category: categoryVal,
+            completedAt: doneDate.toISOString(),
+          });
+          saveHistory();
+        }
       }
 
       saveTasks();
