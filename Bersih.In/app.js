@@ -575,10 +575,6 @@
           <h1 class="page-title">Ringkasan Hari Ini</h1>
           <p class="page-caption">${esc(formatIndoDate(new Date()))}</p>
         </div>
-        <button class="btn-primary btn-sm" id="quickAddBtn" type="button">
-          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          Tugas
-        </button>
       </div>
 
       <!-- High-Density Progress Card -->
@@ -691,13 +687,7 @@
           <h1 class="page-title">Daftar Tugas</h1>
           <p class="page-caption">${state.tasks.length} jadwal aktif di rumah</p>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-secondary btn-sm" id="openTemplatesBtn" type="button">Template</button>
-          <button class="btn-primary btn-sm" id="addTaskBtn" type="button">
-            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-            Baru
-          </button>
-        </div>
+        <button class="btn-secondary btn-sm" id="openTemplatesBtn" type="button">Template</button>
       </div>
 
       <div class="field-wrap">
