@@ -221,7 +221,6 @@
     tasksSearch: '',
     houseFilter: 'Semua Area',
     tipIndex: new Date().getDate() % DAILY_TIPS.length,
-    reminderPreviewIndex: 0,
     statsMode: 'monthly', // monthly | yearly
     statsYear: new Date().getFullYear(),
     statsMonth: new Date().getMonth() + 1,
@@ -232,7 +231,6 @@
       houseName: 'Rumah Utama',
       dailyReminderEnabled: true,
       reminderTime: '07:00',
-      reminderModelIndex: -1, // -1 = bergantian 6 model, 0..5 = model spesifik
       soundEnabled: true,
       theme: 'light', // light | dark
     },
@@ -1543,11 +1541,6 @@
         return;
       }
 
-      if (e.target.closest('#quickAddBtn') || e.target.closest('#addTaskBtn')) {
-        openTaskFormSheet();
-        return;
-      }
-
       if (e.target.closest('#openTemplatesBtn')) {
         openTemplatesSheet();
         return;
@@ -1600,15 +1593,6 @@
         return;
       }
 
-      const themeBtn = e.target.closest('[data-theme-set]');
-      if (themeBtn) {
-        state.settings.theme = themeBtn.dataset.themeSet;
-        applyTheme(state.settings.theme);
-        saveSettings();
-        renderSettings();
-        return;
-      }
-
       if (e.target.closest('#exportBackupBtn')) {
         const payload = JSON.stringify({ tasks: state.tasks, history: state.history, settings: state.settings }, null, 2);
         const blob = new Blob([payload], { type: 'application/json' });
@@ -1630,6 +1614,9 @@
 
       if (e.target.closest('#resetDataBtn')) {
         localStorage.removeItem(STORAGE_KEYS.initialized);
+        localStorage.removeItem(STORAGE_KEYS.notifications);
+        state.notifications = [];
+        state.houseFilter = 'Semua Area';
         loadState();
         renderAll();
         showToast('Data dikembalikan ke jadwal bawaan');
