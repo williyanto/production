@@ -299,6 +299,10 @@
       reminderTime: '07:00',
       soundEnabled: true,
       theme: 'light', // light | dark
+      autoBackupEnabled: false,
+      autoBackupSchedule: 'activity', // activity | weekly | monthly | custom
+      autoBackupCustomDays: 3,
+      lastAutoBackupAt: null,
     },
     lastUndoSnapshot: null,
   };
@@ -367,6 +371,35 @@
 
   function saveSettings() {
     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  }
+
+  function downloadBackupJson(isAuto = false) {
+    const payload = JSON.stringify({ tasks: state.tasks, history: state.history, settings: state.settings }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bersihin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    state.settings.lastAutoBackupAt = new Date().toISOString();
+    saveSettings();
+    if (!isAuto) showToast('Backup JSON berhasil diunduh');
+  }
+
+  function maybeAutoBackup(isActivity = false) {
+    if (!state.settings.autoBackupEnabled) return;
+    if (localStorage.getItem(STORAGE_KEYS.onboarded) !== '1') return;
+    const sched = state.settings.autoBackupSchedule || 'activity';
+    if (sched === 'activity') {
+      if (isActivity) downloadBackupJson(true);
+      return;
+    }
+    const interval = sched === 'weekly' ? 7 : sched === 'monthly' ? 30 : Math.max(1, Number(state.settings.autoBackupCustomDays) || 3);
+    const last = state.settings.lastAutoBackupAt;
+    if (!last || daysBetween(last, new Date()) >= interval) {
+      downloadBackupJson(true);
+    }
   }
 
   function applyTheme(theme) {
@@ -510,6 +543,7 @@
       saveTasks();
       saveHistory();
       renderAll();
+      maybeAutoBackup(true);
       showToast(`Status "${task.title}" dikembalikan`, false);
     } else {
       const now = new Date();
@@ -525,6 +559,7 @@
       saveTasks();
       saveHistory();
       renderAll();
+      maybeAutoBackup(true);
       showToast(`Tugas ${task.title} selesai ✨`, true);
     }
   }
@@ -539,6 +574,7 @@
     task.nextDueDate = startOfDay(addDays(new Date(), 1)).toISOString();
     saveTasks();
     renderAll();
+    maybeAutoBackup(true);
     showToast(`"${task.title}" ditunda ke besok`, true);
   }
 
@@ -1159,6 +1195,35 @@
           <button class="btn-secondary" id="importBackupBtn" type="button" style="padding:9px 10px;font-size:12.5px;">Impor JSON</button>
         </div>
         <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+
+        <div class="setting-row" style="padding-top:6px;">
+          <div class="setting-info">
+            <span class="setting-name">Backup Otomatis JSON</span>
+            <span class="setting-desc">${state.settings.autoBackupEnabled ? 'Otomatis unduh backup sesuai jadwal' : 'Mode manual (unduh lewat tombol Ekspor)'}</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingAutoBackupToggle" ${state.settings.autoBackupEnabled ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="${state.settings.autoBackupEnabled ? '' : 'hidden'}" id="autoBackupOptions" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="input-group">
+            <label class="input-label" for="settingAutoBackupSchedule">Jadwal Backup Otomatis</label>
+            <select class="select-field" id="settingAutoBackupSchedule">
+              <option value="activity" ${state.settings.autoBackupSchedule === 'activity' ? 'selected' : ''}>Setiap ada aktivitas</option>
+              <option value="weekly" ${state.settings.autoBackupSchedule === 'weekly' ? 'selected' : ''}>Mingguan (7 hari)</option>
+              <option value="monthly" ${state.settings.autoBackupSchedule === 'monthly' ? 'selected' : ''}>Bulanan (30 hari)</option>
+              <option value="custom" ${state.settings.autoBackupSchedule === 'custom' ? 'selected' : ''}>Custom (setiap N hari)</option>
+            </select>
+          </div>
+          <div class="input-group ${state.settings.autoBackupSchedule === 'custom' ? '' : 'hidden'}" id="autoBackupCustomGroup">
+            <label class="input-label" for="settingAutoBackupCustomDays">Interval Backup (Hari)</label>
+            <input class="input-field" id="settingAutoBackupCustomDays" type="number" min="1" max="365" value="${esc(state.settings.autoBackupCustomDays || 3)}" />
+          </div>
+          ${state.settings.lastAutoBackupAt ? `<span class="page-caption">Backup terakhir: ${esc(formatIndoDate(state.settings.lastAutoBackupAt))}</span>` : ''}
+        </div>
+
         <button class="btn-secondary btn-danger-ghost" id="resetDataBtn" type="button">Reset ke Jadwal Bawaan</button>
         <button class="btn-secondary" id="exitAppBtn" type="button">Keluar</button>
       </div>
@@ -1493,6 +1558,7 @@
       saveTasks();
       closeSheet();
       renderAll();
+      maybeAutoBackup(true);
       showToast(task ? 'Perubahan disimpan' : `Tugas "${titleVal}" ditambahkan ✨`);
     });
   }
@@ -1997,15 +2063,7 @@
       }
 
       if (e.target.closest('#exportBackupBtn')) {
-        const payload = JSON.stringify({ tasks: state.tasks, history: state.history, settings: state.settings }, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bersihin-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON berhasil diunduh');
+        downloadBackupJson(false);
         return;
       }
 
@@ -2066,6 +2124,19 @@
       } else if (e.target.id === 'settingSoundToggle') {
         state.settings.soundEnabled = e.target.checked;
         saveSettings();
+      } else if (e.target.id === 'settingAutoBackupToggle') {
+        state.settings.autoBackupEnabled = e.target.checked;
+        saveSettings();
+        renderSettings();
+        showToast(e.target.checked ? 'Backup otomatis diaktifkan' : 'Mode backup manual diaktifkan');
+      } else if (e.target.id === 'settingAutoBackupSchedule') {
+        state.settings.autoBackupSchedule = e.target.value;
+        saveSettings();
+        renderSettings();
+      } else if (e.target.id === 'settingAutoBackupCustomDays') {
+        state.settings.autoBackupCustomDays = Math.max(1, Math.min(365, parseInt(e.target.value, 10) || 3));
+        saveSettings();
+        renderSettings();
       } else if (e.target.id === 'importBackupInput') {
         const file = e.target.files && e.target.files[0];
         importBackupFile(file, e.target);
@@ -2078,4 +2149,5 @@
   bindEvents();
   renderAll();
   initWelcomeScreen();
+  maybeAutoBackup(false);
 })();
