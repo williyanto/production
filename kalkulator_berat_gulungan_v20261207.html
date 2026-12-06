@@ -440,7 +440,7 @@
             <div class="flex items-center gap-2">
               <div
                 id="estUnitTabs"
-                class="hidden inline-flex p-0.5 bg-white/80 dark:bg-slate-800 rounded-lg border border-slate-200/60 dark:border-slate-700/60"
+                class="hidden p-0.5 bg-white/80 dark:bg-slate-800 rounded-lg border border-slate-200/60 dark:border-slate-700/60"
               >
                 <button
                   type="button"
@@ -758,7 +758,15 @@
               return;
             }
 
-            const netto = Math.max(0, beratTimbang - drumWeight);
+            const netto = beratTimbang - drumWeight;
+            if (netto <= 0) {
+              setCardNeutral();
+              hasilEl.textContent = isEstMeter ? "0,00 m" : "0,00 ft";
+              resultBadge.textContent = "";
+              pesanEl.textContent =
+                "Berat timbangan harus lebih besar dari berat drum kosong.";
+              return;
+            }
             const panjangEstMeter = (netto / massPer1000) * 1000;
             const panjangEstFeet = panjangEstMeter / FEET_TO_METER;
 
@@ -802,6 +810,7 @@
           groupPanjang.classList.toggle("hidden", !isBerat);
           groupBeratInput.classList.toggle("hidden", isBerat);
           estUnitTabs.classList.toggle("hidden", isBerat);
+          estUnitTabs.classList.toggle("inline-flex", !isBerat);
           hitung();
         }
 
