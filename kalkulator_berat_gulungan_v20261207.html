@@ -44,12 +44,12 @@
 </head>
 
 <body
-    class="bg-gradient-to-tr from-slate-100 via-emerald-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 min-h-[100dvh] flex flex-col justify-center items-center py-2 px-3 overflow-x-hidden transition-colors duration-300">
+    class="bg-gradient-to-tr from-slate-100 via-indigo-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 min-h-[100dvh] flex flex-col justify-center items-center py-2 px-3 overflow-x-hidden transition-colors duration-300">
 
     <!-- Ambient Background Blobs (Desktop Only) -->
     <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none opacity-40 dark:opacity-20 hidden md:block">
-        <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-emerald-400 blur-[100px] animate-pulse"></div>
-        <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-teal-400 blur-[100px] animate-pulse"
+        <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-indigo-400 blur-[100px] animate-pulse"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-blue-400 blur-[100px] animate-pulse"
             style="animation-delay: 2s;"></div>
     </div>
 
@@ -61,7 +61,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-center gap-3">
                 <div
-                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200 dark:shadow-none">
+                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 dark:shadow-none">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="9" />
                         <circle cx="12" cy="12" r="3" />
@@ -99,7 +99,7 @@
             <div
                 class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mt-2 border border-slate-200/20 dark:border-slate-700/20">
                 <button type="button" id="modeBeratBtn"
-                    class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30">
+                    class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30">
                     ⚖️ Hitung Berat
                 </button>
                 <button type="button" id="modePanjangBtn"
@@ -113,7 +113,7 @@
                 <div class="flex items-center justify-between">
                     <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Parameter Gulungan</div>
                     <button type="button" id="usePresetBtn"
-                        class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-700/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors">
+                        class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/60 dark:border-indigo-700/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
                         Contoh: 10.561 kg/km
                     </button>
                 </div>
@@ -123,7 +123,7 @@
                     <div class="flex items-center justify-between mb-1">
                         <label for="massPerKm"
                             class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Berat per 1000 Meter</label>
-                        <span id="ratePerMeter" class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono">10,561 kg/m</span>
+                        <span id="ratePerMeter" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 font-mono">--- kg/m</span>
                     </div>
                     <div class="relative flex items-center">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
@@ -132,8 +132,8 @@
                             </svg>
                         </div>
                         <input type="text" inputmode="decimal" id="massPerKm" value=""
-                            class="block w-full pl-9 pr-20 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono text-sm font-semibold"
-                            placeholder="">
+                            class="block w-full pl-9 pr-20 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                            placeholder="masukkan berat per 1000m">
                         <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase pointer-events-none">kg/1000m</span>
                     </div>
                 </div>
@@ -141,8 +141,16 @@
                 <!-- Mode 1: Length & Qty -->
                 <div id="groupPanjang" class="grid grid-cols-2 gap-2.5">
                     <div class="relative group">
-                        <label for="panjangKabel"
-                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Panjang (m)</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="panjangKabel"
+                                class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Panjang</label>
+                            <div class="inline-flex p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
+                                <button type="button" id="unitMeterBtn"
+                                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none">m</button>
+                                <button type="button" id="unitFeetBtn"
+                                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none">ft</button>
+                            </div>
+                        </div>
                         <div class="relative flex items-center">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -150,9 +158,9 @@
                                 </svg>
                             </div>
                             <input type="text" inputmode="decimal" id="panjangKabel" value=""
-                                class="block w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="">
-                            <span class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">m</span>
+                                class="block w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                                placeholder="meter">
+                            <span id="panjangUnitBadge" class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">m</span>
                         </div>
                     </div>
 
@@ -165,9 +173,9 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                 </svg>
                             </div>
-                            <input type="number" min="1" step="1" id="jumlahGulungan" value=""
-                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="">
+                            <input type="text" inputmode="numeric" id="jumlahGulungan" value=""
+                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                                placeholder="(opsional)">
                             <span class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">roll</span>
                         </div>
                     </div>
@@ -185,8 +193,8 @@
                                 </svg>
                             </div>
                             <input type="text" inputmode="decimal" id="beratTimbang"
-                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="">
+                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                                placeholder="kilogram">
                             <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">kg</span>
                         </div>
                     </div>
@@ -204,8 +212,8 @@
                             </svg>
                         </div>
                         <input type="text" inputmode="decimal" id="beratDrum" value=""
-                            class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono text-sm font-semibold"
-                            placeholder="">
+                            class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                            placeholder="kilogram">
                         <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">kg</span>
                     </div>
                 </div>
@@ -213,20 +221,20 @@
 
             <!-- Dynamic Result Card -->
             <div id="resultCard"
-                class="transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-500/25 shadow-lg shadow-emerald-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1">
+                class="transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1">
                 <div
-                    class="absolute -right-10 -bottom-10 w-24 h-24 rounded-full bg-emerald-500/5 blur-xl pointer-events-none">
+                    class="absolute -right-10 -bottom-10 w-24 h-24 rounded-full bg-indigo-500/5 blur-xl pointer-events-none">
                 </div>
 
                 <div class="w-full flex items-center justify-between mb-1">
                     <span id="resultTitle"
                         class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Berat Kabel (Netto)</span>
-                    <span id="resultBadge" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-mono"></span>
+                    <span id="resultBadge" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono"></span>
                 </div>
 
                 <div class="my-auto py-0.5 w-full">
                     <div id="hasilKalkulasi"
-                        class="w-full text-center font-extrabold text-2xl sm:text-3xl text-emerald-600 dark:text-emerald-400 leading-tight transition-colors duration-300 select-all font-mono">
+                        class="w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono">
                         ---
                     </div>
                     <span id="resultUnit"
@@ -315,10 +323,18 @@
             const pesanEl = document.getElementById('pesanHasil');
             const resultCard = document.getElementById('resultCard');
 
-            let mode = 'berat'; // 'berat' | 'panjang'
+            const unitMeterBtn = document.getElementById('unitMeterBtn');
+            const unitFeetBtn = document.getElementById('unitFeetBtn');
+            const panjangUnitBadge = document.getElementById('panjangUnitBadge');
 
-            const ACTIVE_BTN = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30';
+            let mode = 'berat'; // 'berat' | 'panjang'
+            let unitPanjang = 'm'; // 'm' | 'ft'
+            const FEET_TO_METER = 0.3048;
+
+            const ACTIVE_BTN = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30';
             const INACTIVE_BTN = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+            const UNIT_ACTIVE = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none';
+            const UNIT_INACTIVE = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none';
 
             function formatRibuanString(raw) {
                 const cleaned = String(raw || '').replace(/[^\d,]/g, '');
@@ -374,8 +390,8 @@
             }
 
             function setCardActive() {
-                resultCard.className = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-500/25 shadow-lg shadow-emerald-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
-                hasilEl.className = 'w-full text-center font-extrabold text-2xl sm:text-3xl text-emerald-600 dark:text-emerald-400 leading-tight transition-colors duration-300 select-all font-mono';
+                resultCard.className = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
+                hasilEl.className = 'w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono';
             }
 
             function hitung() {
@@ -398,13 +414,13 @@
                 }
 
                 if (mode === 'berat') {
-                    const panjang = parseAngka(panjangEl.value);
+                    const panjangInput = parseAngka(panjangEl.value);
                     const qty = Math.max(1, parseInt(jumlahEl.value, 10) || 1);
 
                     resultTitle.textContent = qty > 1 ? `Total Berat (${qty} Drum)` : 'Berat Kabel (Netto)';
                     resultUnit.textContent = 'Kilogram (kg)';
 
-                    if (!isFinite(panjang) || panjang <= 0) {
+                    if (!isFinite(panjangInput) || panjangInput <= 0) {
                         setCardNeutral();
                         hasilEl.textContent = '---';
                         resultBadge.textContent = '';
@@ -412,7 +428,8 @@
                         return;
                     }
 
-                    const nettoPerRoll = (panjang / 1000) * massPer1000;
+                    const panjangMeter = unitPanjang === 'ft' ? panjangInput * FEET_TO_METER : panjangInput;
+                    const nettoPerRoll = (panjangMeter / 1000) * massPer1000;
                     const totalNetto = nettoPerRoll * qty;
                     const totalGross = totalNetto + (drumWeight * qty);
                     const ton = totalNetto / 1000;
@@ -424,7 +441,9 @@
                     const parts = [];
                     if (qty > 1) parts.push(`${fmt(nettoPerRoll, 2)} kg/roll`);
                     if (drumWeight > 0) parts.push(`Gross: ${fmt(totalGross, 2)} kg`);
-                    parts.push(`Total panjang: ${fmt(panjang * qty, 0)} m`);
+                    parts.push(unitPanjang === 'ft'
+                        ? `Total: ${fmt(panjangMeter * qty, 2)} m (${fmt(panjangInput * qty, 0)} ft)`
+                        : `Total panjang: ${fmt(panjangMeter * qty, 0)} m`);
                     pesanEl.textContent = parts.join(' · ');
                 } else {
                     const beratTimbang = parseAngka(beratTimbangEl.value);
@@ -461,12 +480,28 @@
                 hitung();
             }
 
+            function setUnitPanjang(nextUnit) {
+                unitPanjang = nextUnit;
+                const isMeter = unitPanjang === 'm';
+                unitMeterBtn.className = isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+                unitFeetBtn.className = !isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+                panjangEl.placeholder = isMeter ? 'meter' : 'feet';
+                panjangUnitBadge.textContent = isMeter ? 'm' : 'ft';
+                hitung();
+            }
+
+            unitMeterBtn.addEventListener('click', () => setUnitPanjang('m'));
+            unitFeetBtn.addEventListener('click', () => setUnitPanjang('ft'));
+
             modeBeratBtn.addEventListener('click', () => setMode('berat'));
             modePanjangBtn.addEventListener('click', () => setMode('panjang'));
 
             document.getElementById('usePresetBtn').addEventListener('click', () => {
                 massPerKmEl.value = '10.561';
-                if (mode === 'berat') panjangEl.value = '976';
+                if (mode === 'berat') {
+                    setUnitPanjang('m');
+                    panjangEl.value = '976';
+                }
                 hitung();
             });
 
@@ -485,7 +520,10 @@
                     hitung();
                 });
             });
-            jumlahEl.addEventListener('input', hitung);
+            jumlahEl.addEventListener('input', () => {
+                jumlahEl.value = jumlahEl.value.replace(/\D/g, '');
+                hitung();
+            });
 
             hitung();
         });
