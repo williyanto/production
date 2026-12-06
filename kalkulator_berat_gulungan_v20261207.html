@@ -1,533 +1,808 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" class="transition-all duration-300">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kalkulator Berat Gulungan Kabel</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    }
-                }
-            }
-        }
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+          },
+        },
+      };
     </script>
     <script>
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+      if (
+        localStorage.getItem("color-theme") === "dark" ||
+        (!("color-theme" in localStorage) &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
     </script>
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .scrollbar-none {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .scrollbar-none::-webkit-scrollbar {
-            display: none;
-        }
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .scrollbar-none {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-none::-webkit-scrollbar {
+        display: none;
+      }
     </style>
-</head>
+  </head>
 
-<body
-    class="bg-gradient-to-tr from-slate-100 via-indigo-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 min-h-[100dvh] flex flex-col justify-center items-center py-2 px-3 overflow-x-hidden transition-colors duration-300">
-
+  <body
+    class="bg-gradient-to-tr from-slate-100 via-indigo-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 min-h-[100dvh] flex flex-col justify-center items-center py-2 px-3 overflow-x-hidden transition-colors duration-300"
+  >
     <!-- Ambient Background Blobs (Desktop Only) -->
-    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none opacity-40 dark:opacity-20 hidden md:block">
-        <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-indigo-400 blur-[100px] animate-pulse"></div>
-        <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-blue-400 blur-[100px] animate-pulse"
-            style="animation-delay: 2s;"></div>
+    <div
+      class="fixed inset-0 -z-10 overflow-hidden pointer-events-none opacity-40 dark:opacity-20 hidden md:block"
+    >
+      <div
+        class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-indigo-400 blur-[100px] animate-pulse"
+      ></div>
+      <div
+        class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-blue-400 blur-[100px] animate-pulse"
+        style="animation-delay: 2s"
+      ></div>
     </div>
 
     <!-- Main Container -->
     <div
-        class="w-full max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl border border-slate-200/50 dark:border-slate-800/80 shadow-xl p-4 sm:p-5 transition-all duration-300 flex flex-col max-h-[calc(100dvh-1rem)] my-auto overflow-hidden">
-
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-3">
-                <div
-                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 dark:shadow-none">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">Berat Gulungan Kabel</h1>
-                    <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">Acuan Berat per 1000 Meter</p>
-                </div>
-            </div>
-
-            <!-- Dark Mode Toggle Button -->
-            <button id="theme-toggle" type="button" title="Ubah Tema Gelap/Terang"
-                class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/80 active:scale-95 transition-all">
-                <svg id="theme-toggle-dark-icon" class="w-4 h-4 text-slate-600 dark:text-slate-300 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                    <path d="M19 3v4" />
-                    <path d="M21 5h-4" />
-                </svg>
-                <svg id="theme-toggle-light-icon" class="w-4 h-4 text-amber-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2" /><path d="M12 20v2" />
-                    <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-                    <path d="M2 12h2" /><path d="M20 12h2" />
-                    <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-                </svg>
-            </button>
+      class="w-full max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl border border-slate-200/50 dark:border-slate-800/80 shadow-xl p-4 sm:p-5 transition-all duration-300 flex flex-col max-h-[calc(100dvh-1rem)] my-auto overflow-hidden"
+    >
+      <!-- Header -->
+      <div
+        class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 dark:shadow-none"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+            </svg>
+          </div>
+          <div>
+            <h1
+              class="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight"
+            >
+              Berat Gulungan Kabel
+            </h1>
+            <p
+              class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider"
+            >
+              Acuan Berat per 1000 Meter
+            </p>
+          </div>
         </div>
 
-        <!-- Inputs and controls container -->
-        <div class="space-y-3 flex-1 flex flex-col justify-between my-1 px-1 -mx-1 overflow-y-auto scrollbar-none">
+        <!-- Dark Mode Toggle Button -->
+        <button
+          id="theme-toggle"
+          type="button"
+          title="Ubah Tema Gelap/Terang"
+          class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/80 active:scale-95 transition-all"
+        >
+          <svg
+            id="theme-toggle-dark-icon"
+            class="w-4 h-4 text-slate-600 dark:text-slate-300 hidden"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            <path d="M19 3v4" />
+            <path d="M21 5h-4" />
+          </svg>
+          <svg
+            id="theme-toggle-light-icon"
+            class="w-4 h-4 text-amber-400 hidden"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
 
-            <!-- Mode Selector Toggle -->
+      <!-- Inputs and controls container -->
+      <div
+        class="space-y-3 flex-1 flex flex-col justify-between my-1 px-1 -mx-1 overflow-y-auto scrollbar-none"
+      >
+        <!-- Mode Selector Toggle -->
+        <div
+          class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mt-2 border border-slate-200/20 dark:border-slate-700/20"
+        >
+          <button
+            type="button"
+            id="modeBeratBtn"
+            class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30"
+          >
+            ⚖️ Hitung Berat
+          </button>
+          <button
+            type="button"
+            id="modePanjangBtn"
+            class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+          >
+            📏 Estimasi Panjang
+          </button>
+        </div>
+
+        <!-- Parameter Input Section -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
             <div
-                class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mt-2 border border-slate-200/20 dark:border-slate-700/20">
-                <button type="button" id="modeBeratBtn"
-                    class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30">
-                    ⚖️ Hitung Berat
-                </button>
-                <button type="button" id="modePanjangBtn"
-                    class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
-                    📏 Estimasi Panjang
-                </button>
+              class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider"
+            >
+              Parameter Gulungan
             </div>
+            <button
+              type="button"
+              id="usePresetBtn"
+              class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/60 dark:border-indigo-700/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+            >
+              Contoh: 10.561 kg/km
+            </button>
+          </div>
 
-            <!-- Parameter Input Section -->
-            <div class="space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Parameter Gulungan</div>
-                    <button type="button" id="usePresetBtn"
-                        class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/60 dark:border-indigo-700/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
-                        Contoh: 10.561 kg/km
-                    </button>
-                </div>
-
-                <!-- Mass per 1000m -->
-                <div class="relative group">
-                    <div class="flex items-center justify-between mb-1">
-                        <label for="massPerKm"
-                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Berat per 1000 Meter</label>
-                        <span id="ratePerMeter" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 font-mono">--- kg/m</span>
-                    </div>
-                    <div class="relative flex items-center">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                            </svg>
-                        </div>
-                        <input type="text" inputmode="decimal" id="massPerKm" value=""
-                            class="block w-full pl-9 pr-20 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
-                            placeholder="masukkan berat per 1000m">
-                        <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase pointer-events-none">kg/1000m</span>
-                    </div>
-                </div>
-
-                <!-- Mode 1: Length & Qty -->
-                <div id="groupPanjang" class="grid grid-cols-2 gap-2.5">
-                    <div class="relative group">
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="panjangKabel"
-                                class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Panjang</label>
-                            <div class="inline-flex p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
-                                <button type="button" id="unitMeterBtn"
-                                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none">m</button>
-                                <button type="button" id="unitFeetBtn"
-                                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none">ft</button>
-                            </div>
-                        </div>
-                        <div class="relative flex items-center">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                                </svg>
-                            </div>
-                            <input type="text" inputmode="decimal" id="panjangKabel" value=""
-                                class="block w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="meter">
-                            <span id="panjangUnitBadge" class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">m</span>
-                        </div>
-                    </div>
-
-                    <div class="relative group">
-                        <label for="jumlahGulungan"
-                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Jumlah Drum</label>
-                        <div class="relative flex items-center">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                                </svg>
-                            </div>
-                            <input type="text" inputmode="numeric" id="jumlahGulungan" value=""
-                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="(opsional)">
-                            <span class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">roll</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mode 2: Measured Weight -->
-                <div id="groupBeratInput" class="hidden">
-                    <div class="relative group">
-                        <label for="beratTimbang"
-                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Berat Timbangan (kg)</label>
-                        <div class="relative flex items-center">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                                </svg>
-                            </div>
-                            <input type="text" inputmode="decimal" id="beratTimbang"
-                                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
-                                placeholder="kilogram">
-                            <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">kg</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Optional Tare / Drum Weight -->
-                <div class="relative group">
-                    <label for="beratDrum"
-                        class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Berat Drum Kosong / Tare (Opsional)</label>
-                    <div class="relative flex items-center">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <ellipse cx="12" cy="5" rx="8" ry="3" />
-                                <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
-                            </svg>
-                        </div>
-                        <input type="text" inputmode="decimal" id="beratDrum" value=""
-                            class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
-                            placeholder="kilogram">
-                        <span class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none">kg</span>
-                    </div>
-                </div>
+          <!-- Mass per 1000m -->
+          <div class="relative group">
+            <div class="flex items-center justify-between mb-1">
+              <label
+                for="massPerKm"
+                class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                >Berat per 1000 Meter</label
+              >
+              <span
+                id="ratePerMeter"
+                class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 font-mono"
+                >--- kg/m</span
+              >
             </div>
+            <div class="relative flex items-center">
+              <div
+                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
+                  />
+                </svg>
+              </div>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="massPerKm"
+                value=""
+                class="block w-full pl-9 pr-20 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                placeholder="masukkan berat per 1000m"
+              />
+              <span
+                class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase pointer-events-none"
+                >kg/1000m</span
+              >
+            </div>
+          </div>
 
-            <!-- Dynamic Result Card -->
-            <div id="resultCard"
-                class="transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1">
+          <!-- Mode 1: Length & Qty -->
+          <div id="groupPanjang" class="grid grid-cols-2 gap-2.5">
+            <div class="relative group">
+              <div class="flex items-center justify-between mb-1">
+                <label
+                  for="panjangKabel"
+                  class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                  >Panjang</label
+                >
                 <div
-                    class="absolute -right-10 -bottom-10 w-24 h-24 rounded-full bg-indigo-500/5 blur-xl pointer-events-none">
+                  class="inline-flex p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200/50 dark:border-slate-700/50"
+                >
+                  <button
+                    type="button"
+                    id="unitMeterBtn"
+                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none"
+                  >
+                    m
+                  </button>
+                  <button
+                    type="button"
+                    id="unitFeetBtn"
+                    class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none"
+                  >
+                    ft
+                  </button>
                 </div>
-
-                <div class="w-full flex items-center justify-between mb-1">
-                    <span id="resultTitle"
-                        class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Berat Kabel (Netto)</span>
-                    <span id="resultBadge" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono"></span>
+              </div>
+              <div class="relative flex items-center">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                    />
+                  </svg>
                 </div>
-
-                <div class="my-auto py-0.5 w-full">
-                    <div id="hasilKalkulasi"
-                        class="w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono">
-                        ---
-                    </div>
-                    <span id="resultUnit"
-                        class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mt-1">Kilogram (kg)</span>
-                </div>
-
-                <p id="pesanHasil"
-                    class="text-center text-[11px] sm:text-xs font-semibold leading-snug text-slate-600 dark:text-slate-300 transition-colors duration-300 mt-1">
-                </p>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="panjangKabel"
+                  value=""
+                  class="block w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                  placeholder="meter"
+                />
+                <span
+                  id="panjangUnitBadge"
+                  class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none"
+                  >m</span
+                >
+              </div>
             </div>
 
-            <!-- Controls Menu -->
-            <div class="grid grid-cols-3 gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onclick="history.back()"
-                    class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                    Kembali
-                </button>
-
-                <button type="button" id="hapusBtn"
-                    class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-transparent rounded-full text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 active:scale-95 transition-all shadow-md shadow-rose-100 dark:shadow-none">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    Reset
-                </button>
-
-                <a href="./index.html"
-                    class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                    Beranda
-                </a>
+            <div class="relative group">
+              <label
+                for="jumlahGulungan"
+                class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Jumlah Drum</label
+              >
+              <div class="relative flex items-center">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="jumlahGulungan"
+                  value=""
+                  class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                  placeholder="opsional"
+                />
+                <span
+                  class="absolute right-2.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none"
+                  >roll</span
+                >
+              </div>
             </div>
+          </div>
 
+          <!-- Mode 2: Measured Weight -->
+          <div id="groupBeratInput" class="hidden">
+            <div class="relative group">
+              <label
+                for="beratTimbang"
+                class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Berat Timbangan (kg)</label
+              >
+              <div class="relative flex items-center">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="beratTimbang"
+                  class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                  placeholder="kilogram"
+                />
+                <span
+                  class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none"
+                  >kg</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Tare / Drum Weight -->
+          <div class="relative group">
+            <label
+              for="beratDrum"
+              class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Berat Drum Kosong / Tare (Opsional)</label
+            >
+            <div class="relative flex items-center">
+              <div
+                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <ellipse cx="12" cy="5" rx="8" ry="3" />
+                  <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="beratDrum"
+                value=""
+                class="block w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-sm font-semibold"
+                placeholder="kilogram"
+              />
+              <span
+                class="absolute right-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none"
+                >kg</span
+              >
+            </div>
+          </div>
         </div>
 
-        <!-- Footer -->
-        <footer
-            class="text-center text-slate-400 dark:text-slate-600 text-[10px] mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 font-medium">
-            Williyanto Adi - 20261207
-        </footer>
+        <!-- Dynamic Result Card -->
+        <div
+          id="resultCard"
+          class="transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1"
+        >
+          <div
+            class="absolute -right-10 -bottom-10 w-24 h-24 rounded-full bg-indigo-500/5 blur-xl pointer-events-none"
+          ></div>
 
+          <div class="w-full flex items-center justify-between mb-1">
+            <span
+              id="resultTitle"
+              class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest"
+              >Berat Kabel (Netto)</span
+            >
+            <span
+              id="resultBadge"
+              class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono"
+            ></span>
+          </div>
+
+          <div class="my-auto py-0.5 w-full">
+            <div
+              id="hasilKalkulasi"
+              class="w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono"
+            >
+              ---
+            </div>
+            <span
+              id="resultUnit"
+              class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mt-1"
+              >Kilogram (kg)</span
+            >
+          </div>
+
+          <p
+            id="pesanHasil"
+            class="text-center text-[11px] sm:text-xs font-semibold leading-snug text-slate-600 dark:text-slate-300 transition-colors duration-300 mt-1"
+          ></p>
+        </div>
+
+        <!-- Controls Menu -->
+        <div
+          class="grid grid-cols-3 gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800"
+        >
+          <button
+            type="button"
+            onclick="history.back()"
+            class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            Kembali
+          </button>
+
+          <button
+            type="button"
+            id="hapusBtn"
+            class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-transparent rounded-full text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 active:scale-95 transition-all shadow-md shadow-rose-100 dark:shadow-none"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            Reset
+          </button>
+
+          <a
+            href="./index.html"
+            class="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2 border border-slate-200 dark:border-slate-700/80 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-all shadow-sm"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+              />
+            </svg>
+            Beranda
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer
+        class="text-center text-slate-400 dark:text-slate-600 text-[10px] mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 font-medium"
+      >
+        Williyanto Adi - 20261207
+      </footer>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Theme toggle
-            const themeBtn = document.getElementById('theme-toggle');
-            const darkIcon = document.getElementById('theme-toggle-dark-icon');
-            const lightIcon = document.getElementById('theme-toggle-light-icon');
+      document.addEventListener("DOMContentLoaded", () => {
+        // Theme toggle
+        const themeBtn = document.getElementById("theme-toggle");
+        const darkIcon = document.getElementById("theme-toggle-dark-icon");
+        const lightIcon = document.getElementById("theme-toggle-light-icon");
 
-            function syncThemeIcons() {
-                const isDark = document.documentElement.classList.contains('dark');
-                lightIcon.classList.toggle('hidden', !isDark);
-                darkIcon.classList.toggle('hidden', isDark);
-            }
-            syncThemeIcons();
+        function syncThemeIcons() {
+          const isDark = document.documentElement.classList.contains("dark");
+          lightIcon.classList.toggle("hidden", !isDark);
+          darkIcon.classList.toggle("hidden", isDark);
+        }
+        syncThemeIcons();
 
-            themeBtn.addEventListener('click', () => {
-                const isDark = document.documentElement.classList.toggle('dark');
-                localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
-                syncThemeIcons();
-            });
-
-            // Elements
-            const modeBeratBtn = document.getElementById('modeBeratBtn');
-            const modePanjangBtn = document.getElementById('modePanjangBtn');
-            const groupPanjang = document.getElementById('groupPanjang');
-            const groupBeratInput = document.getElementById('groupBeratInput');
-            const massPerKmEl = document.getElementById('massPerKm');
-            const panjangEl = document.getElementById('panjangKabel');
-            const jumlahEl = document.getElementById('jumlahGulungan');
-            const beratTimbangEl = document.getElementById('beratTimbang');
-            const beratDrumEl = document.getElementById('beratDrum');
-            const ratePerMeterEl = document.getElementById('ratePerMeter');
-            const resultTitle = document.getElementById('resultTitle');
-            const resultBadge = document.getElementById('resultBadge');
-            const hasilEl = document.getElementById('hasilKalkulasi');
-            const resultUnit = document.getElementById('resultUnit');
-            const pesanEl = document.getElementById('pesanHasil');
-            const resultCard = document.getElementById('resultCard');
-
-            const unitMeterBtn = document.getElementById('unitMeterBtn');
-            const unitFeetBtn = document.getElementById('unitFeetBtn');
-            const panjangUnitBadge = document.getElementById('panjangUnitBadge');
-
-            let mode = 'berat'; // 'berat' | 'panjang'
-            let unitPanjang = 'm'; // 'm' | 'ft'
-            const FEET_TO_METER = 0.3048;
-
-            const ACTIVE_BTN = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30';
-            const INACTIVE_BTN = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
-            const UNIT_ACTIVE = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none';
-            const UNIT_INACTIVE = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none';
-
-            function formatRibuanString(raw) {
-                const cleaned = String(raw || '').replace(/[^\d,]/g, '');
-                if (!cleaned) return '';
-                const parts = cleaned.split(',');
-                const intRaw = parts[0].replace(/^0+(?=\d)/, '');
-                const intFormatted = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-                if (parts.length > 1) {
-                    return `${intFormatted || '0'},${parts.slice(1).join('')}`;
-                }
-                return intFormatted;
-            }
-
-            function formatInputRibuan(el) {
-                const start = el.selectionStart || 0;
-                const beforeLen = el.value.length;
-                const formatted = formatRibuanString(el.value);
-                if (el.value !== formatted) {
-                    el.value = formatted;
-                    const diff = formatted.length - beforeLen;
-                    const pos = Math.max(0, start + diff);
-                    try { el.setSelectionRange(pos, pos); } catch (e) {}
-                }
-            }
-
-            function parseAngka(raw) {
-                const s = String(raw || '').trim().replace(/\s+/g, '');
-                if (!s) return NaN;
-                if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
-                    return parseFloat(s.replace(/[.,]/g, ''));
-                }
-                if (s.includes('.') && s.includes(',')) {
-                    const lastDot = s.lastIndexOf('.');
-                    const lastComma = s.lastIndexOf(',');
-                    if (lastComma > lastDot) {
-                        return parseFloat(s.replace(/\./g, '').replace(',', '.'));
-                    }
-                    return parseFloat(s.replace(/,/g, ''));
-                }
-                return parseFloat(s.replace(/\./g, '').replace(',', '.'));
-            }
-
-            function fmt(num, dec = 2) {
-                return Number(num).toLocaleString('id-ID', {
-                    minimumFractionDigits: dec,
-                    maximumFractionDigits: dec
-                });
-            }
-
-            function setCardNeutral() {
-                resultCard.className = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
-                hasilEl.className = 'w-full text-center font-extrabold text-2xl sm:text-3xl text-slate-700 dark:text-slate-200 leading-tight transition-colors duration-300 select-all font-mono';
-            }
-
-            function setCardActive() {
-                resultCard.className = 'transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1';
-                hasilEl.className = 'w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono';
-            }
-
-            function hitung() {
-                const massPer1000 = parseAngka(massPerKmEl.value);
-                const drumWeight = Math.max(0, parseAngka(beratDrumEl.value) || 0);
-
-                if (isFinite(massPer1000) && massPer1000 > 0) {
-                    const perMeter = massPer1000 / 1000;
-                    ratePerMeterEl.textContent = `${fmt(perMeter, 3)} kg/m`;
-                } else {
-                    ratePerMeterEl.textContent = '--- kg/m';
-                }
-
-                if (!isFinite(massPer1000) || massPer1000 <= 0) {
-                    setCardNeutral();
-                    hasilEl.textContent = '---';
-                    resultBadge.textContent = '';
-                    pesanEl.textContent = 'Masukkan acuan Berat per 1000 Meter yang valid.';
-                    return;
-                }
-
-                if (mode === 'berat') {
-                    const panjangInput = parseAngka(panjangEl.value);
-                    const qty = Math.max(1, parseInt(jumlahEl.value, 10) || 1);
-
-                    resultTitle.textContent = qty > 1 ? `Total Berat (${qty} Drum)` : 'Berat Kabel (Netto)';
-                    resultUnit.textContent = 'Kilogram (kg)';
-
-                    if (!isFinite(panjangInput) || panjangInput <= 0) {
-                        setCardNeutral();
-                        hasilEl.textContent = '---';
-                        resultBadge.textContent = '';
-                        pesanEl.textContent = 'Masukkan panjang kabel untuk menghitung berat gulungan.';
-                        return;
-                    }
-
-                    const panjangMeter = unitPanjang === 'ft' ? panjangInput * FEET_TO_METER : panjangInput;
-                    const nettoPerRoll = (panjangMeter / 1000) * massPer1000;
-                    const totalNetto = nettoPerRoll * qty;
-                    const totalGross = totalNetto + (drumWeight * qty);
-                    const ton = totalNetto / 1000;
-
-                    setCardActive();
-                    hasilEl.textContent = `${fmt(totalNetto, 2)} kg`;
-                    resultBadge.textContent = totalNetto >= 1000 ? `${fmt(ton, 3)} ton` : `${fmt(nettoPerRoll, 2)} kg/roll`;
-
-                    const parts = [];
-                    if (qty > 1) parts.push(`${fmt(nettoPerRoll, 2)} kg/roll`);
-                    if (drumWeight > 0) parts.push(`Gross: ${fmt(totalGross, 2)} kg`);
-                    parts.push(unitPanjang === 'ft'
-                        ? `Total: ${fmt(panjangMeter * qty, 2)} m (${fmt(panjangInput * qty, 0)} ft)`
-                        : `Total panjang: ${fmt(panjangMeter * qty, 0)} m`);
-                    pesanEl.textContent = parts.join(' · ');
-                } else {
-                    const beratTimbang = parseAngka(beratTimbangEl.value);
-                    resultTitle.textContent = 'Estimasi Panjang Kabel';
-                    resultUnit.textContent = 'Meter (m)';
-
-                    if (!isFinite(beratTimbang) || beratTimbang <= 0) {
-                        setCardNeutral();
-                        hasilEl.textContent = '---';
-                        resultBadge.textContent = '';
-                        pesanEl.textContent = 'Masukkan berat hasil timbangan untuk estimasi panjang.';
-                        return;
-                    }
-
-                    const netto = Math.max(0, beratTimbang - drumWeight);
-                    const panjangEst = (netto / massPer1000) * 1000;
-
-                    setCardActive();
-                    hasilEl.textContent = `${fmt(panjangEst, 2)} m`;
-                    resultBadge.textContent = `${fmt(panjangEst / 1000, 3)} km`;
-                    pesanEl.textContent = drumWeight > 0
-                        ? `Berat bersih: ${fmt(netto, 2)} kg (dikurangi tare ${fmt(drumWeight, 2)} kg)`
-                        : `Setara ${fmt(panjangEst / 1000, 3)} km pada acuan ${fmt(massPer1000, 0)} kg/1000m`;
-                }
-            }
-
-            function setMode(nextMode) {
-                mode = nextMode;
-                const isBerat = mode === 'berat';
-                modeBeratBtn.className = isBerat ? ACTIVE_BTN : INACTIVE_BTN;
-                modePanjangBtn.className = !isBerat ? ACTIVE_BTN : INACTIVE_BTN;
-                groupPanjang.classList.toggle('hidden', !isBerat);
-                groupBeratInput.classList.toggle('hidden', isBerat);
-                hitung();
-            }
-
-            function setUnitPanjang(nextUnit) {
-                unitPanjang = nextUnit;
-                const isMeter = unitPanjang === 'm';
-                unitMeterBtn.className = isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
-                unitFeetBtn.className = !isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
-                panjangEl.placeholder = isMeter ? 'meter' : 'feet';
-                panjangUnitBadge.textContent = isMeter ? 'm' : 'ft';
-                hitung();
-            }
-
-            unitMeterBtn.addEventListener('click', () => setUnitPanjang('m'));
-            unitFeetBtn.addEventListener('click', () => setUnitPanjang('ft'));
-
-            modeBeratBtn.addEventListener('click', () => setMode('berat'));
-            modePanjangBtn.addEventListener('click', () => setMode('panjang'));
-
-            document.getElementById('usePresetBtn').addEventListener('click', () => {
-                massPerKmEl.value = '10.561';
-                if (mode === 'berat') {
-                    setUnitPanjang('m');
-                    panjangEl.value = '976';
-                }
-                hitung();
-            });
-
-            document.getElementById('hapusBtn').addEventListener('click', () => {
-                massPerKmEl.value = '';
-                panjangEl.value = '';
-                jumlahEl.value = '';
-                beratTimbangEl.value = '';
-                beratDrumEl.value = '';
-                hitung();
-            });
-
-            [massPerKmEl, panjangEl, beratTimbangEl, beratDrumEl].forEach((el) => {
-                el.addEventListener('input', () => {
-                    formatInputRibuan(el);
-                    hitung();
-                });
-            });
-            jumlahEl.addEventListener('input', () => {
-                jumlahEl.value = jumlahEl.value.replace(/\D/g, '');
-                hitung();
-            });
-
-            hitung();
+        themeBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.toggle("dark");
+          localStorage.setItem("color-theme", isDark ? "dark" : "light");
+          syncThemeIcons();
         });
-    </script>
-</body>
 
+        // Elements
+        const modeBeratBtn = document.getElementById("modeBeratBtn");
+        const modePanjangBtn = document.getElementById("modePanjangBtn");
+        const groupPanjang = document.getElementById("groupPanjang");
+        const groupBeratInput = document.getElementById("groupBeratInput");
+        const massPerKmEl = document.getElementById("massPerKm");
+        const panjangEl = document.getElementById("panjangKabel");
+        const jumlahEl = document.getElementById("jumlahGulungan");
+        const beratTimbangEl = document.getElementById("beratTimbang");
+        const beratDrumEl = document.getElementById("beratDrum");
+        const ratePerMeterEl = document.getElementById("ratePerMeter");
+        const resultTitle = document.getElementById("resultTitle");
+        const resultBadge = document.getElementById("resultBadge");
+        const hasilEl = document.getElementById("hasilKalkulasi");
+        const resultUnit = document.getElementById("resultUnit");
+        const pesanEl = document.getElementById("pesanHasil");
+        const resultCard = document.getElementById("resultCard");
+
+        const unitMeterBtn = document.getElementById("unitMeterBtn");
+        const unitFeetBtn = document.getElementById("unitFeetBtn");
+        const panjangUnitBadge = document.getElementById("panjangUnitBadge");
+
+        let mode = "berat"; // 'berat' | 'panjang'
+        let unitPanjang = "m"; // 'm' | 'ft'
+        const FEET_TO_METER = 0.3048;
+
+        const ACTIVE_BTN =
+          "flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-slate-600/30";
+        const INACTIVE_BTN =
+          "flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+        const UNIT_ACTIVE =
+          "px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none";
+        const UNIT_INACTIVE =
+          "px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none";
+
+        function formatRibuanString(raw) {
+          const cleaned = String(raw || "").replace(/[^\d,]/g, "");
+          if (!cleaned) return "";
+          const parts = cleaned.split(",");
+          const intRaw = parts[0].replace(/^0+(?=\d)/, "");
+          const intFormatted = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          if (parts.length > 1) {
+            return `${intFormatted || "0"},${parts.slice(1).join("")}`;
+          }
+          return intFormatted;
+        }
+
+        function formatInputRibuan(el) {
+          const start = el.selectionStart || 0;
+          const beforeLen = el.value.length;
+          const formatted = formatRibuanString(el.value);
+          if (el.value !== formatted) {
+            el.value = formatted;
+            const diff = formatted.length - beforeLen;
+            const pos = Math.max(0, start + diff);
+            try {
+              el.setSelectionRange(pos, pos);
+            } catch (e) {}
+          }
+        }
+
+        function parseAngka(raw) {
+          const s = String(raw || "")
+            .trim()
+            .replace(/\s+/g, "");
+          if (!s) return NaN;
+          if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+            return parseFloat(s.replace(/[.,]/g, ""));
+          }
+          if (s.includes(".") && s.includes(",")) {
+            const lastDot = s.lastIndexOf(".");
+            const lastComma = s.lastIndexOf(",");
+            if (lastComma > lastDot) {
+              return parseFloat(s.replace(/\./g, "").replace(",", "."));
+            }
+            return parseFloat(s.replace(/,/g, ""));
+          }
+          return parseFloat(s.replace(/\./g, "").replace(",", "."));
+        }
+
+        function fmt(num, dec = 2) {
+          return Number(num).toLocaleString("id-ID", {
+            minimumFractionDigits: dec,
+            maximumFractionDigits: dec,
+          });
+        }
+
+        function setCardNeutral() {
+          resultCard.className =
+            "transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1";
+          hasilEl.className =
+            "w-full text-center font-extrabold text-2xl sm:text-3xl text-slate-700 dark:text-slate-200 leading-tight transition-colors duration-300 select-all font-mono";
+        }
+
+        function setCardActive() {
+          resultCard.className =
+            "transition-all duration-300 rounded-2xl px-3.5 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5 bg-indigo-500/10 dark:bg-indigo-950/20 border border-indigo-500/30 dark:border-indigo-500/25 shadow-lg shadow-indigo-100/30 dark:shadow-none text-center relative overflow-hidden my-1 flex flex-col justify-between items-center flex-1";
+          hasilEl.className =
+            "w-full text-center font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 leading-tight transition-colors duration-300 select-all font-mono";
+        }
+
+        function hitung() {
+          const massPer1000 = parseAngka(massPerKmEl.value);
+          const drumWeight = Math.max(0, parseAngka(beratDrumEl.value) || 0);
+
+          if (isFinite(massPer1000) && massPer1000 > 0) {
+            const perMeter = massPer1000 / 1000;
+            ratePerMeterEl.textContent = `${fmt(perMeter, 3)} kg/m`;
+          } else {
+            ratePerMeterEl.textContent = "--- kg/m";
+          }
+
+          if (!isFinite(massPer1000) || massPer1000 <= 0) {
+            setCardNeutral();
+            hasilEl.textContent = "---";
+            resultBadge.textContent = "";
+            pesanEl.textContent =
+              "Masukkan acuan Berat per 1000 Meter yang valid.";
+            return;
+          }
+
+          if (mode === "berat") {
+            const panjangInput = parseAngka(panjangEl.value);
+            const qty = Math.max(1, parseInt(jumlahEl.value, 10) || 1);
+
+            resultTitle.textContent =
+              qty > 1 ? `Total Berat (${qty} Drum)` : "Berat Kabel (Netto)";
+            resultUnit.textContent = "Kilogram (kg)";
+
+            if (!isFinite(panjangInput) || panjangInput <= 0) {
+              setCardNeutral();
+              hasilEl.textContent = "---";
+              resultBadge.textContent = "";
+              pesanEl.textContent =
+                "Masukkan panjang kabel untuk menghitung berat gulungan.";
+              return;
+            }
+
+            const panjangMeter =
+              unitPanjang === "ft"
+                ? panjangInput * FEET_TO_METER
+                : panjangInput;
+            const nettoPerRoll = (panjangMeter / 1000) * massPer1000;
+            const totalNetto = nettoPerRoll * qty;
+            const totalGross = totalNetto + drumWeight * qty;
+            const ton = totalNetto / 1000;
+
+            setCardActive();
+            hasilEl.textContent = `${fmt(totalNetto, 2)} kg`;
+            resultBadge.textContent =
+              totalNetto >= 1000
+                ? `${fmt(ton, 3)} ton`
+                : `${fmt(nettoPerRoll, 2)} kg/roll`;
+
+            const parts = [];
+            if (qty > 1) parts.push(`${fmt(nettoPerRoll, 2)} kg/roll`);
+            if (drumWeight > 0) parts.push(`Gross: ${fmt(totalGross, 2)} kg`);
+            parts.push(
+              unitPanjang === "ft"
+                ? `Total: ${fmt(panjangMeter * qty, 2)} m (${fmt(panjangInput * qty, 0)} ft)`
+                : `Total panjang: ${fmt(panjangMeter * qty, 0)} m`,
+            );
+            pesanEl.textContent = parts.join(" · ");
+          } else {
+            const beratTimbang = parseAngka(beratTimbangEl.value);
+            resultTitle.textContent = "Estimasi Panjang Kabel";
+            resultUnit.textContent = "Meter (m)";
+
+            if (!isFinite(beratTimbang) || beratTimbang <= 0) {
+              setCardNeutral();
+              hasilEl.textContent = "---";
+              resultBadge.textContent = "";
+              pesanEl.textContent =
+                "Masukkan berat hasil timbangan untuk estimasi panjang.";
+              return;
+            }
+
+            const netto = Math.max(0, beratTimbang - drumWeight);
+            const panjangEst = (netto / massPer1000) * 1000;
+
+            setCardActive();
+            hasilEl.textContent = `${fmt(panjangEst, 2)} m`;
+            resultBadge.textContent = `${fmt(panjangEst / 1000, 3)} km`;
+            pesanEl.textContent =
+              drumWeight > 0
+                ? `Berat bersih: ${fmt(netto, 2)} kg (dikurangi tare ${fmt(drumWeight, 2)} kg)`
+                : `Setara ${fmt(panjangEst / 1000, 3)} km pada acuan ${fmt(massPer1000, 0)} kg/1000m`;
+          }
+        }
+
+        function setMode(nextMode) {
+          mode = nextMode;
+          const isBerat = mode === "berat";
+          modeBeratBtn.className = isBerat ? ACTIVE_BTN : INACTIVE_BTN;
+          modePanjangBtn.className = !isBerat ? ACTIVE_BTN : INACTIVE_BTN;
+          groupPanjang.classList.toggle("hidden", !isBerat);
+          groupBeratInput.classList.toggle("hidden", isBerat);
+          hitung();
+        }
+
+        function setUnitPanjang(nextUnit) {
+          unitPanjang = nextUnit;
+          const isMeter = unitPanjang === "m";
+          unitMeterBtn.className = isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+          unitFeetBtn.className = !isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+          panjangEl.placeholder = isMeter ? "meter" : "feet";
+          panjangUnitBadge.textContent = isMeter ? "m" : "ft";
+          hitung();
+        }
+
+        unitMeterBtn.addEventListener("click", () => setUnitPanjang("m"));
+        unitFeetBtn.addEventListener("click", () => setUnitPanjang("ft"));
+
+        modeBeratBtn.addEventListener("click", () => setMode("berat"));
+        modePanjangBtn.addEventListener("click", () => setMode("panjang"));
+
+        document
+          .getElementById("usePresetBtn")
+          .addEventListener("click", () => {
+            massPerKmEl.value = "10.561";
+            if (mode === "berat") {
+              setUnitPanjang("m");
+              panjangEl.value = "976";
+            }
+            hitung();
+          });
+
+        document.getElementById("hapusBtn").addEventListener("click", () => {
+          massPerKmEl.value = "";
+          panjangEl.value = "";
+          jumlahEl.value = "";
+          beratTimbangEl.value = "";
+          beratDrumEl.value = "";
+          hitung();
+        });
+
+        [massPerKmEl, panjangEl, beratTimbangEl, beratDrumEl].forEach((el) => {
+          el.addEventListener("input", () => {
+            formatInputRibuan(el);
+            hitung();
+          });
+        });
+        jumlahEl.addEventListener("input", () => {
+          jumlahEl.value = jumlahEl.value.replace(/\D/g, "");
+          hitung();
+        });
+
+        hitung();
+      });
+    </script>
+  </body>
 </html>
