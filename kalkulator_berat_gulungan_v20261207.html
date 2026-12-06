@@ -437,10 +437,31 @@
               class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest"
               >Berat Kabel (Netto)</span
             >
-            <span
-              id="resultBadge"
-              class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono"
-            ></span>
+            <div class="flex items-center gap-2">
+              <div
+                id="estUnitTabs"
+                class="hidden inline-flex p-0.5 bg-white/80 dark:bg-slate-800 rounded-lg border border-slate-200/60 dark:border-slate-700/60"
+              >
+                <button
+                  type="button"
+                  id="estMeterBtn"
+                  class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm leading-none"
+                >
+                  m
+                </button>
+                <button
+                  type="button"
+                  id="estFeetBtn"
+                  class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all duration-150 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 leading-none"
+                >
+                  ft
+                </button>
+              </div>
+              <span
+                id="resultBadge"
+                class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono"
+              ></span>
+            </div>
           </div>
 
           <div class="my-auto py-0.5 w-full">
@@ -724,8 +745,9 @@
             pesanEl.textContent = parts.join(" · ");
           } else {
             const beratTimbang = parseAngka(beratTimbangEl.value);
+            const isEstMeter = estUnit === "m";
             resultTitle.textContent = "Estimasi Panjang Kabel";
-            resultUnit.textContent = "Meter (m)";
+            resultUnit.textContent = isEstMeter ? "Meter (m)" : "Feet (ft)";
 
             if (!isFinite(beratTimbang) || beratTimbang <= 0) {
               setCardNeutral();
@@ -737,17 +759,40 @@
             }
 
             const netto = Math.max(0, beratTimbang - drumWeight);
-            const panjangEst = (netto / massPer1000) * 1000;
+            const panjangEstMeter = (netto / massPer1000) * 1000;
+            const panjangEstFeet = panjangEstMeter / FEET_TO_METER;
 
             setCardActive();
-            hasilEl.textContent = `${fmt(panjangEst, 2)} m`;
-            resultBadge.textContent = `${fmt(panjangEst / 1000, 3)} km`;
+            hasilEl.textContent = isEstMeter
+              ? `${fmt(panjangEstMeter, 2)} m`
+              : `${fmt(panjangEstFeet, 2)} ft`;
+            resultBadge.textContent = isEstMeter
+              ? `${fmt(panjangEstMeter / 1000, 3)} km`
+              : `${fmt(panjangEstMeter, 2)} m`;
             pesanEl.textContent =
               drumWeight > 0
                 ? `Berat bersih: ${fmt(netto, 2)} kg (dikurangi tare ${fmt(drumWeight, 2)} kg)`
-                : `Setara ${fmt(panjangEst / 1000, 3)} km pada acuan ${fmt(massPer1000, 0)} kg/1000m`;
+                : isEstMeter
+                  ? `Setara ${fmt(panjangEstFeet, 2)} ft pada acuan ${fmt(massPer1000, 0)} kg/1000m`
+                  : `Setara ${fmt(panjangEstMeter / 1000, 3)} km pada acuan ${fmt(massPer1000, 0)} kg/1000m`;
           }
         }
+
+        const estUnitTabs = document.getElementById("estUnitTabs");
+        const estMeterBtn = document.getElementById("estMeterBtn");
+        const estFeetBtn = document.getElementById("estFeetBtn");
+        let estUnit = "m";
+
+        function setEstUnit(nextUnit) {
+          estUnit = nextUnit;
+          const isMeter = estUnit === "m";
+          estMeterBtn.className = isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+          estFeetBtn.className = !isMeter ? UNIT_ACTIVE : UNIT_INACTIVE;
+          hitung();
+        }
+
+        estMeterBtn.addEventListener("click", () => setEstUnit("m"));
+        estFeetBtn.addEventListener("click", () => setEstUnit("ft"));
 
         function setMode(nextMode) {
           mode = nextMode;
@@ -756,6 +801,7 @@
           modePanjangBtn.className = !isBerat ? ACTIVE_BTN : INACTIVE_BTN;
           groupPanjang.classList.toggle("hidden", !isBerat);
           groupBeratInput.classList.toggle("hidden", isBerat);
+          estUnitTabs.classList.toggle("hidden", isBerat);
           hitung();
         }
 
