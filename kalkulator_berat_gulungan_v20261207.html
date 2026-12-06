@@ -70,7 +70,7 @@
                 </div>
                 <div>
                     <h1 class="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">Berat Gulungan Kabel</h1>
-                    <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">Acuan Mass (kg / 1000 m)</p>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">Acuan Berat per 1000 Meter</p>
                 </div>
             </div>
 
@@ -122,7 +122,7 @@
                 <div class="relative group">
                     <div class="flex items-center justify-between mb-1">
                         <label for="massPerKm"
-                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Mass (kg / 1000 m)</label>
+                            class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Berat per 1000 Meter</label>
                         <span id="ratePerMeter" class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono">10,561 kg/m</span>
                     </div>
                     <div class="relative flex items-center">
@@ -393,7 +393,7 @@
                     setCardNeutral();
                     hasilEl.textContent = '---';
                     resultBadge.textContent = '';
-                    pesanEl.textContent = 'Masukkan acuan Mass (kg / 1000 m) yang valid.';
+                    pesanEl.textContent = 'Masukkan acuan Berat per 1000 Meter yang valid.';
                     return;
                 }
 
@@ -471,11 +471,11 @@
             });
 
             document.getElementById('hapusBtn').addEventListener('click', () => {
-                massPerKmEl.value = '10.561';
+                massPerKmEl.value = '';
                 panjangEl.value = '';
-                jumlahEl.value = '1';
+                jumlahEl.value = '';
                 beratTimbangEl.value = '';
-                beratDrumEl.value = '0';
+                beratDrumEl.value = '';
                 hitung();
             });
 
