@@ -60,6 +60,20 @@
 
   <div class="mobile-shell">
 
+    <!-- SPLASH INTRO OVERLAY -->
+    <div class="app-splash" id="app-splash" role="presentation">
+      <div class="splash-card">
+        <div class="splash-logo-wrap">
+          <img src="assets/icon.svg" alt="Servis.In" class="splash-logo">
+        </div>
+        <h2 class="splash-title">Servis.In</h2>
+        <p class="splash-tagline">Asisten perawatan kendaraan berbasis odometer &amp; waktu</p>
+        <p class="splash-desc">Catat ganti oli, servis berkala, suku cadang, serta pengingat dokumen penting dalam satu aplikasi praktis.</p>
+        <span class="splash-ver">Versi 2.0.1</span>
+        <div class="splash-bar"><span></span></div>
+      </div>
+    </div>
+
     <header class="app-header">
       <button type="button" class="vehicle-switch" id="header-vehicle-trigger" aria-label="Ganti kendaraan">
         <span class="v-avatar" id="header-vehicle-icon"></span>
@@ -335,7 +349,7 @@
             <small id="profile-preview-type">Motor Matic</small>
             <strong id="profile-preview-name">-</strong>
           </div>
-          <div class="plate">
+          <div class="plate plate-white" id="profile-preview-plate-box">
             <span id="profile-preview-plate">-</span>
             <small id="profile-preview-plate-sub">-</small>
           </div>
@@ -369,12 +383,16 @@
                 <div class="form-row">
                   <div class="form-group">
                     <label for="input-plate-number">Plat nomor</label>
-                    <input type="text" id="input-plate-number" class="form-control upper" placeholder="B 1234 XYZ" required maxlength="15">
+                    <input type="text" id="input-plate-number" class="form-control upper" placeholder="B 1234 NI" required maxlength="15">
                   </div>
                   <div class="form-group">
                     <label for="input-vehicle-year">Tahun</label>
                     <input type="number" id="input-vehicle-year" class="form-control" min="1970" max="2035" required>
                   </div>
+                </div>
+                <div class="form-group">
+                  <label>Mode plat nomor</label>
+                  <div id="input-plate-picker" class="plate-picker-host"></div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
@@ -538,16 +556,12 @@
                 <span class="row-label"><svg class="ic"><use href="#i-moon"/></svg>Mode gelap</span>
                 <label class="toggle"><input type="checkbox" id="input-dark-mode"><span class="slider"></span></label>
               </div>
-              <button type="button" class="list-btn" id="btn-open-welcome">
-                <span class="row-label"><svg class="ic"><use href="#i-car"/></svg>Layar sambutan / setup kendaraan awal</span>
-                <svg class="ic"><use href="#i-chevron-right"/></svg>
-              </button>
               <button type="button" class="list-btn" id="btn-about-profile">
                 <span class="row-label"><svg class="ic"><use href="#i-info"/></svg>Tentang aplikasi</span>
-                <svg class="ic"><use href="#i-chevron-right"/></svg>
+                <span style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.1<svg class="ic"><use href="#i-chevron-right"/></svg></span>
               </button>
               <button type="button" class="list-btn danger" id="btn-reset-data">
-                <span class="row-label"><svg class="ic"><use href="#i-refresh"/></svg>Reset ke data contoh</span>
+                <span class="row-label"><svg class="ic"><use href="#i-trash"/></svg>Reset / Hapus semua data</span>
                 <svg class="ic"><use href="#i-chevron-right"/></svg>
               </button>
               <button type="button" class="list-btn danger" id="btn-logout-menu">
@@ -560,8 +574,7 @@
         </div>
 
         <footer class="app-footer">
-          <span>Williyanto Adi 2026</span>
-          <button type="button" class="link-btn" data-open-about="true">Tentang aplikasi</button>
+          <span>Williyanto Adi 2026 · v2.0.1</span>
         </footer>
       </section>
     </main>
@@ -603,14 +616,35 @@
           </div>
           <div style="margin-top:12px;">
             <button type="button" class="btn-outline" style="width:100%;justify-content:center;" id="btn-welcome-goto-new">
-              <svg class="ic"><use href="#i-plus"/></svg>Buat Akun / Kendaraan Baru
+              <svg class="ic"><use href="#i-plus"/></svg>Buat Akun / Pulihkan Data
             </button>
           </div>
         </div>
 
-        <!-- Panel 2: Mulai Baru (Form Input Sesuai Instruksi User) -->
+        <!-- Panel 2: Mulai Baru (Template / Kosongan / Restore JSON) -->
         <div class="welcome-panel" id="wpanel-new">
+          <div class="onboard-modes" id="wl-mode-selector">
+            <button type="button" class="onboard-mode-btn active" data-wl-mode="template">
+              <svg class="ic"><use href="#i-layers"/></svg>
+              <strong>Template</strong>
+              <small>Jadwal otomatis</small>
+            </button>
+            <button type="button" class="onboard-mode-btn" data-wl-mode="blank">
+              <svg class="ic"><use href="#i-edit"/></svg>
+              <strong>Kosongan</strong>
+              <small>Input manual</small>
+            </button>
+            <button type="button" class="onboard-mode-btn" data-wl-mode="restore">
+              <svg class="ic"><use href="#i-upload"/></svg>
+              <strong>Restore JSON</strong>
+              <small>Data lama</small>
+            </button>
+          </div>
+
           <form id="form-welcome">
+            <div class="onboard-blank-note" id="wl-blank-note" hidden>
+              Mode kosongan: daftar pengingat, cek part, riwayat, dan dokumen dimulai 100% kosong agar Anda dapat mengisinya secara manual.
+            </div>
             <div class="form-group">
               <label for="wl-acc-name">Nama akun / pemilik</label>
               <input type="text" id="wl-acc-name" class="form-control" placeholder="Nama Anda (contoh: Budi / Pribadi)" maxlength="40">
@@ -626,36 +660,61 @@
                 <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="wl-template-group">
               <label for="wl-template">Model / template perawatan</label>
               <select id="wl-template" class="form-control"></select>
             </div>
             <div class="form-group">
               <label for="wl-name">Nama kendaraan</label>
-              <input type="text" id="wl-name" class="form-control" required maxlength="50" placeholder="Honda Vario 160">
+              <input type="text" id="wl-name" class="form-control" required maxlength="50" placeholder="Contoh: Honda Vario 160 / Toyota Avanza">
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label for="wl-plate">Plat nomor</label>
-                <input type="text" id="wl-plate" class="form-control upper" required maxlength="15" placeholder="B 1234 XYZ">
+                <input type="text" id="wl-plate" class="form-control upper" required maxlength="15" placeholder="B 1234 NI">
               </div>
               <div class="form-group">
                 <label for="wl-year">Tahun</label>
-                <input type="number" id="wl-year" class="form-control" min="1970" max="2035" required placeholder="2024">
+                <input type="number" id="wl-year" class="form-control" min="1970" max="2035" required placeholder="2026">
               </div>
+            </div>
+            <div class="form-group">
+              <label>Mode plat nomor</label>
+              <div id="wl-plate-picker" class="plate-picker-host"></div>
             </div>
             <div class="form-group">
               <label for="wl-odo">Odometer saat ini (km)</label>
               <input type="text" id="wl-odo" class="form-control" required placeholder="Contoh: 15.000">
             </div>
             <div class="btn-stack" style="margin-top:12px;">
-              <button type="submit" class="btn-primary-full">Mulai Gunakan Servis.In</button>
-              <button type="button" class="btn-danger-text neutral" id="btn-welcome-sample">Coba dulu dengan data contoh</button>
+              <button type="submit" class="btn-primary-full" id="btn-wl-submit">Mulai Gunakan Servis.In</button>
               <button type="button" class="btn-outline" id="btn-welcome-back-saved" style="display:none;justify-content:center;margin-top:4px;">
                 <svg class="ic"><use href="#i-chevron-left"/></svg>Kembali ke Akun Tersimpan
               </button>
             </div>
           </form>
+
+          <div id="wl-restore-section" hidden>
+            <p class="hint">Pernah memakai Servis.In sebelumnya? Pilih file backup <code>.json</code> atau tempel isi JSON / kode sinkron <code>SI1:</code> Anda.</p>
+            <div class="form-group">
+              <label for="wl-restore-acc">Nama akun / pemilik (opsional)</label>
+              <input type="text" id="wl-restore-acc" class="form-control" placeholder="Otomatis memakai nama kendaraan jika kosong" maxlength="40">
+            </div>
+            <button type="button" class="btn-outline wide" id="btn-wl-pick-json" style="margin-top:0;margin-bottom:10px;">
+              <svg class="ic"><use href="#i-upload"/></svg>Pilih File Backup (.json)
+            </button>
+            <input type="file" id="wl-restore-file" accept="application/json,.json" hidden>
+            <div class="form-group">
+              <label for="wl-restore-json">Isi backup JSON atau kode sinkron SI1:</label>
+              <textarea id="wl-restore-json" class="form-control code-area" rows="5" placeholder='{"app":"servis.in",...} atau SI1:...'></textarea>
+            </div>
+            <div class="btn-stack">
+              <button type="button" class="btn-primary-full" id="btn-wl-restore-apply">Pulihkan Data &amp; Masuk</button>
+              <button type="button" class="btn-outline" id="btn-wl-restore-back" style="display:none;justify-content:center;">
+                <svg class="ic"><use href="#i-chevron-left"/></svg>Kembali ke Akun Tersimpan
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -893,8 +952,12 @@
           <div class="form-group"><label for="nv-template">Model / template perawatan</label><select id="nv-template" class="form-control"></select></div>
           <div class="form-group"><label for="nv-name">Nama kendaraan</label><input type="text" id="nv-name" class="form-control" required maxlength="50"></div>
           <div class="form-row">
-            <div class="form-group"><label for="nv-plate">Plat nomor</label><input type="text" id="nv-plate" class="form-control upper" required maxlength="15"></div>
+            <div class="form-group"><label for="nv-plate">Plat nomor</label><input type="text" id="nv-plate" class="form-control upper" placeholder="B 1234 NI" required maxlength="15"></div>
             <div class="form-group"><label for="nv-year">Tahun</label><input type="number" id="nv-year" class="form-control" min="1970" max="2035" required></div>
+          </div>
+          <div class="form-group">
+            <label>Mode plat nomor</label>
+            <div id="nv-plate-picker" class="plate-picker-host"></div>
           </div>
           <div class="form-group"><label for="nv-odo">Odometer saat ini (km)</label><input type="number" id="nv-odo" class="form-control" min="0" required></div>
           <div class="modal-actions">
@@ -954,11 +1017,17 @@
         <div class="about">
           <img src="assets/icon.svg" alt="Servis.In" class="about-logo">
           <h4>Servis.In</h4>
-          <small>Versi 4.0</small>
-          <p>Aplikasi perawatan kendaraan: pengingat oli, servis, dan sparepart berdasarkan odometer atau waktu (mana yang tercapai lebih dulu), pengingat dokumen, statistik, laporan biaya, template per model, dan sinkronisasi antar perangkat untuk banyak kendaraan.</p>
+          <small>Versi 2.0.1</small>
+          <button type="button" class="btn-outline about-update-btn" id="btn-check-update">
+            <svg class="ic"><use href="#i-refresh"/></svg>
+            <span>Periksa Pembaruan</span>
+          </button>
+          <div class="about-update-box" id="about-update-box" hidden></div>
+          <p>Servis.In merupakan aplikasi manajemen perawatan kendaraan yang dirancang untuk membantu Anda memantau jadwal ganti oli, servis berkala, penggantian suku cadang, serta masa berlaku dokumen secara praktis dan terstruktur. Dengan perhitungan otomatis berbasis jarak tempuh (odometer) maupun rentang waktu—mana yang tercapai lebih dulu—serta pencatatan riwayat dan proyeksi biaya, Servis.In fleksibel digunakan untuk berbagai jenis kendaraan pribadi maupun operasional.</p>
           <div class="about-credit">
             <span>Dikembangkan oleh</span>
             <strong>Williyanto Adi 2026</strong>
+            <a href="mailto:williyanto.adi@proton.me" style="font-size:12px;color:var(--text-2);margin-top:2px;text-decoration:none;">williyanto.adi@proton.me</a>
           </div>
         </div>
         <div class="modal-actions"><button type="button" class="btn-primary" data-close-modal="modal-about">Tutup</button></div>

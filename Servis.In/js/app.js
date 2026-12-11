@@ -27,6 +27,10 @@
   const ACCOUNTS_KEY = 'servis_in_accounts_v1';
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
 
+  const APP_VERSION = '2.0.1';
+  const GITHUB_RELEASES_API = 'https://api.github.com/repos/williyanto/Servis.In/releases/latest';
+  const GITHUB_RELEASES_WEB = 'https://github.com/williyanto/Servis.In/releases';
+
   const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const MONTHS_S = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -212,6 +216,68 @@
     el.value = n === 0 && el.value === '' ? '' : num(n);
   }
 
+  function formatPlateNumber(raw, allowTrailingSpace = false, hadTrailingSpace = false) {
+    if (raw == null) return '';
+    const trimmed = String(raw).trim();
+    if (!trimmed) return '';
+    if (trimmed === '-') return '-';
+
+    const upper = String(raw).toUpperCase();
+    let prefix = '';
+    let middle = '';
+    let suffix = '';
+    let stage = 0; // 0: huruf awal (1-2), 1: angka tengah (1-4), 2: huruf akhir (1-3)
+
+    for (let i = 0; i < upper.length; i++) {
+      const ch = upper[i];
+      if (ch === ' ') {
+        if (stage === 0 && prefix.length > 0) stage = 1;
+        else if (stage === 1 && middle.length > 0) stage = 2;
+        continue;
+      }
+      const isLetter = ch >= 'A' && ch <= 'Z';
+      const isDigit = ch >= '0' && ch <= '9';
+      if (stage === 0) {
+        if (isLetter) {
+          if (prefix.length < 2) prefix += ch;
+        } else if (isDigit && prefix.length > 0) {
+          stage = 1;
+          middle += ch;
+        }
+      } else if (stage === 1) {
+        if (isDigit) {
+          if (middle.length < 4) middle += ch;
+        } else if (isLetter && middle.length > 0) {
+          stage = 2;
+          suffix += ch;
+        }
+      } else {
+        if (isLetter && suffix.length < 3) suffix += ch;
+      }
+    }
+
+    if (!prefix) return '';
+    if (!middle && !suffix) {
+      return (allowTrailingSpace && hadTrailingSpace) ? `${prefix} ` : prefix;
+    }
+    if (!suffix) {
+      return (allowTrailingSpace && hadTrailingSpace) ? `${prefix} ${middle} ` : `${prefix} ${middle}`;
+    }
+    return `${prefix} ${middle} ${suffix}`;
+  }
+
+  function setupPlateInputs() {
+    ['wl-plate', 'nv-plate', 'input-plate-number'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        const isDeleting = e && typeof e.inputType === 'string' && e.inputType.startsWith('delete');
+        const val = el.value;
+        el.value = formatPlateNumber(val, !isDeleting, val.endsWith(' '));
+      });
+    });
+  }
+
   function setupFormattedNumericInputs() {
     NUMERIC_INPUT_IDS.forEach((id) => {
       const el = $(id);
@@ -287,58 +353,45 @@
     }
   }
 
-  // ---------------- Sample Data ----------------
-  function createSampleVehicle() {
-    const t = today();
-    const now = parseISO(t);
-    const mDate = (off, day) => fmtISO(new Date(now.getFullYear(), now.getMonth() + off, day));
+  const PLATE_STYLES = [
+    { key: 'white', label: 'Putih', shortNote: 'Pribadi', subtitle: 'Kendaraan pribadi / badan hukum / PNA', bg: '#FFFFFF', border: '#1F2937' },
+    { key: 'black', label: 'Hitam', shortNote: 'Seri Lama', subtitle: 'Kendaraan pribadi (seri lama)', bg: '#16181D', border: '#9CA3AF' },
+    { key: 'yellow', label: 'Kuning', shortNote: 'Umum', subtitle: 'Kendaraan umum / transportasi publik', bg: '#FACC15', border: '#1F2937' },
+    { key: 'red', label: 'Merah', shortNote: 'Pemerintah', subtitle: 'Kendaraan instansi pemerintah', bg: '#DC2626', border: '#FEE2E2' },
+    { key: 'green', label: 'Hijau', shortNote: 'Kawasan Bebas', subtitle: 'Kawasan perdagangan bebas (bebas bea)', bg: '#16A34A', border: '#14532D' },
+    { key: 'ev_white', label: 'Putih-Biru', shortNote: 'Listrik EV', subtitle: 'Kendaraan listrik (Kakorlantas Polri)', bg: '#FFFFFF', border: '#1E3A8A', ev: true }
+  ];
+
+  function getPlateStyleMeta(key) {
+    return PLATE_STYLES.find((s) => s.key === key) || PLATE_STYLES[0];
+  }
+
+  function defaultPlateStyleForType(type) {
+    return type === 'Kendaraan Listrik (EV)' ? 'ev_white' : 'white';
+  }
+
+  function applyPlateBadge(el, plateNumber, subtitle, plateStyle) {
+    if (!el) return;
+    const style = getPlateStyleMeta(plateStyle).key;
+    el.className = `plate plate-${style}`;
+    el.innerHTML = `<span>${esc(plateNumber || '-')}</span><small>${esc(subtitle || '-')}</small>`;
+  }
+
+  // Placeholder Data Kosong (tanpa data contoh bawaan)
+  function createBlankPlaceholderVehicle() {
     return {
       id: makeId('veh'),
       profile: {
-        type: 'Motor Matic', name: 'Honda Vario 160 ABS', plateNumber: 'B 4512 KXY', year: 2024,
-        currentOdo: 24850, dailyKm: 35, lastOdoUpdate: addDays(t, -2),
-        odoReminder: { enabled: true, value: 1, unit: 'weeks' }
+        type: 'Motor Matic', name: 'Kendaraan Saya', plateNumber: '-', plateStyle: 'white',
+        year: new Date().getFullYear(), currentOdo: 0, dailyKm: 30, lastOdoUpdate: today(),
+        templateId: 'none', odoReminder: { enabled: true, value: 1, unit: 'weeks' }
       },
-      reminders: [
-        { id: 'rem-oli-mesin', category: 'oli', name: 'Oli Mesin Full Synthetic', intervalKm: 2500, intervalMonths: 2, lastOdo: 21900, lastDate: addDays(t, -45), estCost: 75000, notes: '10W-30 0,8L' },
-        { id: 'rem-servis-cvt', category: 'servis', name: 'Servis Berkala & Pembersihan CVT', intervalKm: 4000, intervalMonths: 3, lastOdo: 20400, lastDate: addDays(t, -75), estCost: 95000, notes: 'Throttle body, injeksi, CVT' },
-        { id: 'rem-oli-gardan', category: 'oli', name: 'Oli Gardan / Transmisi', intervalKm: 5000, intervalMonths: 4, lastOdo: 21500, lastDate: addDays(t, -122), estCost: 25000, notes: '120 ml' },
-        { id: 'rem-filter-udara', category: 'sparepart', name: 'Filter Udara (Air Filter)', intervalKm: 10000, intervalMonths: 8, lastOdo: 15600, lastDate: addDays(t, -210), estCost: 65000, notes: '' },
-        { id: 'rem-kampas-rem', category: 'sparepart', name: 'Kampas Rem Depan Cakram', intervalKm: 8000, intervalMonths: 6, lastOdo: 17000, lastDate: addDays(t, -150), estCost: 85000, notes: '' },
-        { id: 'rem-busi', category: 'sparepart', name: 'Busi Laser Iridium', intervalKm: 12000, intervalMonths: 12, lastOdo: 18000, lastDate: addDays(t, -160), estCost: 110000, notes: '' },
-        { id: 'rem-vbelt', category: 'sparepart', name: 'V-Belt & Roller Set', intervalKm: 20000, intervalMonths: 18, lastOdo: 12000, lastDate: addDays(t, -280), estCost: 265000, notes: '' },
-        { id: 'rem-coolant', category: 'oli', name: 'Air Radiator Coolant', intervalKm: 12000, intervalMonths: 12, lastOdo: 19500, lastDate: addDays(t, -140), estCost: 45000, notes: '' }
-      ],
-      selectedChecklistIds: ['rem-oli-mesin', 'rem-servis-cvt'],
-      inspections: [
-        { id: 'insp-1', title: 'Tekanan angin & alur ban', sub: 'Depan 29 psi, belakang 33 psi', status: 'ok' },
-        { id: 'insp-2', title: 'Lampu utama, sein & rem', sub: 'Semua menyala normal', status: 'ok' },
-        { id: 'insp-3', title: 'Minyak rem & tuas', sub: 'Cek level minyak rem', status: 'warn' },
-        { id: 'insp-4', title: 'Tegangan aki', sub: 'Normal 12,4–14,2 V', status: 'ok' }
-      ],
-      expenses: [
-        { id: 'exp-101', title: 'Ganti oli & servis ringan', category: 'oli', cost: 115000, date: mDate(-2, 10), odo: 22350, note: 'AHASS' },
-        { id: 'exp-102', title: 'Ban belakang tubeless', category: 'sparepart', cost: 345000, date: mDate(-2, 22), odo: 22650, note: 'Planet Ban' },
-        { id: 'exp-103', title: 'Ganti oli mesin', category: 'oli', cost: 75000, date: mDate(-1, 3), odo: 23400, note: 'Rutin' },
-        { id: 'exp-104', title: 'Kampas rem belakang', category: 'sparepart', cost: 65000, date: mDate(-1, 18), odo: 23900, note: 'Bengkel resmi' },
-        { id: 'exp-105', title: 'Isi nitrogen & cek kelistrikan', category: 'servis', cost: 35000, date: mDate(0, 3), odo: 24350, note: '' },
-        { id: 'exp-106', title: 'Lampu senja LED', category: 'sparepart', cost: 45000, date: mDate(0, 10), odo: 24680, note: '' }
-      ],
-      odoLog: [
-        { date: addDays(t, -75), odo: 22350 },
-        { date: addDays(t, -60), odo: 22650 },
-        { date: addDays(t, -40), odo: 23400 },
-        { date: addDays(t, -25), odo: 23900 },
-        { date: addDays(t, -14), odo: 24350 },
-        { date: addDays(t, -7), odo: 24680 },
-        { date: addDays(t, -2), odo: 24850 }
-      ],
-      documents: [
-        { id: makeId('doc'), type: 'stnk', name: 'Pajak STNK', expiry: addDays(t, 21), remindDays: 30, notes: '' },
-        { id: makeId('doc'), type: 'sim', name: 'SIM C', expiry: addDays(t, 240), remindDays: 45, notes: '' },
-        { id: makeId('doc'), type: 'asuransi', name: 'Asuransi TLO', expiry: addDays(t, 95), remindDays: 30, notes: '' },
-        { id: makeId('doc'), type: 'plat', name: 'Ganti plat 5 tahunan', expiry: addDays(t, 700), remindDays: 60, notes: '' }
-      ]
+      reminders: [],
+      selectedChecklistIds: [],
+      inspections: [],
+      expenses: [],
+      odoLog: [],
+      documents: []
     };
   }
 
@@ -347,7 +400,9 @@
     const p = v.profile;
     p.type = p.type || 'Motor Matic';
     p.name = p.name || 'Kendaraan';
-    p.plateNumber = p.plateNumber || '-';
+    const rawPlate = String(p.plateNumber || '-').trim();
+    p.plateNumber = rawPlate === '-' || !rawPlate ? '-' : (formatPlateNumber(rawPlate, false) || rawPlate.toUpperCase());
+    p.plateStyle = p.plateStyle || defaultPlateStyleForType(p.type);
     p.year = p.year || new Date().getFullYear();
     p.currentOdo = Number(p.currentOdo) || 0;
     p.dailyKm = Number(p.dailyKm) || 30;
@@ -360,7 +415,6 @@
     v.selectedChecklistIds = Array.isArray(v.selectedChecklistIds) ? v.selectedChecklistIds : [];
     v.documents = Array.isArray(v.documents) ? v.documents : [];
     v.odoLog = Array.isArray(v.odoLog) ? v.odoLog : [];
-    if (v.odoLog.length === 0) v.odoLog.push({ date: p.lastOdoUpdate, odo: p.currentOdo });
     v.odoLog.sort((a, b) => a.date.localeCompare(b.date));
     return v;
   }
@@ -485,7 +539,7 @@
 
     // 4. Pengguna baru sama sekali (belum ada data)
     isBrandNewUser = true;
-    const v = normalizeVehicle(createSampleVehicle());
+    const v = normalizeVehicle(createBlankPlaceholderVehicle());
     return { theme: 'light', activeId: v.id, vehicles: [v], updatedAt: new Date().toISOString() };
   }
 
@@ -1215,13 +1269,63 @@
     }
   }
 
+  let profilePlateStyle = 'white';
+
+  function renderPlatePickerUI(hostId, selectedStyle, previewPlate, previewYear, onSelect) {
+    const host = $(hostId);
+    if (!host) return;
+    const active = getPlateStyleMeta(selectedStyle);
+    const pText = formatPlateNumber(previewPlate, false) || (previewPlate || '').trim().toUpperCase() || 'B 1234 NI';
+    const yText = `${(previewYear || '').trim() || new Date().getFullYear()}`;
+    host.innerHTML = `
+      <div class="plate-picker-preview">
+        <div class="plate-picker-meta">
+          <strong>Mode: ${esc(active.label)}</strong>
+          <small>${esc(active.subtitle)}</small>
+        </div>
+        <div class="plate plate-${esc(active.key)}">
+          <span>${esc(pText)}</span>
+          <small>${esc(yText)}</small>
+        </div>
+      </div>
+      <div class="plate-picker-grid">
+        ${PLATE_STYLES.map((s) => `
+          <button type="button" class="plate-opt ${s.key === active.key ? 'active' : ''}" data-plate-style="${esc(s.key)}">
+            <span class="plate-swatch ${s.ev ? 'ev' : ''}" style="background:${s.bg};border-color:${s.border};"></span>
+            <span class="plate-opt-text">
+              <strong>${esc(s.label)}</strong>
+              <small>${esc(s.shortNote)}</small>
+            </span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    host.querySelectorAll('[data-plate-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        onSelect(btn.dataset.plateStyle);
+      });
+    });
+  }
+
+  function updateProfilePlatePicker() {
+    const p = state.profile;
+    const plate = $('input-plate-number') ? $('input-plate-number').value : p.plateNumber;
+    const year = $('input-vehicle-year') ? $('input-vehicle-year').value : String(p.year);
+    const formatted = formatPlateNumber(plate, false) || plate || p.plateNumber;
+    applyPlateBadge($('profile-preview-plate-box'), formatted, `${year || p.year}`, profilePlateStyle);
+    renderPlatePickerUI('input-plate-picker', profilePlateStyle, plate, year, (nextStyle) => {
+      profilePlateStyle = nextStyle;
+      updateProfilePlatePicker();
+    });
+  }
+
   function renderProfile() {
     const p = state.profile;
+    profilePlateStyle = p.plateStyle || defaultPlateStyleForType(p.type);
     $('profile-preview-icon').innerHTML = vehicleIcon(p.type);
     $('profile-preview-type').textContent = p.type;
     $('profile-preview-name').textContent = p.name;
-    $('profile-preview-plate').textContent = p.plateNumber;
-    $('profile-preview-plate-sub').textContent = `TAHUN ${p.year}`;
+    applyPlateBadge($('profile-preview-plate-box'), p.plateNumber, `${p.year}`, profilePlateStyle);
 
     // Render Akun Aktif & Logout Card
     const accs = loadAccounts();
@@ -1238,6 +1342,7 @@
     $('input-plate-number').value = p.plateNumber;
     $('input-vehicle-year').value = p.year;
     setNumInput('input-current-odo', p.currentOdo);
+    updateProfilePlatePicker();
 
     // Mini tab rata-rata penggunaan (Per Hari / Per Minggu)
     if (profileRateUnit === 'day') {
@@ -1568,7 +1673,14 @@
     $('ctpl-item-count').textContent = document.querySelectorAll('#ctpl-items-list [data-ctpl-row]').length;
   }
 
-  function openCustomTemplateModal(existingTpl, fromCurrentReminders) {
+  let customTplTarget = null;
+
+  function openCustomTemplateModal(existingTpl, fromCurrentReminders, targetContext = null) {
+    customTplTarget = targetContext;
+    const submitBtn = document.querySelector('#form-custom-template button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.textContent = customTplTarget ? 'Simpan Template' : 'Simpan & Gunakan';
+    }
     if (existingTpl) {
       const isCustom = String(existingTpl.id).startsWith('ctpl-');
       $('modal-ctpl-title').textContent = isCustom
@@ -1591,7 +1703,11 @@
       $('modal-ctpl-title').textContent = 'Buat template kustom baru';
       $('ctpl-id').value = '';
       $('ctpl-name').value = '';
-      $('ctpl-type').value = state.profile.type;
+      $('ctpl-type').value = targetContext === 'welcome'
+        ? $('wl-type').value
+        : targetContext === 'add-vehicle'
+          ? $('nv-type').value
+          : state.profile.type;
       const starter = [
         { category: 'oli', name: 'Oli Mesin', intervalKm: 2500, intervalMonths: 2, estCost: 70000 },
         { category: 'servis', name: 'Servis Berkala', intervalKm: 4000, intervalMonths: 3, estCost: 90000 },
@@ -1706,10 +1822,64 @@
   // ---------------- Event Listeners ----------------
   function init() {
     setupFormattedNumericInputs();
+    setupPlateInputs();
     initGestures();
 
-    // Welcome Modal Setup (UI/UX #1)
-    // ---------------- Layar Awal (Onboarding / Akun Tersimpan / Mulai Baru) ----------------
+    // ---------------- Layar Awal (Onboarding: Template / Kosongan / Restore JSON) ----------------
+    let wlSetupMode = 'template'; // 'template' | 'blank' | 'restore'
+    let wlPlateStyle = 'white';
+
+    function updateWlPlatePicker() {
+      renderPlatePickerUI(
+        'wl-plate-picker',
+        wlPlateStyle,
+        $('wl-plate') ? $('wl-plate').value : '',
+        $('wl-year') ? $('wl-year').value : '',
+        (nextStyle) => {
+          wlPlateStyle = nextStyle;
+          updateWlPlatePicker();
+        }
+      );
+    }
+
+    function switchWelcomeMode(mode) {
+      wlSetupMode = mode;
+      document.querySelectorAll('[data-wl-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wlMode === mode);
+      });
+      const formEl = $('form-welcome');
+      const restoreEl = $('wl-restore-section');
+      const tplGroup = $('wl-template-group');
+      const blankNote = $('wl-blank-note');
+      const submitBtn = $('btn-wl-submit');
+      const accs = loadAccounts();
+      const restoreBack = $('btn-wl-restore-back');
+
+      if (mode === 'restore') {
+        if (formEl) formEl.hidden = true;
+        if (restoreEl) restoreEl.hidden = false;
+        if (restoreBack) restoreBack.style.display = accs.length > 0 ? 'inline-flex' : 'none';
+        return;
+      }
+
+      if (formEl) formEl.hidden = false;
+      if (restoreEl) restoreEl.hidden = true;
+      const isBlank = mode === 'blank';
+      if (tplGroup) tplGroup.hidden = isBlank;
+      if (blankNote) blankNote.hidden = !isBlank;
+      if (submitBtn) {
+        submitBtn.textContent = isBlank ? 'Mulai dengan Data Kosong' : 'Mulai Gunakan Servis.In';
+      }
+      if (isBlank) {
+        const tpl = getTemplateById($('wl-template').value);
+        if (tpl && $('wl-name').value.trim() === tpl.defaultName) $('wl-name').value = '';
+        setNumInput('wl-odo', 0);
+      } else {
+        const tpl = getTemplateById($('wl-template').value);
+        if (tpl && !$('wl-name').value.trim()) $('wl-name').value = tpl.defaultName;
+      }
+    }
+
     function switchWelcomeTab(tab) {
       const isSaved = tab === 'saved';
       const panelSaved = $('wpanel-saved');
@@ -1743,9 +1913,12 @@
       // Populate dropdown jenis & template
       populateTemplateSelects($('wl-type').value, $('wl-template'), null, false);
       const tpl = getTemplateById($('wl-template').value);
-      if (tpl) $('wl-name').value = tpl.defaultName;
+      if (tpl && wlSetupMode === 'template') $('wl-name').value = tpl.defaultName;
       if (!$('wl-year').value) $('wl-year').value = new Date().getFullYear();
-      if (!getNumInput('wl-odo')) setNumInput('wl-odo', 10000);
+      if (!getNumInput('wl-odo')) setNumInput('wl-odo', 0);
+      wlPlateStyle = defaultPlateStyleForType($('wl-type').value);
+      updateWlPlatePicker();
+      switchWelcomeMode(wlSetupMode);
 
       // Render daftar akun yang pernah tersimpan
       const listEl = $('saved-accounts-list');
@@ -1782,12 +1955,12 @@
       if (hasAccounts) {
         if (tabsNav) tabsNav.style.display = 'flex';
         if (backBtn) backBtn.style.display = 'inline-flex';
-        if (subText) subText.textContent = 'Mulai dengan akun yang sudah ada atau buat akun baru.';
+        if (subText) subText.textContent = 'Pilih akun tersimpan, buat baru, atau pulihkan backup JSON.';
         switchWelcomeTab(preferTab || 'saved');
       } else {
         if (tabsNav) tabsNav.style.display = 'none';
         if (backBtn) backBtn.style.display = 'none';
-        if (subText) subText.textContent = 'Isi data kendaraan pertama Anda untuk memulai pemantauan.';
+        if (subText) subText.textContent = 'Pilih cara memulai: pakai template bawaan, mulai dari data kosong, atau pulihkan backup JSON.';
         switchWelcomeTab('new');
       }
     }
@@ -1812,15 +1985,31 @@
       );
     }
 
-    $('wl-type').addEventListener('change', () => {
-      populateTemplateSelects($('wl-type').value, $('wl-template'), null, false);
-      const tpl = getTemplateById($('wl-template').value);
-      if (tpl) $('wl-name').value = tpl.defaultName;
+    document.querySelectorAll('[data-wl-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => switchWelcomeMode(btn.dataset.wlMode));
     });
+
+    $('wl-type').addEventListener('change', () => {
+      const nextType = $('wl-type').value;
+      if (nextType === 'Kendaraan Listrik (EV)') {
+        wlPlateStyle = 'ev_white';
+      } else if (wlPlateStyle === 'ev_white') {
+        wlPlateStyle = 'white';
+      }
+      updateWlPlatePicker();
+      populateTemplateSelects(nextType, $('wl-template'), null, false);
+      if (wlSetupMode === 'template') {
+        const tpl = getTemplateById($('wl-template').value);
+        if (tpl) $('wl-name').value = tpl.defaultName;
+      }
+    });
+    if ($('wl-plate')) $('wl-plate').addEventListener('input', updateWlPlatePicker);
+    if ($('wl-year')) $('wl-year').addEventListener('input', updateWlPlatePicker);
+
     $('wl-template').addEventListener('change', () => {
       if ($('wl-template').value === '__create_custom__') {
         populateTemplateSelects($('wl-type').value, $('wl-template'), null, false);
-        openCustomTemplateModal(null, false);
+        openCustomTemplateModal(null, false, 'welcome');
         return;
       }
       const tpl = getTemplateById($('wl-template').value);
@@ -1829,13 +2018,20 @@
 
     $('form-welcome').addEventListener('submit', (e) => {
       e.preventDefault();
+      const isBlank = wlSetupMode === 'blank';
       const odo = getNumInput('wl-odo');
-      const tplId = $('wl-template').value;
+      const tplId = isBlank ? 'none' : $('wl-template').value;
       const type = $('wl-type').value;
-      const vehName = $('wl-name').value.trim() || 'Kendaraan Saya';
+      const vehName = $('wl-name').value.trim();
       const accName = ($('wl-acc-name') && $('wl-acc-name').value.trim()) ? $('wl-acc-name').value.trim() : vehName;
-      const plate = $('wl-plate').value.trim().toUpperCase();
+      const rawPlate = $('wl-plate').value.trim().toUpperCase();
+      const plate = formatPlateNumber(rawPlate, false) || rawPlate;
       const year = Number($('wl-year').value) || new Date().getFullYear();
+
+      if (!vehName || !plate) {
+        toast('Isi nama kendaraan dan plat nomor terlebih dahulu');
+        return;
+      }
 
       const v = normalizeVehicle({
         id: makeId('veh'),
@@ -1843,20 +2039,21 @@
           type: type,
           name: vehName,
           plateNumber: plate,
+          plateStyle: wlPlateStyle,
           year: year,
           currentOdo: odo,
           dailyKm: 30,
           lastOdoUpdate: today(),
-          templateId: tplId !== 'none' ? tplId : '',
+          templateId: isBlank ? 'none' : tplId,
           odoReminder: { enabled: true, value: 1, unit: 'weeks' }
         },
-        reminders: tplId !== 'none' ? buildRemindersFromTemplate(tplId, odo) : [],
-        inspections: [
+        reminders: isBlank ? [] : buildRemindersFromTemplate(tplId, odo),
+        inspections: isBlank ? [] : [
           { id: makeId('insp'), title: 'Tekanan angin & alur ban', sub: '', status: 'ok' },
           { id: makeId('insp'), title: 'Lampu utama, sein & rem', sub: '', status: 'ok' },
           { id: makeId('insp'), title: 'Minyak rem & tuas', sub: '', status: 'ok' }
         ],
-        odoLog: [{ date: today(), odo }]
+        odoLog: isBlank ? (odo > 0 ? [{ date: today(), odo }] : []) : [{ date: today(), odo }]
       });
 
       const newStore = {
@@ -1889,41 +2086,78 @@
       save();
       renderAll();
       closeModal('modal-welcome');
-      toast(`Selamat datang! ${v.profile.name} siap dipantau.`);
+      toast(isBlank ? `${v.profile.name} dibuat (kosongan). Silakan input manual.` : `Selamat datang! ${v.profile.name} siap dipantau.`);
     });
 
-    $('btn-welcome-sample').addEventListener('click', () => {
-      const sampleV = normalizeVehicle(createSampleVehicle());
-      const newStore = {
-        theme: (store && store.theme) ? store.theme : 'light',
-        activeId: sampleV.id,
-        vehicles: [sampleV],
-        customTemplates: (store && store.customTemplates) ? store.customTemplates : [],
-        welcomeSeen: true,
-        updatedAt: new Date().toISOString()
-      };
-      const sampleAcc = {
-        id: 'acc_' + Date.now().toString(36),
-        name: 'Data Contoh (Vario 160)',
-        createdAt: new Date().toISOString(),
-        lastLogin: new Date().toISOString(),
-        vehicleSummary: `${sampleV.profile.name} · ${sampleV.profile.plateNumber}`,
-        store: newStore
-      };
-      const accs = loadAccounts();
-      accs.push(sampleAcc);
-      saveAccounts(accs);
-      setActiveAccountId(sampleAcc.id);
-
-      store = newStore;
-      state = sampleV;
-      isLoggedOut = false;
-      isBrandNewUser = false;
-      save();
-      renderAll();
-      closeModal('modal-welcome');
-      toast('Menggunakan data contoh');
-    });
+    // Restore JSON / SI1: pada Welcome Screen
+    if ($('btn-wl-pick-json') && $('wl-restore-file')) {
+      $('btn-wl-pick-json').addEventListener('click', () => $('wl-restore-file').click());
+      $('wl-restore-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          $('wl-restore-json').value = String(reader.result || '');
+          toast('File backup siap dipulihkan');
+        };
+        reader.readAsText(file);
+      });
+    }
+    if ($('btn-wl-restore-apply')) {
+      $('btn-wl-restore-apply').addEventListener('click', () => {
+        const raw = ($('wl-restore-json').value || '').trim();
+        if (!raw) {
+          toast('Pilih file backup atau tempel JSON terlebih dahulu');
+          return;
+        }
+        try {
+          let importedStore = null;
+          if (raw.startsWith('SI1:')) {
+            importedStore = decodeSyncCode(raw);
+          } else {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.app === 'servis.in' && parsed.store) {
+              importedStore = parsed.store;
+            }
+          }
+          if (!importedStore || !Array.isArray(importedStore.vehicles) || !importedStore.vehicles.length) {
+            throw new Error('format');
+          }
+          importedStore.vehicles.forEach(normalizeVehicle);
+          if (!importedStore.vehicles.some((v) => v.id === importedStore.activeId)) {
+            importedStore.activeId = importedStore.vehicles[0].id;
+          }
+          importedStore.theme = importedStore.theme === 'dark' ? 'dark' : 'light';
+          const firstV = importedStore.vehicles.find((v) => v.id === importedStore.activeId) || importedStore.vehicles[0];
+          const customAccName = ($('wl-restore-acc') && $('wl-restore-acc').value.trim()) ? $('wl-restore-acc').value.trim() : (firstV.profile.name || 'Akun Dipulihkan');
+          const restoredAcc = {
+            id: 'acc_' + Date.now().toString(36),
+            name: customAccName,
+            createdAt: new Date().toISOString(),
+            lastLogin: new Date().toISOString(),
+            vehicleSummary: `${firstV.profile.name} · ${firstV.profile.plateNumber}`,
+            store: importedStore
+          };
+          const accs = loadAccounts();
+          accs.push(restoredAcc);
+          saveAccounts(accs);
+          setActiveAccountId(restoredAcc.id);
+          store = importedStore;
+          state = getActive();
+          isLoggedOut = false;
+          isBrandNewUser = false;
+          save();
+          applyTheme();
+          renderAll();
+          closeModal('modal-welcome');
+          toast(`Data dipulihkan (${store.vehicles.length} kendaraan)`);
+        } catch (err) {
+          toast('File atau kode backup tidak valid');
+        }
+      });
+    }
+    if ($('btn-wl-restore-back')) $('btn-wl-restore-back').addEventListener('click', () => switchWelcomeTab('saved'));
 
     // Welcome Screen Navigation Buttons
     if ($('wtab-btn-saved')) $('wtab-btn-saved').addEventListener('click', () => switchWelcomeTab('saved'));
@@ -1968,6 +2202,7 @@
               saveAccounts(remaining);
               if (getActiveAccountId() === accId) {
                 setActiveAccountId(null);
+                isLoggedOut = true;
               }
               renderWelcomeScreen('saved');
               toast(`Akun "${targetAcc.name}" telah dihapus.`);
@@ -1978,12 +2213,25 @@
       });
     }
 
-    $('btn-open-welcome').addEventListener('click', () => {
-      renderWelcomeScreen('saved');
-      openModal('modal-welcome');
-    });
-
-    if (isBrandNewUser || isLoggedOut) {
+    // Animasi Splash Intro -> baru tampilkan modal welcome jika user baru / logout
+    const splashEl = $('app-splash');
+    const finishSplash = () => {
+      if (splashEl) splashEl.classList.add('is-done');
+      if (isBrandNewUser || isLoggedOut) {
+        renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
+        openModal('modal-welcome');
+      }
+    };
+    if (splashEl) {
+      let splashDismissed = false;
+      const dismissOnce = () => {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        finishSplash();
+      };
+      splashEl.addEventListener('click', dismissOnce);
+      setTimeout(dismissOnce, 1750);
+    } else if (isBrandNewUser || isLoggedOut) {
       renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
       openModal('modal-welcome');
     }
@@ -2017,9 +2265,12 @@
       save(); applyTheme();
     });
 
-    // Tentang
+    // Tentang & Cek Pembaruan GitHub Release
     document.querySelectorAll('[data-open-about]').forEach((b) => b.addEventListener('click', () => openModal('modal-about')));
     $('btn-about-profile').addEventListener('click', () => openModal('modal-about'));
+    if ($('btn-check-update')) {
+      $('btn-check-update').addEventListener('click', () => { checkGithubUpdate(); });
+    }
 
     // Modal Close
     document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
@@ -2039,10 +2290,25 @@
       save(); renderAll(); closeModal('modal-vehicles');
       toast(`Beralih ke ${state.profile.name}`);
     });
+    let nvPlateStyle = 'white';
+    function updateNvPlatePicker() {
+      renderPlatePickerUI(
+        'nv-plate-picker',
+        nvPlateStyle,
+        $('nv-plate') ? $('nv-plate').value : '',
+        $('nv-year') ? $('nv-year').value : '',
+        (nextStyle) => {
+          nvPlateStyle = nextStyle;
+          updateNvPlatePicker();
+        }
+      );
+    }
     $('btn-add-vehicle').addEventListener('click', () => {
       $('form-add-vehicle').reset();
       $('nv-year').value = new Date().getFullYear();
       setNumInput('nv-odo', 0);
+      nvPlateStyle = defaultPlateStyleForType($('nv-type').value);
+      updateNvPlatePicker();
       populateTemplateSelects($('nv-type').value, $('nv-template'), null, false);
       const tpl = getTemplateById($('nv-template').value);
       if (tpl) $('nv-name').value = tpl.defaultName;
@@ -2050,14 +2316,23 @@
       openModal('modal-add-vehicle');
     });
     $('nv-type').addEventListener('change', () => {
-      populateTemplateSelects($('nv-type').value, $('nv-template'), null, false);
+      const nextType = $('nv-type').value;
+      if (nextType === 'Kendaraan Listrik (EV)') {
+        nvPlateStyle = 'ev_white';
+      } else if (nvPlateStyle === 'ev_white') {
+        nvPlateStyle = 'white';
+      }
+      updateNvPlatePicker();
+      populateTemplateSelects(nextType, $('nv-template'), null, false);
       const tpl = getTemplateById($('nv-template').value);
       if (tpl) $('nv-name').value = tpl.defaultName;
     });
+    if ($('nv-plate')) $('nv-plate').addEventListener('input', updateNvPlatePicker);
+    if ($('nv-year')) $('nv-year').addEventListener('input', updateNvPlatePicker);
     $('nv-template').addEventListener('change', () => {
       if ($('nv-template').value === '__create_custom__') {
         populateTemplateSelects($('nv-type').value, $('nv-template'), null, false);
-        openCustomTemplateModal(null, false);
+        openCustomTemplateModal(null, false, 'add-vehicle');
         return;
       }
       const tpl = getTemplateById($('nv-template').value);
@@ -2067,22 +2342,31 @@
       e.preventDefault();
       const odo = getNumInput('nv-odo');
       const tplId = $('nv-template').value;
+      const isBlank = !tplId || tplId === 'none';
+      const name = $('nv-name').value.trim();
+      const rawPlate = $('nv-plate').value.trim().toUpperCase();
+      const plate = formatPlateNumber(rawPlate, false) || rawPlate;
+      if (!name || !plate) {
+        toast('Isi nama kendaraan dan plat nomor terlebih dahulu');
+        return;
+      }
       const v = normalizeVehicle({
         id: makeId('veh'),
         profile: {
-          type: $('nv-type').value, name: $('nv-name').value.trim(),
-          plateNumber: $('nv-plate').value.trim().toUpperCase(), year: Number($('nv-year').value),
+          type: $('nv-type').value, name,
+          plateNumber: plate, plateStyle: nvPlateStyle,
+          year: Number($('nv-year').value),
           currentOdo: odo, dailyKm: 30, lastOdoUpdate: today(),
-          templateId: tplId !== 'none' ? tplId : '',
+          templateId: isBlank ? 'none' : tplId,
           odoReminder: { enabled: true, value: 1, unit: 'weeks' }
         },
-        reminders: tplId !== 'none' ? buildRemindersFromTemplate(tplId, odo) : [],
-        inspections: [
+        reminders: isBlank ? [] : buildRemindersFromTemplate(tplId, odo),
+        inspections: isBlank ? [] : [
           { id: makeId('insp'), title: 'Tekanan angin & alur ban', sub: '', status: 'ok' },
           { id: makeId('insp'), title: 'Lampu utama, sein & rem', sub: '', status: 'ok' },
           { id: makeId('insp'), title: 'Minyak rem & tuas', sub: '', status: 'ok' }
         ],
-        odoLog: [{ date: today(), odo }]
+        odoLog: isBlank ? (odo > 0 ? [{ date: today(), odo }] : []) : [{ date: today(), odo }]
       });
       store.vehicles.push(v);
       store.activeId = v.id;
@@ -2252,6 +2536,28 @@
       if (idx >= 0) store.customTemplates[idx] = tplObj;
       else store.customTemplates.push(tplObj);
 
+      if (customTplTarget === 'welcome') {
+        if (getActiveAccountId()) save();
+        $('wl-type').value = type;
+        populateTemplateSelects(type, $('wl-template'), id, false);
+        $('wl-name').value = name;
+        customTplTarget = null;
+        closeModal('modal-custom-template');
+        toast(`Template kustom "${name}" disimpan!`);
+        return;
+      }
+
+      if (customTplTarget === 'add-vehicle') {
+        if (getActiveAccountId()) save();
+        $('nv-type').value = type;
+        populateTemplateSelects(type, $('nv-template'), id, false);
+        $('nv-name').value = name;
+        customTplTarget = null;
+        closeModal('modal-custom-template');
+        toast(`Template kustom "${name}" disimpan!`);
+        return;
+      }
+
       // Langsung terapkan ke kendaraan aktif
       state.profile.templateId = id;
       if (!state.profile.name || state.profile.name === 'Kendaraan') {
@@ -2277,6 +2583,7 @@
       renderAll();
       $('apply-template-select').value = id;
       renderTemplatePreview();
+      customTplTarget = null;
       closeModal('modal-custom-template');
       toast(`Template kustom "${name}" disimpan & diterapkan!`);
     });
@@ -2523,13 +2830,26 @@
     });
 
     // ---- Profil ----
+    $('input-vehicle-type').addEventListener('change', () => {
+      const nextType = $('input-vehicle-type').value;
+      if (nextType === 'Kendaraan Listrik (EV)') {
+        profilePlateStyle = 'ev_white';
+      } else if (profilePlateStyle === 'ev_white') {
+        profilePlateStyle = 'white';
+      }
+      updateProfilePlatePicker();
+    });
+    if ($('input-plate-number')) $('input-plate-number').addEventListener('input', updateProfilePlatePicker);
+    if ($('input-vehicle-year')) $('input-vehicle-year').addEventListener('input', updateProfilePlatePicker);
     $('form-profile').addEventListener('submit', (e) => {
       e.preventDefault();
       const odo = getNumInput('input-current-odo');
       const p = state.profile;
       p.type = $('input-vehicle-type').value;
       p.name = $('input-vehicle-name').value.trim() || 'Kendaraan';
-      p.plateNumber = $('input-plate-number').value.trim().toUpperCase();
+      const rawPlate = $('input-plate-number').value.trim().toUpperCase();
+      p.plateNumber = formatPlateNumber(rawPlate, false) || rawPlate;
+      p.plateStyle = profilePlateStyle;
       p.year = Number($('input-vehicle-year').value) || p.year;
       const rateVal = Number($('input-daily-km').value) || 30;
       p.dailyKm = profileRateUnit === 'week' ? Math.max(1, Math.round(rateVal / 7)) : Math.max(1, Math.round(rateVal));
@@ -2683,18 +3003,147 @@
     });
 
     $('btn-reset-data').addEventListener('click', () => {
-      askConfirm('Reset ke Data Contoh', 'Reset semua kendaraan dan data ke contoh awal?', 'Reset', () => {
-        const v = normalizeVehicle(createSampleVehicle());
+      askConfirm('Hapus Semua Data', 'Hapus seluruh akun, kendaraan, dan riwayat di perangkat ini lalu kembali ke layar awal?', 'Hapus Semua', () => {
+        setActiveAccountId(null);
+        localStorage.removeItem(ACCOUNTS_KEY);
+        localStorage.removeItem(STORE_KEY);
+        const v = normalizeVehicle(createBlankPlaceholderVehicle());
         store = {
           theme: store.theme,
           activeId: v.id,
           vehicles: [v],
-          customTemplates: store.customTemplates || []
+          customTemplates: []
         };
         state = v;
-        save(); renderAll(); toast('Data direset ke contoh awal');
+        isBrandNewUser = true;
+        isLoggedOut = false;
+        renderAll();
+        renderWelcomeScreen('new');
+        openModal('modal-welcome');
+        toast('Semua data telah dihapus');
       });
     });
+  }
+
+  function parseSemVer(raw) {
+    let s = String(raw || '').trim().replace(/^[vV]/, '');
+    const plusIdx = s.indexOf('+');
+    if (plusIdx >= 0) s = s.slice(0, plusIdx);
+    const dashIdx = s.indexOf('-');
+    if (dashIdx >= 0) s = s.slice(0, dashIdx);
+    const parts = s.split('.');
+    return [0, 1, 2].map((i) => {
+      const m = String(parts[i] || '').trim().match(/^\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    });
+  }
+
+  function compareSemVer(a, b) {
+    const pa = parseSemVer(a);
+    const pb = parseSemVer(b);
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes || bytes <= 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function safeHttpsUrl(url, fallback = GITHUB_RELEASES_WEB) {
+    const s = String(url || '').trim();
+    return s.startsWith('https://') ? s : fallback;
+  }
+
+  async function checkGithubUpdate() {
+    const btn = $('btn-check-update');
+    const box = $('about-update-box');
+    if (!btn || !box) return;
+
+    btn.disabled = true;
+    box.hidden = false;
+    box.className = 'about-update-box';
+    box.innerHTML = '<span>Memeriksa pembaruan di GitHub…</span>';
+
+    try {
+      const resp = await fetch(GITHUB_RELEASES_API, {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        }
+      });
+
+      if (resp.status === 404) {
+        box.className = 'about-update-box';
+        box.innerHTML =
+          `<div>Belum ada rilis yang dipublikasikan di GitHub Release.</div>` +
+          `<div class="about-update-actions"><a class="about-update-secondary" href="${esc(GITHUB_RELEASES_WEB)}" target="_blank" rel="noopener noreferrer">Buka GitHub Releases</a></div>`;
+        return;
+      }
+
+      if (resp.status === 403) {
+        box.className = 'about-update-box is-error';
+        box.innerHTML =
+          `<div>Batas permintaan GitHub API tercapai. Silakan coba lagi nanti.</div>` +
+          `<div class="about-update-actions"><a class="about-update-secondary" href="${esc(GITHUB_RELEASES_WEB)}" target="_blank" rel="noopener noreferrer">Buka GitHub Releases</a></div>`;
+        return;
+      }
+
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      const rawTag = String(data.tag_name || '').trim();
+      const latestVer = rawTag.replace(/^[vV]/, '') || APP_VERSION;
+      const releaseName = String(data.name || rawTag || `Servis.In v${latestVer}`).trim();
+      const changelog = String(data.body || '').trim();
+      const releasePageUrl = safeHttpsUrl(data.html_url, GITHUB_RELEASES_WEB);
+
+      let downloadUrl = releasePageUrl;
+      let assetName = '';
+      let assetSize = 0;
+      if (Array.isArray(data.assets)) {
+        const apk = data.assets.find(
+          (a) => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk') && typeof a.browser_download_url === 'string' && a.browser_download_url.startsWith('https://')
+        );
+        if (apk) {
+          assetName = apk.name;
+          downloadUrl = apk.browser_download_url;
+          assetSize = Number(apk.size) || 0;
+        }
+      }
+
+      if (compareSemVer(rawTag, APP_VERSION) > 0) {
+        const sizeLabel = formatFileSize(assetSize);
+        box.className = 'about-update-box is-update';
+        box.innerHTML =
+          `<div class="about-update-head"><strong>Pembaruan Tersedia</strong><span class="about-update-badge">v${esc(APP_VERSION)} → v${esc(latestVer)}</span></div>` +
+          `<div><strong>${esc(releaseName)}</strong></div>` +
+          (changelog ? `<div class="about-update-log">${esc(changelog)}</div>` : '') +
+          (assetName ? `<div style="font-size:11px;color:var(--text-3);margin-top:4px;">Berkas: ${esc(assetName)}${sizeLabel ? ` (${esc(sizeLabel)})` : ''}</div>` : '') +
+          `<div class="about-update-actions">` +
+            `<a class="about-update-link" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Unduh Pembaruan (.apk)</a>` +
+            `<a class="about-update-secondary" href="${esc(releasePageUrl)}" target="_blank" rel="noopener noreferrer">Buka Halaman Release</a>` +
+          `</div>`;
+      } else {
+        box.className = 'about-update-box is-ok';
+        box.innerHTML =
+          `<div><strong>Aplikasi sudah versi terbaru (v${esc(APP_VERSION)})</strong></div>` +
+          `<div class="about-update-actions"><a class="about-update-secondary" href="${esc(releasePageUrl)}" target="_blank" rel="noopener noreferrer">Lihat GitHub Releases</a></div>`;
+      }
+    } catch (err) {
+      box.className = 'about-update-box is-error';
+      box.innerHTML =
+        `<div>Gagal memeriksa pembaruan dari GitHub. Periksa koneksi internet Anda.</div>` +
+        `<div class="about-update-actions"><a class="about-update-secondary" href="${esc(GITHUB_RELEASES_WEB)}" target="_blank" rel="noopener noreferrer">Buka GitHub Releases</a></div>`;
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => { init(); renderAll(); });
