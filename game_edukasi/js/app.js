@@ -51,6 +51,10 @@ class EduGameApp {
     this.syllableState = null;
     this.daysState = null;
     this.positionState = null;
+    this.gameLevels = (() => {
+      try { return JSON.parse(localStorage.getItem('edu_game_levels') || '{}'); }
+      catch (e) { return {}; }
+    })();
     this.syllableShowIcon = false;
     this.syllableRecognition = null;
     this.isListeningSyllable = false;
@@ -210,8 +214,8 @@ class EduGameApp {
       clownRewardTitle: document.getElementById('clown-reward-title'),
       clownCountdownTimer: document.getElementById('clown-countdown-timer'),
       clownSvgStage: document.getElementById('clown-svg-stage'),
-      btnSwitchClownLive: document.getElementById('btn-switch-clown-live'),
       btnCloseClownReward: document.getElementById('btn-close-clown-reward'),
+      gameLevelBar: document.getElementById('game-level-bar'),
 
       // Warna & Bentuk
       screenShapes: document.getElementById('screen-shapes'),
@@ -571,6 +575,15 @@ class EduGameApp {
         if (e.target === this.dom.scaryErrorOverlay) {
           this.dom.scaryErrorOverlay.classList.remove('active');
         }
+      });
+    }
+
+    if (this.dom.gameLevelBar) {
+      this.dom.gameLevelBar.querySelectorAll('[data-game-level]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          soundEngine.playClick();
+          this.setGameLevel(Number(btn.dataset.gameLevel) || 1);
+        });
       });
     }
 
@@ -1136,6 +1149,12 @@ class EduGameApp {
     this.stopSyllableVoice();
     this.stopActiveVoice();
 
+    if (this.dom.gameLevelBar) {
+      const isGame = screenName !== 'menu' && screenName !== 'settings';
+      this.dom.gameLevelBar.classList.toggle('hidden', !isGame);
+      if (isGame) this.syncLevelBarUI(screenName);
+    }
+
     if (!fromPopState && screenName !== 'menu' && prevMode === 'menu' && window.history && history.pushState) {
       try { history.pushState({ screen: screenName }, ''); } catch (e) {}
     }
@@ -1227,6 +1246,28 @@ class EduGameApp {
       this.openSettingsScreen('clown');
       this.renderMascot('happy', 'Di sini kamu bisa atur badut joget dan kustom belajar! 🎪');
     }
+  }
+
+  getGameLevel(mode = this.currentMode) {
+    const lv = Number(this.gameLevels[mode]);
+    return (lv >= 1 && lv <= 3) ? lv : 1;
+  }
+
+  syncLevelBarUI(mode = this.currentMode) {
+    if (!this.dom.gameLevelBar) return;
+    const activeLv = this.getGameLevel(mode);
+    this.dom.gameLevelBar.querySelectorAll('[data-game-level]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.gameLevel) === activeLv);
+    });
+  }
+
+  setGameLevel(level) {
+    const lv = Math.min(3, Math.max(1, Number(level) || 1));
+    this.gameLevels[this.currentMode] = lv;
+    try { localStorage.setItem('edu_game_levels', JSON.stringify(this.gameLevels)); } catch (e) {}
+    this.syncLevelBarUI(this.currentMode);
+    this.triggerNextQuestionImmediately();
+    this.renderMascot('happy', `Level ${lv} dipilih! Semangat bermain! 🎯`);
   }
 
   addStar() {
@@ -1475,9 +1516,10 @@ class EduGameApp {
   loadShapesRound() {
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     const target = { shape: pick(SHAPES_DATABASE), color: pick(COLORS_DATABASE) };
+    const optCount = this.getGameLevel('shapes') === 1 ? 3 : (this.getGameLevel('shapes') === 2 ? 4 : 5);
     const options = [target];
     let guard = 0;
-    while (options.length < 5 && guard++ < 250) {
+    while (options.length < optCount && guard++ < 250) {
       const r = Math.random();
       // Pengecoh: bentuk sama warna beda, warna sama bentuk beda, atau acak
       const cand = r < 0.4
@@ -1562,22 +1604,23 @@ class EduGameApp {
   }
 
   loadAdditionRound() {
-    const maxTotal = this.mathMax || 10;
+    const lv = this.getGameLevel('addition');
+    const maxTotal = lv === 1 ? 6 : (lv === 2 ? 10 : Math.max(15, this.mathMax || 20));
     const halfMax = Math.max(2, Math.floor(maxTotal / 2));
     const a = Math.floor(Math.random() * halfMax) + 1;
     const b = Math.floor(Math.random() * Math.max(1, maxTotal - a)) + 1;
     const sum = a + b;
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
+    const optCount = lv === 1 ? 3 : 5;
 
-    // Buat 5 pilihan angka unik di sekitar jawaban benar
     const opts = new Set([sum]);
     let guard = 0;
-    while (opts.size < 5 && guard++ < 80) {
+    while (opts.size < optCount && guard++ < 80) {
       const delta = Math.floor(Math.random() * 7) - 3;
       const cand = sum + delta;
       if (cand >= 2 && cand <= maxTotal) opts.add(cand);
     }
-    while (opts.size < 5) {
+    while (opts.size < optCount) {
       opts.add(Math.floor(Math.random() * (maxTotal - 1)) + 2);
     }
     const options = [...opts].sort((x, y) => x - y);
@@ -2333,20 +2376,21 @@ class EduGameApp {
   }
 
   loadNumAddRound() {
-    const a = Math.floor(Math.random() * 10) + 1; // 1..10
-    const b = Math.floor(Math.random() * 10) + 1; // 1..10
-    const sum = a + b; // 2..20
+    const lv = this.getGameLevel('numadd');
+    const maxOp = lv === 1 ? 5 : (lv === 2 ? 10 : 15);
+    const a = Math.floor(Math.random() * maxOp) + 1;
+    const b = Math.floor(Math.random() * maxOp) + 1;
+    const sum = a + b;
 
-    // Buat 5 pilihan angka unik di sekitar jawaban benar
     const opts = new Set([sum]);
     let guard = 0;
     while (opts.size < 5 && guard++ < 80) {
       const delta = Math.floor(Math.random() * 7) - 3;
       const cand = sum + delta;
-      if (cand >= 2 && cand <= 20) opts.add(cand);
+      if (cand >= 2 && cand <= maxOp * 2) opts.add(cand);
     }
     while (opts.size < 5) {
-      opts.add(Math.floor(Math.random() * 19) + 2);
+      opts.add(Math.floor(Math.random() * (maxOp * 2 - 1)) + 2);
     }
     const options = [...opts].sort((x, y) => x - y);
 
@@ -2676,22 +2720,23 @@ class EduGameApp {
   }
 
   loadSubtractionRound() {
-    const maxTotal = this.mathMax || 10;
-    const a = Math.floor(Math.random() * (maxTotal - 1)) + 2; // 2..maxTotal
-    const b = Math.floor(Math.random() * (a - 1)) + 1; // 1..(a-1)
-    const diff = a - b; // 1..(maxTotal-1)
+    const lv = this.getGameLevel('subtraction');
+    const maxTotal = lv === 1 ? 6 : (lv === 2 ? 10 : Math.max(15, this.mathMax || 20));
+    const a = Math.floor(Math.random() * (maxTotal - 1)) + 2;
+    const b = Math.floor(Math.random() * (a - 1)) + 1;
+    const diff = a - b;
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
+    const optCount = lv === 1 ? 3 : 5;
 
-    // Buat 5 pilihan angka unik di sekitar jawaban benar
     const opts = new Set([diff]);
     let guard = 0;
-    while (opts.size < 5 && guard++ < 80) {
+    while (opts.size < optCount && guard++ < 80) {
       const delta = Math.floor(Math.random() * 7) - 3;
       const cand = diff + delta;
-      if (cand >= 1 && cand <= Math.max(5, maxTotal - 1)) opts.add(cand);
+      if (cand >= 1 && cand <= Math.max(optCount, maxTotal - 1)) opts.add(cand);
     }
-    while (opts.size < 5) {
-      opts.add(Math.floor(Math.random() * Math.max(5, maxTotal - 1)) + 1);
+    while (opts.size < optCount) {
+      opts.add(Math.floor(Math.random() * Math.max(optCount, maxTotal - 1)) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
 
@@ -6711,15 +6756,9 @@ class EduGameApp {
   startClownReward(previewDuration = null) {
     this.isClownPreview = previewDuration !== null;
     const duration = previewDuration || this.clownDuration || 10;
-    
-    // Determine which clown to show
-    let selectedClown = null;
-    if (this.clownModel === 'random') {
-      const randomIndex = Math.floor(Math.random() * CLOWNS_DATABASE.length);
-      selectedClown = CLOWNS_DATABASE[randomIndex];
-    } else {
-      selectedClown = CLOWNS_DATABASE.find(c => c.id === this.clownModel) || CLOWNS_DATABASE[0];
-    }
+
+    const randomIndex = Math.floor(Math.random() * CLOWNS_DATABASE.length);
+    const selectedClown = CLOWNS_DATABASE[randomIndex];
     this.currentLiveClownId = selectedClown.id;
 
     // Render clown on stage
@@ -6735,7 +6774,7 @@ class EduGameApp {
     this.dom.clownRewardTitle.textContent = `Horeee! ${selectedClown.name} Berjoget! 🎉`;
     soundEngine.speak(`Horeee! Hadiah bintang tercapai! Lihat ${selectedClown.name} berjoget gembira!`);
 
-    // Countdown Timer
+    // Countdown Timer + otomatis ganti animasi badut secara acak
     let remaining = duration;
     this.dom.clownCountdownTimer.textContent = remaining;
 
@@ -6744,9 +6783,13 @@ class EduGameApp {
       remaining--;
       this.dom.clownCountdownTimer.textContent = remaining;
 
-      // Regular confetti puffs during the dance
-      if (remaining % 3 === 0) {
+      if (remaining > 0 && remaining % 3 === 0) {
         confetti.burst({ count: 30 });
+        const pool = CLOWNS_DATABASE.filter(c => c.id !== this.currentLiveClownId);
+        const nextClown = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CLOWNS_DATABASE[0];
+        this.currentLiveClownId = nextClown.id;
+        this.renderClownOnStage(nextClown);
+        this.dom.clownRewardTitle.textContent = `Horeee! ${nextClown.name} Berjoget! 🎉`;
       }
 
       if (remaining <= 0) {

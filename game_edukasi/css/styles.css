@@ -4286,3 +4286,44 @@ html, body {
   .position-stage { grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(3, 52px); padding: 10px; }
   .pos-cell { width: 56px; height: 48px; font-size: 30px; }
 }
+
+/* ===== LEVEL KESULITAN PER GAME ===== */
+.game-level-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: #F1F5F9;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 999px;
+}
+
+.game-level-bar.hidden {
+  display: none;
+}
+
+.lvl-pill {
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lvl-pill.active {
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+}
+
+@media (max-width: 680px) {
+  .lvl-pill {
+    font-size: 10.5px;
+    padding: 3px 7px;
+  }
+}
