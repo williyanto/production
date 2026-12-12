@@ -2898,8 +2898,16 @@ html, body {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: 1;
+  width: 100%;
+  padding: 2px;
+}
+
+.subtraction-item {
+  width: clamp(38px, 5.2vw, 52px);
+  height: clamp(38px, 5.2vw, 52px);
+  padding: 4px;
 }
 
 .subtraction-minus-sign {
@@ -2919,11 +2927,11 @@ html, body {
 }
 
 .subtraction-item.removed {
-  opacity: 0.42;
-  filter: grayscale(0.55);
+  opacity: 0.78;
+  filter: grayscale(0.2);
   border: 2px dashed #F87171;
   background: #FEF2F2;
-  transform: scale(0.92);
+  transform: scale(0.95);
   cursor: default;
 }
 .subtraction-item.removed::after {
