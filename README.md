@@ -16,6 +16,23 @@
 
 ---
 
+## 🖼️ Cuplikan Tampilan
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/preview_hub.png" alt="Cable Metrics & Multi-Utility Web Hub" /><br />
+      <sub><b>Live Web Hub</b> — Pencarian instan, filter kategori &amp; 36+ aplikasi aktif</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/preview_visualizer.png" alt="Visualizer Konstruksi Kabel 2D" /><br />
+      <sub><b>Visualizer Konstruksi Kabel 2D</b> — Simulasi penampang &amp; kupasan kabel</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 📌 Tentang Repositori
 
 **`williyanto/production`** adalah hub aplikasi web *client-side* yang dirancang dan dikembangkan oleh **Williyanto Adi**. Repositori ini menghimpun **36+ aplikasi web aktif** tanpa *backend* (berjalan instan di browser dan mendukung penyimpanan lokal `localStorage`) yang mencakup:
