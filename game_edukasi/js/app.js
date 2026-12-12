@@ -49,7 +49,7 @@ class EduGameApp {
     this.additionState = null;
     this.numAddState = null;
     this.syllableState = null;
-    this.syllableShowIcon = true;
+    this.syllableShowIcon = false;
     this.syllableRecognition = null;
     this.isListeningSyllable = false;
     this.wrongStreak = 0;
