@@ -49,6 +49,8 @@ class EduGameApp {
     this.additionState = null;
     this.numAddState = null;
     this.syllableState = null;
+    this.daysState = null;
+    this.positionState = null;
     this.syllableShowIcon = false;
     this.syllableRecognition = null;
     this.isListeningSyllable = false;
@@ -339,6 +341,22 @@ class EduGameApp {
       clockOptions: document.getElementById('clock-options'),
       btnSpeakClock: document.getElementById('btn-speak-clock'),
       btnRefreshClock: document.getElementById('btn-refresh-clock'),
+
+      // Urutan Hari (Senin - Minggu)
+      screenDays: document.getElementById('screen-days'),
+      cardDays: document.getElementById('mode-card-days'),
+      daysSequenceRow: document.getElementById('days-sequence-row'),
+      daysOptions: document.getElementById('days-options'),
+      btnSpeakDays: document.getElementById('btn-speak-days'),
+      btnRefreshDays: document.getElementById('btn-refresh-days'),
+
+      // Arah & Posisi
+      screenPosition: document.getElementById('screen-position'),
+      cardPosition: document.getElementById('mode-card-position'),
+      positionStage: document.getElementById('position-stage'),
+      positionOptions: document.getElementById('position-options'),
+      btnSpeakPosition: document.getElementById('btn-speak-position'),
+      btnRefreshPosition: document.getElementById('btn-refresh-position'),
 
       // Progres menu
       menuProgressLabel: document.getElementById('menu-progress-label'),
@@ -721,6 +739,22 @@ class EduGameApp {
     if (this.dom.btnSpeakClock) this.dom.btnSpeakClock.addEventListener('click', () => { soundEngine.playClick(); soundEngine.speak('Sekarang pukul berapa ya? Lihat jarum pendeknya!'); });
     if (this.dom.btnRefreshClock) this.dom.btnRefreshClock.addEventListener('click', () => { soundEngine.playClick(); this.loadClockRound(); });
 
+    // Mode Urutan Hari
+    if (this.dom.cardDays) this.dom.cardDays.addEventListener('click', () => { soundEngine.playPop(); this.startDaysMode(); });
+    if (this.dom.btnSpeakDays) this.dom.btnSpeakDays.addEventListener('click', () => {
+      soundEngine.playClick();
+      if (this.daysState) soundEngine.speak(this.daysState.speakText);
+    });
+    if (this.dom.btnRefreshDays) this.dom.btnRefreshDays.addEventListener('click', () => { soundEngine.playClick(); this.loadDaysRound(); });
+
+    // Mode Arah & Posisi
+    if (this.dom.cardPosition) this.dom.cardPosition.addEventListener('click', () => { soundEngine.playPop(); this.startPositionMode(); });
+    if (this.dom.btnSpeakPosition) this.dom.btnSpeakPosition.addEventListener('click', () => {
+      soundEngine.playClick();
+      soundEngine.speak('Di mana posisi Ciko terhadap kotak?');
+    });
+    if (this.dom.btnRefreshPosition) this.dom.btnRefreshPosition.addEventListener('click', () => { soundEngine.playClick(); this.loadPositionRound(); });
+
     // Level Kesulitan Matematika di Pengaturan
     document.querySelectorAll('.btn-math-level-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1088,6 +1122,10 @@ class EduGameApp {
       this.loadSequenceRound();
     } else if (this.currentMode === 'clock') {
       this.loadClockRound();
+    } else if (this.currentMode === 'days') {
+      this.loadDaysRound();
+    } else if (this.currentMode === 'position') {
+      this.loadPositionRound();
     }
   }
 
@@ -1119,6 +1157,8 @@ class EduGameApp {
     if (this.dom.screenTracing) this.dom.screenTracing.classList.remove('active');
     if (this.dom.screenSequence) this.dom.screenSequence.classList.remove('active');
     if (this.dom.screenClock) this.dom.screenClock.classList.remove('active');
+    if (this.dom.screenDays) this.dom.screenDays.classList.remove('active');
+    if (this.dom.screenPosition) this.dom.screenPosition.classList.remove('active');
     if (this.dom.screenSettings) this.dom.screenSettings.classList.remove('active');
 
     if (screenName === 'menu') {
@@ -1175,6 +1215,12 @@ class EduGameApp {
     } else if (screenName === 'clock') {
       this.dom.screenClock.classList.add('active');
       this.dom.screenTitle.textContent = '🕒 Mengenal Jam';
+    } else if (screenName === 'days') {
+      this.dom.screenDays.classList.add('active');
+      this.dom.screenTitle.textContent = '📅 Urutan Hari';
+    } else if (screenName === 'position') {
+      this.dom.screenPosition.classList.add('active');
+      this.dom.screenTitle.textContent = '🧭 Arah & Posisi';
     } else if (screenName === 'settings') {
       this.dom.screenSettings.classList.add('active');
       this.dom.screenTitle.textContent = '⚙️ Pengaturan & Kustom';
@@ -1859,6 +1905,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -1880,6 +1930,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -2214,6 +2266,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -2235,6 +2291,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -2551,6 +2609,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -2572,6 +2634,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -2961,6 +3025,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -2982,6 +3050,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -3367,6 +3437,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -3388,6 +3462,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -3689,6 +3765,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -3710,6 +3790,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -4138,6 +4220,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -4159,6 +4245,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -4707,6 +4795,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -4728,6 +4820,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -4750,6 +4844,147 @@ class EduGameApp {
       recognition.start();
     } catch (e) {
       this.stopActiveVoice();
+    }
+  }
+
+  // ==========================================
+  // MODE URUTAN HARI (SENIN - MINGGU)
+  // ==========================================
+  startDaysMode() {
+    this.switchScreen('days');
+    this.loadDaysRound();
+  }
+
+  loadDaysRound() {
+    const allDays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const startIdx = Math.floor(Math.random() * allDays.length);
+    const seq = [0, 1, 2, 3].map((offset) => allDays[(startIdx + offset) % allDays.length]);
+    const missIdx = Math.floor(Math.random() * 4);
+    const answer = seq[missIdx];
+
+    const opts = new Set([answer]);
+    while (opts.size < 5) {
+      opts.add(allDays[Math.floor(Math.random() * allDays.length)]);
+    }
+    const options = [...opts].sort((a, b) => allDays.indexOf(a) - allDays.indexOf(b));
+    const speakText = `Urutan hari: ${seq.map((d, i) => (i === missIdx ? 'titik titik' : d)).join(', ')}. Hari apa yang hilang?`;
+
+    this.daysState = { seq, missIdx, answer, options, speakText };
+    if (this.dom.daysSequenceRow) {
+      this.dom.daysSequenceRow.innerHTML = seq.map((d, i) => (
+        i === missIdx
+          ? `<div class="sequence-tile missing">?</div>`
+          : `<div class="sequence-tile">${d}</div>`
+      )).join('');
+    }
+    if (this.dom.daysOptions) {
+      this.dom.daysOptions.innerHTML = '';
+      options.forEach((day) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-day-choice';
+        btn.textContent = day;
+        btn.addEventListener('click', () => this.handleDaysChoice(day));
+        this.dom.daysOptions.appendChild(btn);
+      });
+    }
+    this.renderMascot('happy', 'Hari apa yang hilang di urutan ini? 📅');
+    soundEngine.speak(speakText);
+  }
+
+  handleDaysChoice(selectedDay) {
+    if (!this.daysState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { answer, seq } = this.daysState;
+    if (selectedDay === answer) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Betul! Harinya adalah ${answer}! 🥳`);
+      soundEngine.speak(`Betul! Harinya adalah ${answer}!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Urutan Hari Tepat! 📅', `Benar! Urutannya adalah <b>${seq.join(' → ')}</b>!`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE ARAH & POSISI (ATAS, BAWAH, KIRI, KANAN)
+  // ==========================================
+  startPositionMode() {
+    this.switchScreen('position');
+    this.loadPositionRound();
+  }
+
+  loadPositionRound() {
+    const positions = [
+      { id: 'Atas', emoji: '⬆️', row: 0, col: 1 },
+      { id: 'Bawah', emoji: '⬇️', row: 2, col: 1 },
+      { id: 'Kiri', emoji: '⬅️', row: 1, col: 0 },
+      { id: 'Kanan', emoji: '➡️', row: 1, col: 2 }
+    ];
+    const target = positions[Math.floor(Math.random() * positions.length)];
+    const allChoices = [
+      { id: 'Atas', label: '⬆️ Atas' },
+      { id: 'Bawah', label: '⬇️ Bawah' },
+      { id: 'Kiri', label: '⬅️ Kiri' },
+      { id: 'Kanan', label: '➡️ Kanan' },
+      { id: 'Tengah', label: '🎯 Tengah' }
+    ];
+
+    this.positionState = { answer: target.id };
+
+    if (this.dom.positionStage) {
+      let cellsHtml = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (r === 1 && c === 1) {
+            cellsHtml += `<div class="pos-cell anchor" title="Kotak">📦</div>`;
+          } else if (r === target.row && c === target.col) {
+            cellsHtml += `<div class="pos-cell ciko-here" title="Ciko">🐱</div>`;
+          } else {
+            cellsHtml += `<div class="pos-cell"></div>`;
+          }
+        }
+      }
+      this.dom.positionStage.innerHTML = cellsHtml;
+    }
+
+    if (this.dom.positionOptions) {
+      this.dom.positionOptions.innerHTML = '';
+      allChoices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-pos-choice';
+        btn.textContent = choice.label;
+        btn.addEventListener('click', () => this.handlePositionChoice(choice.id));
+        this.dom.positionOptions.appendChild(btn);
+      });
+    }
+
+    this.renderMascot('happy', 'Di mana posisi Ciko terhadap kotak? 🧭');
+    soundEngine.speak('Di mana posisi Ciko terhadap kotak?');
+  }
+
+  handlePositionChoice(selectedPos) {
+    if (!this.positionState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    const { answer } = this.positionState;
+    if (selectedPos === answer) {
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+      this.renderMascot('cheer', `Benar! Ciko ada di ${answer} kotak! 🥳`);
+      soundEngine.speak(`Pintar! Ciko ada di sebelah ${answer.toLowerCase()} kotak!`);
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Arah Tepat! 🧭', `Hebat! Ciko berada di posisi <b>${answer}</b> kotak!`);
+      }
+    } else {
+      this.triggerGentleEncouragement();
     }
   }
 
@@ -5039,6 +5274,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -5060,6 +5299,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -5407,6 +5648,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -5428,6 +5673,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -5811,6 +6058,10 @@ class EduGameApp {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.sequenceState.answer));
       } else if (mode === 'clock' && this.clockState) {
         matched = alts.some((t) => this.spokenMatchesNumber(t, this.clockState.hour));
+      } else if (mode === 'days' && this.daysState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.daysState.answer));
+      } else if (mode === 'position' && this.positionState) {
+        matched = alts.some((t) => this.spokenMatchesWord(t, this.positionState.answer));
       }
 
       this.stopActiveVoice();
@@ -5832,6 +6083,8 @@ class EduGameApp {
           this.handleNumberChoice(n, n);
         } else if (mode === 'sequence') this.handleSequenceChoice(this.sequenceState.answer);
         else if (mode === 'clock') this.handleClockChoice(this.clockState.hour);
+        else if (mode === 'days') this.handleDaysChoice(this.daysState.answer);
+        else if (mode === 'position') this.handlePositionChoice(this.positionState.answer);
       } else {
         this.showMotivationBanner(`🗣️ Terdengar: "${heard || '-'}" — coba lagi ya!`, false);
         this.triggerGentleEncouragement();
@@ -6030,7 +6283,9 @@ class EduGameApp {
       riddle: '#screen-riddle .riddle-box',
       tracing: '#screen-tracing .tracing-box',
       sequence: '#screen-sequence .sequence-box',
-      clock: '#screen-clock .clock-box'
+      clock: '#screen-clock .clock-box',
+      days: '#screen-days .days-box',
+      position: '#screen-position .position-box'
     };
     const activeBox = boxSelectors[this.currentMode] ? document.querySelector(boxSelectors[this.currentMode]) : null;
     
