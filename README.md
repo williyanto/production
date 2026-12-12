@@ -10,7 +10,7 @@
 [![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
-[🌐 Buka Live Hub](https://williyanto.github.io/production/) · [📱 AppHub Launcher](https://williyanto.github.io/production/app_launcher_v20261121.html) · [🗂️ Katalog Proyek](#-katalog-proyek-aktif) · [💻 Cara Pakai](#-cara-penggunaan) · [👨‍💻 Author](#-tentang-penulis)
+[🌐 Buka Live Hub](https://williyanto.github.io/production/) · [📱 AppHub Launcher](https://williyanto.github.io/production/app_launcher_v20261213.html) · [🗂️ Katalog Proyek](#-katalog-proyek-aktif) · [💻 Cara Pakai](#-cara-penggunaan) · [👨‍💻 Author](#-tentang-penulis)
 
 </div>
 
@@ -52,7 +52,7 @@
 - **Filter Kategori & Status**: Saring aplikasi berdasarkan bidang industri, keuangan, edukasi, atau utilitas harian.
 - **Pin Favorit & Riwayat Terakhir**: Tandai aplikasi favorit agar selalu berada di atas dan akses kembali riwayat terakhir dibuka.
 - **Mode Gelap / Terang & Grid / List**: Tampilan responsif mobile-first dengan penyimpanan preferensi otomatis di `localStorage`.
-- **AppHub Launcher**: Tampilan bergaya *home screen* ponsel untuk mengakses seluruh aplikasi mobile dalam satu layar ([`app_launcher_v20261121.html`](./app_launcher_v20261121.html)).
+- **AppHub Launcher**: Tampilan bergaya *home screen* ponsel untuk mengakses seluruh aplikasi mobile dalam satu layar ([`app_launcher_v20261213.html`](./app_launcher_v20261213.html)).
 
 ---
 
