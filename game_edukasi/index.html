@@ -200,6 +200,24 @@
             <p class="mode-desc">Tebak jam berapa yang ditunjukkan jarum jam!</p>
             <span class="mode-badge-btn" style="background: #EAB308;">Lihat Jam 🕒</span>
           </div>
+
+          <!-- Card Urutan Hari (Senin - Minggu) -->
+          <div id="mode-card-days" class="mode-card days">
+            <span class="mode-tag-pill" style="background: #E0F2FE; color: #0369A1;">📅 Hari</span>
+            <div class="mode-icon-wrapper">📅</div>
+            <h2 class="mode-title" style="color: #0284C7;">Urutan Hari</h2>
+            <p class="mode-desc">Lengkapi nama hari dari Senin sampai Minggu!</p>
+            <span class="mode-badge-btn" style="background: #0EA5E9;">Main Hari 📅</span>
+          </div>
+
+          <!-- Card Arah & Posisi -->
+          <div id="mode-card-position" class="mode-card position">
+            <span class="mode-tag-pill" style="background: #FCE7F3; color: #BE185D;">🧭 Posisi</span>
+            <div class="mode-icon-wrapper">🧭</div>
+            <h2 class="mode-title" style="color: #DB2777;">Arah &amp; Posisi</h2>
+            <p class="mode-desc">Tebak posisi Ciko: Atas, Bawah, Kiri, atau Kanan!</p>
+            <span class="mode-badge-btn" style="background: #EC4899;">Main Posisi 🧭</span>
+          </div>
         </div>
       </section>
 
@@ -810,6 +828,54 @@
               <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
             </button>
             <button id="btn-refresh-clock" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4m. SCREEN: URUTAN HARI (SENIN - MINGGU) -->
+      <section id="screen-days" class="screen">
+        <div class="days-box">
+          <h2 id="days-prompt" class="counting-prompt">Hari apa yang hilang? 📅</h2>
+          <div id="days-sequence-row" class="sequence-row days-sequence-row"></div>
+          <div id="days-options" class="days-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button class="btn-action-pill btn-voice-answer" data-voice-mode="days" type="button" title="Jawab dengan Suara">
+              <span class="btn-icon-emoji">🎤</span>
+              <span class="voice-btn-label">Jawab Suara</span>
+            </button>
+            <button id="btn-speak-days" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-days" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4n. SCREEN: ARAH & POSISI (ATAS, BAWAH, KIRI, KANAN) -->
+      <section id="screen-position" class="screen">
+        <div class="position-box">
+          <h2 id="position-prompt" class="counting-prompt">Di mana posisi Ciko? 🧭</h2>
+          <div id="position-stage" class="position-stage"></div>
+          <div id="position-options" class="position-options-row"></div>
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span><span>Kembali</span>
+            </button>
+            <button class="btn-action-pill btn-voice-answer" data-voice-mode="position" type="button" title="Jawab dengan Suara">
+              <span class="btn-icon-emoji">🎤</span>
+              <span class="voice-btn-label">Jawab Suara</span>
+            </button>
+            <button id="btn-speak-position" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span><span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-position" class="btn-action-pill btn-secondary" title="Soal Baru">
               <span class="btn-icon-emoji">🔄</span><span>Soal Baru</span>
             </button>
           </div>
