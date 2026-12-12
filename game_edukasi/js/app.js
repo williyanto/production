@@ -48,6 +48,8 @@ class EduGameApp {
     // Penjumlahan state
     this.additionState = null;
     this.numAddState = null;
+    this.syllableState = null;
+    this.syllableShowIcon = true;
     this.wrongStreak = 0;
 
     // Pengurangan state
@@ -236,6 +238,20 @@ class EduGameApp {
       numAddOptions: document.getElementById('numadd-options'),
       btnSpeakNumAdd: document.getElementById('btn-speak-numadd'),
       btnRefreshNumAdd: document.getElementById('btn-refresh-numadd'),
+
+      // Eja Suku Kata (ME-JA = MEJA)
+      screenSyllable: document.getElementById('screen-syllable'),
+      cardSyllable: document.getElementById('mode-card-syllable'),
+      syllableIconBox: document.getElementById('syllable-icon-box'),
+      syllablePartA: document.getElementById('syllable-part-a'),
+      syllablePartB: document.getElementById('syllable-part-b'),
+      syllableAnswerBox: document.getElementById('syllable-answer-box'),
+      syllableOptions: document.getElementById('syllable-options'),
+      btnToggleSyllableIcon: document.getElementById('btn-toggle-syllable-icon'),
+      syllableToggleEmoji: document.getElementById('syllable-toggle-emoji'),
+      syllableToggleLabel: document.getElementById('syllable-toggle-label'),
+      btnSpeakSyllable: document.getElementById('btn-speak-syllable'),
+      btnRefreshSyllable: document.getElementById('btn-refresh-syllable'),
 
       // Pengurangan
       screenSubtraction: document.getElementById('screen-subtraction'),
@@ -562,6 +578,54 @@ class EduGameApp {
       this.dom.numAddCardB.addEventListener('click', () => {
         soundEngine.playPop();
         if (this.numAddState) soundEngine.speak(`${this.numAddState.b}`);
+      });
+    }
+
+    // Mode Eja Suku Kata (ME-JA = MEJA)
+    if (this.dom.cardSyllable) {
+      this.dom.cardSyllable.addEventListener('click', () => {
+        soundEngine.playPop();
+        this.startSyllableMode();
+      });
+    }
+    if (this.dom.btnToggleSyllableIcon) {
+      this.dom.btnToggleSyllableIcon.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.syllableShowIcon = !this.syllableShowIcon;
+        this.updateSyllableIconVisibility();
+      });
+    }
+    if (this.dom.btnSpeakSyllable) {
+      this.dom.btnSpeakSyllable.addEventListener('click', () => {
+        soundEngine.playClick();
+        if (this.syllableState) {
+          const { a, b } = this.syllableState;
+          soundEngine.speak(`${a.toLowerCase()}, ${b.toLowerCase()}, dibaca apa?`);
+        }
+      });
+    }
+    if (this.dom.btnRefreshSyllable) {
+      this.dom.btnRefreshSyllable.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.loadSyllableRound();
+      });
+    }
+    if (this.dom.syllablePartA) {
+      this.dom.syllablePartA.addEventListener('click', () => {
+        soundEngine.playPop();
+        if (this.syllableState) soundEngine.speak(this.syllableState.a.toLowerCase());
+      });
+    }
+    if (this.dom.syllablePartB) {
+      this.dom.syllablePartB.addEventListener('click', () => {
+        soundEngine.playPop();
+        if (this.syllableState) soundEngine.speak(this.syllableState.b.toLowerCase());
+      });
+    }
+    if (this.dom.syllableIconBox) {
+      this.dom.syllableIconBox.addEventListener('click', () => {
+        soundEngine.playPop();
+        if (this.syllableState) soundEngine.speak(this.syllableState.word.toLowerCase());
       });
     }
 
@@ -982,6 +1046,8 @@ class EduGameApp {
       this.loadAdditionRound();
     } else if (this.currentMode === 'numadd') {
       this.loadNumAddRound();
+    } else if (this.currentMode === 'syllable') {
+      this.loadSyllableRound();
     } else if (this.currentMode === 'subtraction') {
       this.loadSubtractionRound();
     } else if (this.currentMode === 'memory') {
@@ -1021,6 +1087,7 @@ class EduGameApp {
     if (this.dom.screenShapes) this.dom.screenShapes.classList.remove('active');
     if (this.dom.screenAddition) this.dom.screenAddition.classList.remove('active');
     if (this.dom.screenNumAdd) this.dom.screenNumAdd.classList.remove('active');
+    if (this.dom.screenSyllable) this.dom.screenSyllable.classList.remove('active');
     if (this.dom.screenSubtraction) this.dom.screenSubtraction.classList.remove('active');
     if (this.dom.screenMemory) this.dom.screenMemory.classList.remove('active');
     if (this.dom.screenCompare) this.dom.screenCompare.classList.remove('active');
@@ -1056,6 +1123,9 @@ class EduGameApp {
     } else if (screenName === 'numadd') {
       this.dom.screenNumAdd.classList.add('active');
       this.dom.screenTitle.textContent = '1️⃣ Tambah Angka';
+    } else if (screenName === 'syllable') {
+      this.dom.screenSyllable.classList.add('active');
+      this.dom.screenTitle.textContent = '📖 Eja Suku Kata';
     } else if (screenName === 'subtraction') {
       this.dom.screenSubtraction.classList.add('active');
       this.dom.screenTitle.textContent = '➖ Pengurangan';
@@ -1555,6 +1625,102 @@ class EduGameApp {
           'Hebat Penjumlahannya! ➕',
           `Benar! <b>${a} + ${b} = ${correctNum}</b>!`
         );
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
+  // MODE EJA SUKU KATA (ME-JA = MEJA)
+  // ==========================================
+  startSyllableMode() {
+    this.switchScreen('syllable');
+    this.loadSyllableRound();
+  }
+
+  updateSyllableIconVisibility() {
+    if (this.dom.syllableIconBox) {
+      this.dom.syllableIconBox.classList.toggle('hidden-icon', !this.syllableShowIcon);
+    }
+    if (this.dom.btnToggleSyllableIcon) {
+      this.dom.btnToggleSyllableIcon.classList.toggle('icon-off', !this.syllableShowIcon);
+    }
+    if (this.dom.syllableToggleEmoji) {
+      this.dom.syllableToggleEmoji.textContent = this.syllableShowIcon ? '🖼️' : '🙈';
+    }
+    if (this.dom.syllableToggleLabel) {
+      this.dom.syllableToggleLabel.textContent = this.syllableShowIcon ? 'Ikon: Aktif' : 'Ikon: Mati';
+    }
+  }
+
+  loadSyllableRound() {
+    const TABLE_SVG = `<svg viewBox="0 0 100 100"><rect x="12" y="34" width="76" height="12" rx="5" fill="#B45309"/><rect x="18" y="46" width="10" height="36" rx="3" fill="#92400E"/><rect x="72" y="46" width="10" height="36" rx="3" fill="#92400E"/><rect x="26" y="46" width="8" height="26" rx="2" fill="#78350F" opacity="0.75"/><rect x="66" y="46" width="8" height="26" rx="2" fill="#78350F" opacity="0.75"/><rect x="16" y="36" width="68" height="4" rx="2" fill="#D97706" opacity="0.7"/></svg>`;
+    const words = [
+      { a: 'ME', b: 'JA', word: 'MEJA', icon: TABLE_SVG },
+      { a: 'BO', b: 'LA', word: 'BOLA', icon: '⚽' },
+      { a: 'BU', b: 'KU', word: 'BUKU', icon: '📖' },
+      { a: 'RO', b: 'TI', word: 'ROTI', icon: '🍞' },
+      { a: 'SU', b: 'SU', word: 'SUSU', icon: '🥛' },
+      { a: 'TO', b: 'PI', word: 'TOPI', icon: '👒' },
+      { a: 'SA', b: 'PU', word: 'SAPU', icon: '🧹' },
+      { a: 'BA', b: 'JU', word: 'BAJU', icon: '👕' },
+      { a: 'KU', b: 'DA', word: 'KUDA', icon: '🐴' },
+      { a: 'PA', b: 'LU', word: 'PALU', icon: '🔨' },
+      { a: 'KA', b: 'CA', word: 'KACA', icon: '🪞' },
+      { a: 'MA', b: 'TA', word: 'MATA', icon: '👀' },
+      { a: 'GI', b: 'GI', word: 'GIGI', icon: '🦷' },
+      { a: 'RO', b: 'DA', word: 'RODA', icon: '🛞' }
+    ];
+
+    const picked = words[Math.floor(Math.random() * words.length)];
+    const distractors = words
+      .filter(w => w.word !== picked.word)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 4)
+      .map(w => w.word);
+    const options = [picked.word, ...distractors].sort(() => Math.random() - 0.5);
+
+    this.syllableState = { a: picked.a, b: picked.b, word: picked.word, options };
+
+    if (this.dom.syllableIconBox) this.dom.syllableIconBox.innerHTML = picked.icon;
+    if (this.dom.syllablePartA) this.dom.syllablePartA.textContent = picked.a;
+    if (this.dom.syllablePartB) this.dom.syllablePartB.textContent = picked.b;
+    if (this.dom.syllableAnswerBox) this.dom.syllableAnswerBox.textContent = '?';
+    this.updateSyllableIconVisibility();
+
+    if (this.dom.syllableOptions) {
+      this.dom.syllableOptions.innerHTML = '';
+      options.forEach(word => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-syllable-choice';
+        btn.textContent = word;
+        btn.addEventListener('click', () => this.handleSyllableChoice(word, picked.word));
+        this.dom.syllableOptions.appendChild(btn);
+      });
+    }
+
+    this.renderMascot('happy', `Gabungkan ${picked.a} - ${picked.b}! Dibaca apa ya? 📖`);
+    soundEngine.speak(`${picked.a.toLowerCase()}, ${picked.b.toLowerCase()}, dibaca apa?`);
+  }
+
+  handleSyllableChoice(selectedWord, correctWord) {
+    if (this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (selectedWord === correctWord) {
+      const { a, b } = this.syllableState;
+      if (this.dom.syllableAnswerBox) this.dom.syllableAnswerBox.textContent = correctWord;
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+
+      this.renderMascot('cheer', `Hebat! ${a} - ${b} = ${correctWord}! 🥳`);
+      soundEngine.speak(`Pintar! ${a.toLowerCase()}, ${b.toLowerCase()}, dibaca ${correctWord.toLowerCase()}!`);
+
+      if (this.pendingClownReward) {
+        this.showCelebrationModal('🎪 REWARD BINTANG TERCAPAI! 🎪', `Horeee! Kamu berhasil mengumpulkan <b>${this.stars}</b> Bintang!`);
+      } else {
+        this.showCelebrationModal('Hebat Mengejanya! 📖', `Benar! <b>${a} - ${b} = ${correctWord}</b>!`);
       }
     } else {
       this.triggerGentleEncouragement();
@@ -3031,6 +3197,7 @@ class EduGameApp {
 
     const boxSelectors = {
       spelling: '#screen-spelling .spelling-box',
+      syllable: '#screen-syllable .syllable-box',
       counting: '#screen-counting .counting-box',
       balloons: '#screen-balloons .balloons-box',
       shapes: '#screen-shapes .shapes-box',

@@ -3854,3 +3854,219 @@ html, body {
 .btn-scary-retry:active {
   transform: translateY(3px);
 }
+
+/* ===== MODE EJA SUKU KATA (ME-JA = MEJA) ===== */
+.mode-card.syllable {
+  border-color: #99F6E4;
+  border-bottom: 8px solid #14B8A6;
+  box-shadow: 0 10px 24px rgba(20, 184, 166, 0.18);
+}
+.mode-card.syllable:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 30px rgba(20, 184, 166, 0.28);
+}
+.mode-card.syllable .mode-icon-wrapper { background: #F0FDFA; }
+
+.syllable-box {
+  background: #FFFFFF;
+  border-radius: 36px;
+  padding: clamp(14px, 2.2vh, 24px) clamp(18px, 3vw, 32px);
+  width: 100%;
+  max-width: 920px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.09), 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 5px solid #99F6E4;
+  border-bottom: 10px solid #14B8A6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-syllable-toggle {
+  background: #F0FDFA;
+  border: 2px solid #5EEAD4;
+  color: #0F766E;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.btn-syllable-toggle.icon-off {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
+.syllable-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%);
+  border: 3px dashed #5EEAD4;
+  border-radius: 26px;
+}
+
+.syllable-icon-box {
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 3px solid #99F6E4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(20, 184, 166, 0.14);
+  flex-shrink: 0;
+  transition: transform 0.14s ease;
+}
+
+.syllable-icon-box:active {
+  transform: scale(0.95);
+}
+
+.syllable-icon-box.hidden-icon {
+  display: none;
+}
+
+.syllable-icon-box svg {
+  width: 68px;
+  height: 68px;
+}
+
+.syllable-equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.syllable-tile {
+  min-width: 78px;
+  height: 68px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 3.5px solid #14B8A6;
+  border-bottom-width: 7px;
+  background: #FFFFFF;
+  color: #0F766E;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(20, 184, 166, 0.15);
+  transition: transform 0.12s ease;
+}
+
+.syllable-tile.syllable-tile-b {
+  border-color: #F59E0B;
+  color: #B45309;
+}
+
+.syllable-tile:active {
+  transform: translateY(3px);
+}
+
+.syllable-dash,
+.syllable-eq {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0D9488;
+}
+
+.syllable-q-tile {
+  min-width: 94px;
+  height: 68px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 3.5px dashed #14B8A6;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0D9488;
+  font-size: 26px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.syllable-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-syllable-choice {
+  background: #FFFFFF;
+  border: 3px solid #5EEAD4;
+  border-bottom: 6px solid #0D9488;
+  border-radius: 18px;
+  padding: 10px 18px;
+  min-width: 105px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  color: #115E59;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.14);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-syllable-choice:hover {
+  background: #F0FDFA;
+}
+
+.btn-syllable-choice:active {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+}
+
+@media (max-width: 680px) {
+  .syllable-box {
+    padding: 12px;
+    border-radius: 24px;
+    border-width: 4px;
+    border-bottom-width: 8px;
+    gap: 10px;
+  }
+  .syllable-stage {
+    padding: 10px;
+    gap: 10px;
+  }
+  .syllable-icon-box {
+    width: 64px;
+    height: 64px;
+    font-size: 38px;
+    border-radius: 16px;
+  }
+  .syllable-icon-box svg {
+    width: 46px;
+    height: 46px;
+  }
+  .syllable-tile,
+  .syllable-q-tile {
+    min-width: 54px;
+    height: 48px;
+    padding: 0 10px;
+    font-size: 20px;
+    border-radius: 14px;
+  }
+  .syllable-dash,
+  .syllable-eq {
+    font-size: 22px;
+  }
+  .btn-syllable-choice {
+    min-width: 82px;
+    padding: 8px 12px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+}
