@@ -4102,3 +4102,90 @@ html, body {
 .syllable-voice-status.hidden {
   display: none;
 }
+
+/* ==========================================================================
+   SISTEM DESAIN SERAGAM & MODERN UNTUK SEMUA GAME
+   ========================================================================== */
+.top-navbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.07) !important;
+}
+
+.mode-card {
+  border-radius: 24px !important;
+  border-width: 2.5px !important;
+  border-bottom-width: 6px !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+
+.screen:not(#screen-menu):not(#screen-settings) > div {
+  width: 100%;
+  max-width: 880px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 30px !important;
+  border-width: 3px !important;
+  border-bottom-width: 7px !important;
+  padding: clamp(14px, 2.2vh, 24px) clamp(16px, 2.8vw, 28px) !important;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+.counting-prompt,
+.spelling-prompt,
+.balloons-prompt {
+  font-size: clamp(19px, 2.6vw, 25px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  color: #0F172A;
+}
+
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  width: 100%;
+}
+
+.btn-action-pill {
+  border-radius: 999px !important;
+  padding: 8px 15px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.15s ease !important;
+}
+
+.btn-action-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12) !important;
+}
+
+.btn-action-pill:active {
+  transform: translateY(2px) scale(0.97) !important;
+}
+
+.mascot-speech-bubble {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+@media (max-width: 680px) {
+  .screen:not(#screen-menu):not(#screen-settings) > div {
+    border-radius: 22px !important;
+    border-width: 2.5px !important;
+    border-bottom-width: 6px !important;
+    padding: 12px 12px 14px !important;
+    gap: 8px;
+  }
+  .btn-action-pill {
+    padding: 7px 11px !important;
+    font-size: 12px !important;
+  }
+}
