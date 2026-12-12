@@ -2292,9 +2292,7 @@ class EduGameApp {
     tCtx.font = '900 175px system-ui, sans-serif';
     tCtx.textAlign = 'center';
     tCtx.textBaseline = 'middle';
-    tCtx.fillStyle = '#000000';
-    tCtx.fillText(ch, canvas.width / 2, canvas.height / 2 + 8);
-    tCtx.lineWidth = 42;
+    tCtx.lineWidth = 26;
     tCtx.lineJoin = 'round';
     tCtx.strokeStyle = '#000000';
     tCtx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 8);
@@ -2413,11 +2411,11 @@ class EduGameApp {
       this.dom.tracingTargetPill.textContent = `${ch} · ${pct}%`;
     }
 
-    // Koreksi otomatis: harus mengikuti hampir seluruh bentuk huruf/angka
+    // Koreksi otomatis: harus mengikuti garis bentuk dan tidak mencoret penuh di luar batas
     if (isAuto) {
-      if (coverage >= 0.68 && precision >= 0.50) {
+      if (coverage >= 0.68 && precision >= 0.62) {
         this.completeTracingSuccess(ch);
-      } else if (inkCount > 160 && precision < 0.38) {
+      } else if (inkCount > 120 && precision < 0.52) {
         this.renderMascot('motivate', `Coretan keluar garis ${ch} ya! Tekan Ulangi lalu ikuti garis putus-putus pelan-pelan! ✍️`);
         soundEngine.speak(`Ups, keluar garis! Tekan ulangi dan ikuti garis ${ch} pelan-pelan ya.`);
       }
@@ -2425,12 +2423,12 @@ class EduGameApp {
     }
 
     // Saat tombol "Selesai!" diklik manual
-    if (coverage >= 0.58 && precision >= 0.45) {
+    if (coverage >= 0.58 && precision >= 0.58) {
       this.completeTracingSuccess(ch);
-    } else if (precision < 0.45) {
+    } else if (precision < 0.58) {
       this.triggerGentleEncouragement();
-      this.renderMascot('motivate', `Coretan belum mirip ${ch}! Tekan Ulangi lalu ikuti garis putus-putus ya! ✍️`);
-      soundEngine.speak(`Belum mirip ${ch}! Tekan ulangi dan ikuti garis putus-putusnya ya.`);
+      this.renderMascot('motivate', `Coretan keluar garis ${ch}! Tekan Ulangi lalu ikuti garis putus-putus ya! ✍️`);
+      soundEngine.speak(`Coretan keluar garis ${ch}! Tekan ulangi dan ikuti garis putus-putusnya ya.`);
     } else {
       this.triggerGentleEncouragement();
       this.renderMascot('motivate', `Bentuk ${ch} belum lengkap! Yuk teruskan sedikit lagi! ✍️`);
