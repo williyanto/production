@@ -66,7 +66,7 @@
 
   const RATES = { IDR: 1, USD: 15850, SGD: 11800, MYR: 3550, EUR: 16700, JPY: 105 };
   const DEFAULT_MEMBERS = [
-    { id: 'm1', name: 'Williyanto.adiii', email: 'williyanto.adiii@gmail.com', role: 'Pemilik', color: '#e8e244' },
+    { id: 'm1', name: 'Williyanto.adiii', email: 'williyanto.adi@proton.me', role: 'Pemilik', color: '#e8e244' },
   ];
 
   const WALLETS = [
@@ -268,7 +268,7 @@
 
     return {
       v: 2,
-      profile: { name: 'Williyanto.adiii', email: 'williyanto.adiii@gmail.com', premium: true },
+      profile: { name: 'Williyanto.adiii', email: 'williyanto.adi@proton.me', premium: true },
       settings: { ...SETTINGS },
       rates: { ...RATES },
       cloud: { url: '', apiKey: '', autoSync: false, lastSync: '' },
