@@ -1841,6 +1841,102 @@ class EduGameApp {
   }
 
 
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
+
   // ==========================================
   // MODE TAMBAH ANGKA (1-10, VISUAL ANGKA, 5 PILIHAN)
   // ==========================================
@@ -1924,6 +2020,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   // ==========================================
   // MODE PENGURANGAN (1–10)
@@ -2082,6 +2274,102 @@ class EduGameApp {
   }
 
 
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
+
   // ==========================================
   // MODE MEMORI KARTU (COCOKKAN PASANGAN)
   // ==========================================
@@ -2235,6 +2523,102 @@ class EduGameApp {
   }
 
 
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
+
   // ==========================================
   // MODE TEBAK POLA BERULANG
   // ==========================================
@@ -2303,6 +2687,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   // ==========================================
   // MODE MEWARNAI GAMBAR (TAP-TO-FILL)
@@ -2499,6 +2979,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   // ==========================================
   // MODE MENJIPLAK HURUF & ANGKA (TRACING)
@@ -2816,6 +3392,102 @@ class EduGameApp {
   }
 
 
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
+
   // ==========================================
   // MODE MENGENAL JAM SEDERHANA
   // ==========================================
@@ -2894,6 +3566,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   // ==========================================
   // SPELLING MODE LOGIC
@@ -3009,6 +3777,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   removeLetterFromSlot(slotIndex) {
     const removedLetterObj = this.spellingFilled[slotIndex];
@@ -3160,6 +4024,102 @@ class EduGameApp {
     }
   }
 
+
+  stopSyllableVoice() {
+    if (this.syllableRecognition && this.isListeningSyllable) {
+      try { this.syllableRecognition.abort(); } catch (e) {}
+    }
+    this.isListeningSyllable = false;
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+  }
+
+  toggleSyllableVoiceAnswer() {
+    if (!this.syllableState || this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (this.isListeningSyllable) {
+      this.stopSyllableVoice();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const msg = 'Browser ini belum mendukung jawab suara. Gunakan Chrome/Edge atau pilih tombol kata ya!';
+      this.renderMascot('motivate', msg);
+      this.showMotivationBanner(msg, false);
+      return;
+    }
+
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    this.syllableRecognition = recognition;
+    this.isListeningSyllable = true;
+
+    if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.add('listening');
+    if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Mendengarkan...';
+    if (this.dom.syllableVoiceStatus) {
+      this.dom.syllableVoiceStatus.textContent = '🎤 Silakan ucapkan jawabannya sekarang...';
+      this.dom.syllableVoiceStatus.classList.remove('hidden');
+    }
+
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[0];
+      if (!res || !this.syllableState) return;
+      const target = this.syllableState.word.toUpperCase();
+      let matched = false;
+      let heardText = '';
+
+      for (let i = 0; i < res.length; i++) {
+        const raw = String(res[i].transcript || '').trim();
+        if (i === 0) heardText = raw;
+        const normalized = raw.toUpperCase().replace(/[^A-Z]/g, '');
+        if (normalized === target || normalized.includes(target)) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (this.dom.syllableVoiceStatus) {
+        this.dom.syllableVoiceStatus.textContent = `🗣️ Terdengar: "${heardText || '-'}"`;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+
+      this.stopSyllableVoice();
+      if (matched) {
+        this.handleSyllableChoice(target, target);
+      } else {
+        this.triggerGentleEncouragement();
+      }
+    };
+
+    recognition.onerror = (event) => {
+      this.stopSyllableVoice();
+      if (this.dom.syllableVoiceStatus) {
+        const errMsg = event.error === 'not-allowed'
+          ? '⚠️ Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : '🎤 Suara belum terdengar jelas, coba ucapkan lagi ya!';
+        this.dom.syllableVoiceStatus.textContent = errMsg;
+        this.dom.syllableVoiceStatus.classList.remove('hidden');
+      }
+    };
+
+    recognition.onend = () => {
+      this.isListeningSyllable = false;
+      if (this.dom.btnVoiceSyllable) this.dom.btnVoiceSyllable.classList.remove('listening');
+      if (this.dom.btnVoiceSyllableLabel) this.dom.btnVoiceSyllableLabel.textContent = 'Jawab Suara';
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      this.stopSyllableVoice();
+    }
+  }
 
   // ==========================================
   // BALLOONS MINI-GAME LOGIC
