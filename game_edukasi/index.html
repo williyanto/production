@@ -66,6 +66,15 @@
             <span class="mode-badge-btn">Mulai Mengeja 🚀</span>
           </div>
 
+          <!-- Card Eja Suku Kata (ME-JA = MEJA) -->
+          <div id="mode-card-syllable" class="mode-card syllable">
+            <span class="mode-tag-pill" style="background: #CCFBF1; color: #0F766E;">🗣️ Suku Kata</span>
+            <div class="mode-icon-wrapper">📖</div>
+            <h2 class="mode-title" style="color: #0D9488;">Eja Suku Kata</h2>
+            <p class="mode-desc">Gabungkan suku kata seperti ME + JA = MEJA (ikon bisa dimatikan)!</p>
+            <span class="mode-badge-btn" style="background: #14B8A6;">Mulai Eja 🗣️</span>
+          </div>
+
           <!-- Card Belajar Berhitung -->
           <div id="mode-card-counting" class="mode-card counting">
             <span class="mode-tag-pill" style="background: #D1FAE5; color: #059669;">🎈 Angka 1 sampai 10</span>
@@ -233,6 +242,53 @@
             <button id="btn-reset-word" class="btn-action-pill btn-secondary" title="Susun Ulang Huruf">
               <span class="btn-icon-emoji">🔄</span>
               <span>Ulangi</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2b. SCREEN: EJA SUKU KATA (ME-JA = MEJA) -->
+      <section id="screen-syllable" class="screen">
+        <div class="syllable-box">
+          <div class="counting-header" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;">
+            <h2 id="syllable-prompt" class="counting-prompt" style="margin:0;">Gabungkan suku kata ini!</h2>
+            <button id="btn-toggle-syllable-icon" class="btn-action-pill btn-syllable-toggle" type="button" title="Aktifkan/Nonaktifkan Ikon Gambar">
+              <span id="syllable-toggle-emoji">🖼️</span>
+              <span id="syllable-toggle-label">Ikon: Aktif</span>
+            </button>
+          </div>
+
+          <!-- Visual Icon + Syllable Equation -->
+          <div class="syllable-stage">
+            <div id="syllable-icon-box" class="syllable-icon-box" title="Ketuk untuk dengarkan kata">
+              <!-- Dynamic SVG / Emoji Icon -->
+            </div>
+            <div class="syllable-equation">
+              <button type="button" id="syllable-part-a" class="syllable-tile" title="Dengarkan suku kata pertama">ME</button>
+              <span class="syllable-dash" aria-hidden="true">-</span>
+              <button type="button" id="syllable-part-b" class="syllable-tile syllable-tile-b" title="Dengarkan suku kata kedua">JA</button>
+              <span class="syllable-eq" aria-hidden="true">=</span>
+              <span id="syllable-answer-box" class="syllable-q-tile" aria-hidden="true">?</span>
+            </div>
+          </div>
+
+          <!-- 5 Word Choices -->
+          <div id="syllable-options" class="syllable-options-row">
+            <!-- Dynamic 5 choice buttons -->
+          </div>
+
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span>
+              <span>Kembali</span>
+            </button>
+            <button id="btn-speak-syllable" class="btn-action-pill" title="Dengarkan Suku Kata">
+              <span class="btn-icon-emoji">🔊</span>
+              <span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-syllable" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span>
+              <span>Soal Baru</span>
             </button>
           </div>
         </div>
@@ -1026,7 +1082,7 @@
           <b>Dunia Ceria</b> adalah game edukasi interaktif untuk anak usia dini (PAUD/TK) yang dirancang agar anak dapat bermain sambil belajar dengan menyenangkan tanpa rasa tertekan.
         </p>
         <p style="margin: 0; font-size: 13.5px; color: #6B21A8;">
-          Dilengkapi 12 mode belajar: Mengeja, Berhitung, Pecahkan Balon, Warna &amp; Bentuk, Penjumlahan, Tambah Angka, Pengurangan, Memori Kartu, Bandingkan, Tebak Pola, Mewarnai, dan Tebak Ciko — lengkap dengan suara interaktif, hadiah stiker, dan badut joget.
+          Dilengkapi 13 mode belajar: Mengeja, Eja Suku Kata, Berhitung, Pecahkan Balon, Warna &amp; Bentuk, Penjumlahan, Tambah Angka, Pengurangan, Memori Kartu, Bandingkan, Tebak Pola, Mewarnai, dan Tebak Ciko — lengkap dengan suara interaktif, hadiah stiker, dan badut joget.
         </p>
       </div>
       <div style="background: #F0F9FF; border: 2px solid #BAE6FD; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
