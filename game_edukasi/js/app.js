@@ -47,6 +47,8 @@ class EduGameApp {
 
     // Penjumlahan state
     this.additionState = null;
+    this.numAddState = null;
+    this.wrongStreak = 0;
 
     // Pengurangan state
     this.subtractionState = null;
@@ -224,6 +226,17 @@ class EduGameApp {
       btnSpeakAddition: document.getElementById('btn-speak-addition'),
       btnRefreshAddition: document.getElementById('btn-refresh-addition'),
 
+      // Tambah Angka (1-10, 5 Pilihan)
+      screenNumAdd: document.getElementById('screen-numadd'),
+      cardNumAdd: document.getElementById('mode-card-numadd'),
+      numAddPrompt: document.getElementById('numadd-prompt'),
+      numAddCardA: document.getElementById('numadd-card-a'),
+      numAddCardB: document.getElementById('numadd-card-b'),
+      numAddCardQ: document.getElementById('numadd-card-q'),
+      numAddOptions: document.getElementById('numadd-options'),
+      btnSpeakNumAdd: document.getElementById('btn-speak-numadd'),
+      btnRefreshNumAdd: document.getElementById('btn-refresh-numadd'),
+
       // Pengurangan
       screenSubtraction: document.getElementById('screen-subtraction'),
       cardSubtraction: document.getElementById('mode-card-subtraction'),
@@ -306,7 +319,11 @@ class EduGameApp {
 
       // Progres menu
       menuProgressLabel: document.getElementById('menu-progress-label'),
-      menuProgressFill: document.getElementById('menu-progress-fill')
+      menuProgressFill: document.getElementById('menu-progress-fill'),
+
+      // Pop-up 3x salah seram
+      scaryErrorOverlay: document.getElementById('scary-error-overlay'),
+      btnScaryRetry: document.getElementById('btn-scary-retry')
     };
   }
 
@@ -499,6 +516,52 @@ class EduGameApp {
       this.dom.btnRefreshAddition.addEventListener('click', () => {
         soundEngine.playClick();
         this.loadAdditionRound();
+      });
+    }
+
+    if (this.dom.btnScaryRetry) {
+      this.dom.btnScaryRetry.addEventListener('click', () => {
+        soundEngine.playClick();
+        if (this.dom.scaryErrorOverlay) this.dom.scaryErrorOverlay.classList.remove('active');
+      });
+    }
+    if (this.dom.scaryErrorOverlay) {
+      this.dom.scaryErrorOverlay.addEventListener('click', (e) => {
+        if (e.target === this.dom.scaryErrorOverlay) {
+          this.dom.scaryErrorOverlay.classList.remove('active');
+        }
+      });
+    }
+
+    // Mode Tambah Angka (1-10)
+    if (this.dom.cardNumAdd) {
+      this.dom.cardNumAdd.addEventListener('click', () => {
+        soundEngine.playPop();
+        this.startNumAddMode();
+      });
+    }
+    if (this.dom.btnSpeakNumAdd) {
+      this.dom.btnSpeakNumAdd.addEventListener('click', () => {
+        soundEngine.playClick();
+        if (this.numAddState) soundEngine.speak(this.getNumAddPromptText());
+      });
+    }
+    if (this.dom.btnRefreshNumAdd) {
+      this.dom.btnRefreshNumAdd.addEventListener('click', () => {
+        soundEngine.playClick();
+        this.loadNumAddRound();
+      });
+    }
+    if (this.dom.numAddCardA) {
+      this.dom.numAddCardA.addEventListener('click', () => {
+        soundEngine.playPop();
+        if (this.numAddState) soundEngine.speak(`${this.numAddState.a}`);
+      });
+    }
+    if (this.dom.numAddCardB) {
+      this.dom.numAddCardB.addEventListener('click', () => {
+        soundEngine.playPop();
+        if (this.numAddState) soundEngine.speak(`${this.numAddState.b}`);
       });
     }
 
@@ -917,6 +980,8 @@ class EduGameApp {
       this.loadShapesRound();
     } else if (this.currentMode === 'addition') {
       this.loadAdditionRound();
+    } else if (this.currentMode === 'numadd') {
+      this.loadNumAddRound();
     } else if (this.currentMode === 'subtraction') {
       this.loadSubtractionRound();
     } else if (this.currentMode === 'memory') {
@@ -955,6 +1020,7 @@ class EduGameApp {
     this.dom.screenBalloons.classList.remove('active');
     if (this.dom.screenShapes) this.dom.screenShapes.classList.remove('active');
     if (this.dom.screenAddition) this.dom.screenAddition.classList.remove('active');
+    if (this.dom.screenNumAdd) this.dom.screenNumAdd.classList.remove('active');
     if (this.dom.screenSubtraction) this.dom.screenSubtraction.classList.remove('active');
     if (this.dom.screenMemory) this.dom.screenMemory.classList.remove('active');
     if (this.dom.screenCompare) this.dom.screenCompare.classList.remove('active');
@@ -987,6 +1053,9 @@ class EduGameApp {
     } else if (screenName === 'addition') {
       this.dom.screenAddition.classList.add('active');
       this.dom.screenTitle.textContent = '➕ Penjumlahan';
+    } else if (screenName === 'numadd') {
+      this.dom.screenNumAdd.classList.add('active');
+      this.dom.screenTitle.textContent = '1️⃣ Tambah Angka';
     } else if (screenName === 'subtraction') {
       this.dom.screenSubtraction.classList.add('active');
       this.dom.screenTitle.textContent = '➖ Pengurangan';
@@ -1023,6 +1092,7 @@ class EduGameApp {
   }
 
   addStar() {
+    this.wrongStreak = 0;
     this.stars++;
     localStorage.setItem('edu_game_stars', this.stars.toString());
     this.recordProgress(this.currentMode);
@@ -1269,7 +1339,7 @@ class EduGameApp {
     const target = { shape: pick(SHAPES_DATABASE), color: pick(COLORS_DATABASE) };
     const options = [target];
     let guard = 0;
-    while (options.length < 4 && guard++ < 200) {
+    while (options.length < 5 && guard++ < 250) {
       const r = Math.random();
       // Pengecoh: bentuk sama warna beda, warna sama bentuk beda, atau acak
       const cand = r < 0.4
@@ -1361,15 +1431,15 @@ class EduGameApp {
     const sum = a + b;
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
 
-    // Buat 3 pilihan angka unik di sekitar jawaban benar
+    // Buat 5 pilihan angka unik di sekitar jawaban benar
     const opts = new Set([sum]);
     let guard = 0;
-    while (opts.size < 3 && guard++ < 50) {
-      const delta = Math.floor(Math.random() * 5) - 2;
+    while (opts.size < 5 && guard++ < 80) {
+      const delta = Math.floor(Math.random() * 7) - 3;
       const cand = sum + delta;
       if (cand >= 2 && cand <= maxTotal) opts.add(cand);
     }
-    while (opts.size < 3) {
+    while (opts.size < 5) {
       opts.add(Math.floor(Math.random() * (maxTotal - 1)) + 2);
     }
     const options = [...opts].sort((x, y) => x - y);
@@ -1492,6 +1562,89 @@ class EduGameApp {
   }
 
   // ==========================================
+  // MODE TAMBAH ANGKA (1-10, VISUAL ANGKA, 5 PILIHAN)
+  // ==========================================
+  startNumAddMode() {
+    this.switchScreen('numadd');
+    this.loadNumAddRound();
+  }
+
+  getNumAddPromptText() {
+    if (!this.numAddState) return '';
+    const { a, b } = this.numAddState;
+    return `${a} ditambah ${b} sama dengan berapa?`;
+  }
+
+  loadNumAddRound() {
+    const a = Math.floor(Math.random() * 10) + 1; // 1..10
+    const b = Math.floor(Math.random() * 10) + 1; // 1..10
+    const sum = a + b; // 2..20
+
+    // Buat 5 pilihan angka unik di sekitar jawaban benar
+    const opts = new Set([sum]);
+    let guard = 0;
+    while (opts.size < 5 && guard++ < 80) {
+      const delta = Math.floor(Math.random() * 7) - 3;
+      const cand = sum + delta;
+      if (cand >= 2 && cand <= 20) opts.add(cand);
+    }
+    while (opts.size < 5) {
+      opts.add(Math.floor(Math.random() * 19) + 2);
+    }
+    const options = [...opts].sort((x, y) => x - y);
+
+    this.numAddState = { a, b, sum, options };
+
+    if (this.dom.numAddPrompt) this.dom.numAddPrompt.textContent = `Berapa ${a} + ${b}?`;
+    if (this.dom.numAddCardA) this.dom.numAddCardA.textContent = a;
+    if (this.dom.numAddCardB) this.dom.numAddCardB.textContent = b;
+    if (this.dom.numAddCardQ) this.dom.numAddCardQ.textContent = '?';
+
+    if (this.dom.numAddOptions) {
+      this.dom.numAddOptions.innerHTML = '';
+      options.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-number-choice numadd-choice';
+        btn.innerHTML = `<span class="choice-num">${num}</span>`;
+        btn.addEventListener('click', () => this.handleNumAddChoice(num, sum));
+        this.dom.numAddOptions.appendChild(btn);
+      });
+    }
+
+    const speakText = this.getNumAddPromptText();
+    this.renderMascot('happy', `Ayo hitung ${a} + ${b}! Pilih 1 dari 5 angka! 🔢`);
+    soundEngine.speak(speakText);
+  }
+
+  handleNumAddChoice(selectedNum, correctNum) {
+    if (this.dom.celebrationOverlay.classList.contains('active')) return;
+    if (selectedNum === correctNum) {
+      const { a, b } = this.numAddState;
+      if (this.dom.numAddCardQ) this.dom.numAddCardQ.textContent = correctNum;
+      this.addStar();
+      soundEngine.playCorrect();
+      confetti.burst({ count: 90 });
+
+      this.renderMascot('cheer', `Hebat sekali! ${a} + ${b} = ${correctNum}! 🥳`);
+      soundEngine.speak(`Pintar! ${a} ditambah ${b} sama dengan ${correctNum}!`);
+
+      if (this.pendingClownReward) {
+        this.showCelebrationModal(
+          '🎪 REWARD BINTANG TERCAPAI! 🎪',
+          `Horeee! Kamu berhasil mengumpulkan <b>${this.stars}</b> Bintang! Tekan Lanjut untuk menonton Badut Berjoget Ceria! 🎉`
+        );
+      } else {
+        this.showCelebrationModal(
+          'Hebat Penjumlahannya! 1️⃣',
+          `Benar! <b>${a} + ${b} = ${correctNum}</b>!`
+        );
+      }
+    } else {
+      this.triggerGentleEncouragement();
+    }
+  }
+
+  // ==========================================
   // MODE PENGURANGAN (1–10)
   // ==========================================
   startSubtractionMode() {
@@ -1512,16 +1665,16 @@ class EduGameApp {
     const diff = a - b; // 1..(maxTotal-1)
     const item = NUMBERS_DATABASE[Math.floor(Math.random() * NUMBERS_DATABASE.length)];
 
-    // Buat 3 pilihan angka unik di sekitar jawaban benar
+    // Buat 5 pilihan angka unik di sekitar jawaban benar
     const opts = new Set([diff]);
     let guard = 0;
-    while (opts.size < 3 && guard++ < 50) {
-      const delta = Math.floor(Math.random() * 5) - 2;
+    while (opts.size < 5 && guard++ < 80) {
+      const delta = Math.floor(Math.random() * 7) - 3;
       const cand = diff + delta;
-      if (cand >= 1 && cand <= Math.max(3, maxTotal - 1)) opts.add(cand);
+      if (cand >= 1 && cand <= Math.max(5, maxTotal - 1)) opts.add(cand);
     }
-    while (opts.size < 3) {
-      opts.add(Math.floor(Math.random() * Math.max(3, maxTotal - 1)) + 1);
+    while (opts.size < 5) {
+      opts.add(Math.floor(Math.random() * Math.max(5, maxTotal - 1)) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
 
@@ -2022,7 +2175,7 @@ class EduGameApp {
     const distractors = allRiddlePool
       .filter(w => w.word !== targetWord.word)
       .sort(() => Math.random() - 0.5)
-      .slice(0, 2);
+      .slice(0, 4);
     const options = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
 
     this.riddleState = { clue: picked.clue, target: targetWord, options };
@@ -2326,9 +2479,12 @@ class EduGameApp {
 
     const opts = new Set([answer]);
     let guard = 0;
-    while (opts.size < 3 && guard++ < 50) {
-      const cand = Math.max(1, answer + Math.floor(Math.random() * 5) - 2);
-      if (cand <= maxVal + 2) opts.add(cand);
+    while (opts.size < 5 && guard++ < 80) {
+      const cand = Math.max(1, answer + Math.floor(Math.random() * 7) - 3);
+      if (cand <= maxVal + 3) opts.add(cand);
+    }
+    while (opts.size < 5) {
+      opts.add(Math.floor(Math.random() * Math.max(5, maxVal + 2)) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
     const speakText = `Urutkan angkanya: ${seq.map((n, i) => (i === missIdx ? 'titik titik' : n)).join(', ')}. Angka berapa yang hilang?`;
@@ -2387,7 +2543,7 @@ class EduGameApp {
   loadClockRound() {
     const hour = Math.floor(Math.random() * 12) + 1; // 1..12
     const opts = new Set([hour]);
-    while (opts.size < 3) {
+    while (opts.size < 5) {
       opts.add(Math.floor(Math.random() * 12) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
@@ -2639,7 +2795,13 @@ class EduGameApp {
     }
 
     this.dom.countingOptions.innerHTML = '';
-    numberData.options.forEach(num => {
+    const countOptsSet = new Set(numberData.options || [numberData.number]);
+    let cGuard = 0;
+    while (countOptsSet.size < 5 && cGuard++ < 60) {
+      countOptsSet.add(Math.floor(Math.random() * 10) + 1);
+    }
+    const countOptions = [...countOptsSet].sort((x, y) => x - y);
+    countOptions.forEach(num => {
       const btn = document.createElement('button');
       btn.className = 'btn-number-choice';
       const dots = '●'.repeat(num);
@@ -2733,7 +2895,7 @@ class EduGameApp {
     if (isLetter) {
       targetSymbol = alphabet[Math.floor(Math.random() * alphabet.length)];
       pool = [targetSymbol];
-      while (pool.length < 4) {
+      while (pool.length < 5) {
         const rand = alphabet[Math.floor(Math.random() * alphabet.length)];
         if (!pool.includes(rand)) pool.push(rand);
       }
@@ -2741,7 +2903,7 @@ class EduGameApp {
       const randNum = Math.floor(Math.random() * 9) + 1;
       targetSymbol = `${randNum}`;
       pool = [targetSymbol];
-      while (pool.length < 4) {
+      while (pool.length < 5) {
         const rand = `${Math.floor(Math.random() * 9) + 1}`;
         if (!pool.includes(rand)) pool.push(rand);
       }
@@ -2861,6 +3023,12 @@ class EduGameApp {
   }
 
   triggerGentleEncouragement() {
+    this.wrongStreak = (this.wrongStreak || 0) + 1;
+    const isThreeInARow = this.wrongStreak >= 3;
+    if (isThreeInARow) {
+      this.wrongStreak = 0;
+    }
+
     soundEngine.playEncourage();
 
     const boxSelectors = {
@@ -2869,6 +3037,7 @@ class EduGameApp {
       balloons: '#screen-balloons .balloons-box',
       shapes: '#screen-shapes .shapes-box',
       addition: '#screen-addition .addition-box',
+      numadd: '#screen-numadd .numadd-box',
       subtraction: '#screen-subtraction .subtraction-box',
       memory: '#screen-memory .memory-box',
       compare: '#screen-compare .compare-box',
@@ -2882,19 +3051,33 @@ class EduGameApp {
     const activeBox = boxSelectors[this.currentMode] ? document.querySelector(boxSelectors[this.currentMode]) : null;
     
     if (activeBox) {
-      activeBox.classList.remove('gentle-wiggle');
+      activeBox.classList.remove('gentle-wiggle', 'streak-error-shake');
       void activeBox.offsetWidth;
-      activeBox.classList.add('gentle-wiggle');
+      activeBox.classList.add(isThreeInARow ? 'streak-error-shake' : 'gentle-wiggle');
+      if (isThreeInARow) {
+        setTimeout(() => activeBox.classList.remove('streak-error-shake'), 700);
+      }
     }
 
-    const randomEncourage = this.encouragePhrases[Math.floor(Math.random() * this.encouragePhrases.length)];
-    this.renderMascot('motivate', randomEncourage);
-    this.showMotivationBanner(randomEncourage);
-    soundEngine.speak(randomEncourage);
+    if (isThreeInARow) {
+      const msg3x = 'Hiii! Sudah 3x salah beruntun! Ayo coba lebih teliti lagi! 👻';
+      this.renderMascot('motivate', msg3x);
+      this.showMotivationBanner(msg3x, true);
+      if (this.dom.scaryErrorOverlay) {
+        this.dom.scaryErrorOverlay.classList.add('active');
+      }
+      soundEngine.speak('Hiii! Sudah tiga kali salah! Ayo coba lebih teliti lagi ya!');
+    } else {
+      const randomEncourage = this.encouragePhrases[Math.floor(Math.random() * this.encouragePhrases.length)];
+      this.renderMascot('motivate', randomEncourage);
+      this.showMotivationBanner(randomEncourage, false);
+      soundEngine.speak(randomEncourage);
+    }
   }
 
-  showMotivationBanner(text) {
+  showMotivationBanner(text, isError3x = false) {
     this.dom.motivationText.textContent = text;
+    this.dom.motivationBanner.classList.toggle('error-3x', Boolean(isError3x));
     this.dom.motivationBanner.classList.add('active');
 
     if (this.bannerTimer) clearTimeout(this.bannerTimer);
@@ -3241,12 +3424,12 @@ class EduGameApp {
 
     let pool = [targetSymbol];
     if (isLetter) {
-      while (pool.length < 4) {
+      while (pool.length < 5) {
         const rand = alphabet[Math.floor(Math.random() * alphabet.length)];
         if (!pool.includes(rand)) pool.push(rand);
       }
     } else {
-      while (pool.length < 4) {
+      while (pool.length < 5) {
         const rand = `${Math.floor(Math.random() * 9) + 1}`;
         if (!pool.includes(rand)) pool.push(rand);
       }

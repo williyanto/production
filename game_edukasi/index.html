@@ -102,6 +102,15 @@
             <span class="mode-badge-btn" style="background: #F97316;">Mulai Tambah ➕</span>
           </div>
 
+          <!-- Card Penjumlahan Angka (1-10, Visual Angka Saja, 5 Pilihan) -->
+          <div id="mode-card-numadd" class="mode-card numadd">
+            <span class="mode-tag-pill" style="background: #E0E7FF; color: #4338CA;">🔢 Angka 1–10</span>
+            <div class="mode-icon-wrapper">1️⃣</div>
+            <h2 class="mode-title" style="color: #4F46E5;">Tambah Angka</h2>
+            <p class="mode-desc">Penjumlahan angka 1 sampai 10 dengan 5 pilihan jawaban!</p>
+            <span class="mode-badge-btn" style="background: #6366F1;">Main Angka ➕</span>
+          </div>
+
           <!-- Card Belajar Pengurangan -->
           <div id="mode-card-subtraction" class="mode-card subtraction">
             <span class="mode-tag-pill" style="background: #E0F2FE; color: #0369A1;">🆕 Kurang 1–10</span>
@@ -382,6 +391,44 @@
               <span>Dengarkan</span>
             </button>
             <button id="btn-refresh-addition" class="btn-action-pill btn-secondary" title="Soal Baru">
+              <span class="btn-icon-emoji">🔄</span>
+              <span>Soal Baru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4c2. SCREEN: TAMBAH ANGKA (1-10, VISUAL ANGKA SAJA, 5 PILIHAN) -->
+      <section id="screen-numadd" class="screen">
+        <div class="numadd-box">
+          <div class="counting-header">
+            <h2 id="numadd-prompt" class="counting-prompt">Berapa 1 + 1?</h2>
+          </div>
+
+          <!-- Pure Number Equation Playground -->
+          <div id="numadd-playground" class="numadd-playground">
+            <button type="button" id="numadd-card-a" class="numadd-num-card numadd-a" title="Dengarkan angka pertama">1</button>
+            <span class="numadd-op" aria-hidden="true">+</span>
+            <button type="button" id="numadd-card-b" class="numadd-num-card numadd-b" title="Dengarkan angka kedua">1</button>
+            <span class="numadd-op" aria-hidden="true">=</span>
+            <span id="numadd-card-q" class="numadd-q-card" aria-hidden="true">?</span>
+          </div>
+
+          <!-- 5 Number Choices -->
+          <div id="numadd-options" class="number-options-row numadd-options-row">
+            <!-- Dynamic 5 choice buttons -->
+          </div>
+
+          <div class="game-controls">
+            <button type="button" class="btn-action-pill btn-back-menu" title="Kembali ke Menu Utama">
+              <span class="btn-icon-emoji">⬅️</span>
+              <span>Kembali</span>
+            </button>
+            <button id="btn-speak-numadd" class="btn-action-pill" title="Dengarkan Soal">
+              <span class="btn-icon-emoji">🔊</span>
+              <span>Dengarkan</span>
+            </button>
+            <button id="btn-refresh-numadd" class="btn-action-pill btn-secondary" title="Soal Baru">
               <span class="btn-icon-emoji">🔄</span>
               <span>Soal Baru</span>
             </button>
@@ -684,7 +731,8 @@
               </div>
             </div>
             <button id="btn-back-settings" class="btn-action-pill btn-secondary" title="Kembali ke Menu Utama">
-              <span>🏠 Menu Utama</span>
+              <span class="btn-icon-emoji">⬅️</span>
+              <span>Kembali</span>
             </button>
           </div>
 
@@ -873,10 +921,22 @@
           <span id="btn-celebration-next-label">Lanjut Main!</span>
           <span>🚀</span>
         </button>
-        <button id="btn-celebration-home" class="btn-action-pill btn-secondary" style="font-size: 16px; padding: 12px 24px;">
-          <span>🏠 Menu Utama</span>
-        </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Scary 3x Error Popup Modal -->
+  <div id="scary-error-overlay" class="scary-error-overlay" role="dialog" aria-modal="true" aria-labelledby="scary-error-title">
+    <div class="scary-error-modal">
+      <div class="scary-ghost-stage" aria-hidden="true">
+        <span class="scary-ghost">👻</span>
+        <span class="scary-bats">🦇 🦇</span>
+      </div>
+      <h2 id="scary-error-title" class="scary-error-title">Hiii... 3x Salah Beruntun!</h2>
+      <p class="scary-error-message">Awas ada hantu penasaran! Yuk tarik napas dulu, lalu pilih dengan lebih teliti ya!</p>
+      <button id="btn-scary-retry" class="btn-scary-retry" type="button">
+        <span>🔄 Coba Lagi!</span>
+      </button>
     </div>
   </div>
 
@@ -966,7 +1026,7 @@
           <b>Dunia Ceria</b> adalah game edukasi interaktif untuk anak usia dini (PAUD/TK) yang dirancang agar anak dapat bermain sambil belajar dengan menyenangkan tanpa rasa tertekan.
         </p>
         <p style="margin: 0; font-size: 13.5px; color: #6B21A8;">
-          Dilengkapi 11 mode belajar: Mengeja, Berhitung, Pecahkan Balon, Warna &amp; Bentuk, Penjumlahan, Pengurangan, Memori Kartu, Bandingkan, Tebak Pola, Mewarnai, dan Tebak Ciko — lengkap dengan suara interaktif, hadiah stiker, dan badut joget.
+          Dilengkapi 12 mode belajar: Mengeja, Berhitung, Pecahkan Balon, Warna &amp; Bentuk, Penjumlahan, Tambah Angka, Pengurangan, Memori Kartu, Bandingkan, Tebak Pola, Mewarnai, dan Tebak Ciko — lengkap dengan suara interaktif, hadiah stiker, dan badut joget.
         </p>
       </div>
       <div style="background: #F0F9FF; border: 2px solid #BAE6FD; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
