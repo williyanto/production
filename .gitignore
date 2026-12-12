@@ -1,0 +1,15 @@
+# Local tooling & editor config
+.vscode/
+auto_sync_github.bat
+
+# Temporary & scratch scripts
+scratch*.py
+debug_*.py
+__pycache__/
+*.pyc
+
+# OS & archive files
+.DS_Store
+Thumbs.db
+*.rar
+*.zip
