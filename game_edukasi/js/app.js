@@ -3131,7 +3131,8 @@ class EduGameApp {
   }
 
   loadMemoryRound() {
-    const pairCount = this.mathMax <= 5 ? 4 : 6;
+    const lv = this.getGameLevel('memory');
+    const pairCount = lv === 1 ? 4 : (lv === 2 ? 6 : 8);
     const pool = [...NUMBERS_DATABASE].sort(() => Math.random() - 0.5).slice(0, pairCount);
     const cards = [];
     pool.forEach((item, idx) => {
@@ -4014,10 +4015,11 @@ class EduGameApp {
 
     const picked = riddles[Math.floor(Math.random() * riddles.length)];
     const targetWord = allRiddlePool.find(w => w.word === picked.word);
+    const riddleOptCount = this.getGameLevel('riddle') === 1 ? 3 : (this.getGameLevel('riddle') === 2 ? 4 : 5);
     const distractors = allRiddlePool
       .filter(w => w.word !== targetWord.word)
       .sort(() => Math.random() - 0.5)
-      .slice(0, 4);
+      .slice(0, riddleOptCount - 1);
     const options = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
 
     this.riddleState = { clue: picked.clue, target: targetWord, options };
@@ -4571,20 +4573,22 @@ class EduGameApp {
   }
 
   loadSequenceRound() {
-    const maxVal = this.mathMax || 10;
+    const lv = this.getGameLevel('sequence');
+    const maxVal = lv === 1 ? 6 : (lv === 2 ? 10 : Math.max(15, this.mathMax || 20));
     const start = Math.floor(Math.random() * Math.max(1, maxVal - 3)) + 1;
     const seq = [start, start + 1, start + 2, start + 3];
     const missIdx = Math.floor(Math.random() * 4);
     const answer = seq[missIdx];
+    const optCount = lv === 1 ? 3 : 5;
 
     const opts = new Set([answer]);
     let guard = 0;
-    while (opts.size < 5 && guard++ < 80) {
+    while (opts.size < optCount && guard++ < 80) {
       const cand = Math.max(1, answer + Math.floor(Math.random() * 7) - 3);
       if (cand <= maxVal + 3) opts.add(cand);
     }
-    while (opts.size < 5) {
-      opts.add(Math.floor(Math.random() * Math.max(5, maxVal + 2)) + 1);
+    while (opts.size < optCount) {
+      opts.add(Math.floor(Math.random() * Math.max(optCount, maxVal + 2)) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
     const speakText = `Urutkan angkanya: ${seq.map((n, i) => (i === missIdx ? 'titik titik' : n)).join(', ')}. Angka berapa yang hilang?`;
@@ -4907,8 +4911,9 @@ class EduGameApp {
     const missIdx = Math.floor(Math.random() * 4);
     const answer = seq[missIdx];
 
+    const dayOptCount = this.getGameLevel('days') === 1 ? 3 : (this.getGameLevel('days') === 2 ? 4 : 5);
     const opts = new Set([answer]);
-    while (opts.size < 5) {
+    while (opts.size < dayOptCount) {
       opts.add(allDays[Math.floor(Math.random() * allDays.length)]);
     }
     const options = [...opts].sort((a, b) => allDays.indexOf(a) - allDays.indexOf(b));
@@ -5042,9 +5047,11 @@ class EduGameApp {
   }
 
   loadClockRound() {
+    const lv = this.getGameLevel('clock');
     const hour = Math.floor(Math.random() * 12) + 1; // 1..12
+    const optCount = lv === 1 ? 3 : (lv === 2 ? 4 : 5);
     const opts = new Set([hour]);
-    while (opts.size < 5) {
+    while (opts.size < optCount) {
       opts.add(Math.floor(Math.random() * 12) + 1);
     }
     const options = [...opts].sort((x, y) => x - y);
@@ -5816,9 +5823,11 @@ class EduGameApp {
     }
 
     this.dom.countingOptions.innerHTML = '';
-    const countOptsSet = new Set(numberData.options || [numberData.number]);
+    const countLv = this.getGameLevel('counting');
+    const countTargetLen = countLv === 1 ? 3 : (countLv === 2 ? 4 : 5);
+    const countOptsSet = new Set(countLv === 1 ? (numberData.options || [numberData.number]).slice(0, 3) : (numberData.options || [numberData.number]));
     let cGuard = 0;
-    while (countOptsSet.size < 5 && cGuard++ < 60) {
+    while (countOptsSet.size < countTargetLen && cGuard++ < 60) {
       countOptsSet.add(Math.floor(Math.random() * 10) + 1);
     }
     const countOptions = [...countOptsSet].sort((x, y) => x - y);
@@ -6173,10 +6182,12 @@ class EduGameApp {
     let targetSymbol = '';
     let pool = [];
 
+    const bLv = this.getGameLevel('balloons');
+    const balloonCount = bLv === 1 ? 3 : (bLv === 2 ? 5 : 6);
     if (isLetter) {
       targetSymbol = alphabet[Math.floor(Math.random() * alphabet.length)];
       pool = [targetSymbol];
-      while (pool.length < 5) {
+      while (pool.length < balloonCount) {
         const rand = alphabet[Math.floor(Math.random() * alphabet.length)];
         if (!pool.includes(rand)) pool.push(rand);
       }
@@ -6184,7 +6195,7 @@ class EduGameApp {
       const randNum = Math.floor(Math.random() * 9) + 1;
       targetSymbol = `${randNum}`;
       pool = [targetSymbol];
-      while (pool.length < 5) {
+      while (pool.length < balloonCount) {
         const rand = `${Math.floor(Math.random() * 9) + 1}`;
         if (!pool.includes(rand)) pool.push(rand);
       }
