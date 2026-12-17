@@ -735,8 +735,10 @@
 
             const W = doc.internal.pageSize.getWidth();
             const H = doc.internal.pageSize.getHeight();
-            const M = 15;
-            const ABU_HEADER = [229, 231, 235], ABU_GARIS = [100, 116, 139], TEKS_GELAP = [15, 23, 42], ABU = [100, 116, 139];
+            const M = 9;
+            const ABU_HEADER = [241, 245, 249], ABU_LABEL = [248, 250, 252], ABU_GARIS = [203, 213, 225], ABU_GRID = [226, 232, 240];
+            const TEKS_GELAP = [15, 23, 42], TEKS_REDUP = [71, 85, 105], ABU = [100, 116, 139];
+            const HIJAU = [22, 163, 74], MERAH = [225, 29, 72];
 
             const now = new Date();
             const tglTeks = `${duaDigit(now.getDate())}/${duaDigit(now.getMonth() + 1)}/${now.getFullYear()} ${duaDigit(now.getHours())}:${duaDigit(now.getMinutes())}`;
@@ -755,81 +757,99 @@
 
             // ===== Header =====
             doc.setFillColor(...ABU_HEADER);
-            doc.rect(0, 0, W, 30, 'F');
+            doc.rect(0, 0, W, 24, 'F');
             doc.setDrawColor(...ABU_GARIS);
-            doc.setLineWidth(0.5);
-            doc.line(0, 30, W, 30);
+            doc.setLineWidth(0.4);
+            doc.line(0, 24, W, 24);
             doc.setTextColor(...TEKS_GELAP);
             doc.setFont(fontPdf, 'bold');
-            doc.setFontSize(14.5);
-            doc.text('LAPORAN PENGUJIAN HAMBATAN KONDUKTOR', M, 13);
-            doc.setFont(fontPdf, 'normal');
-            doc.setFontSize(9.5);
-            doc.text(fmtPdf(`Standar ${standar}  |  Suhu referensi ${suhuRef} °C`), M, 21);
-            doc.text(`Tanggal: ${tglTeks}`, W - M, 21, { align: 'right' });
+            doc.setFontSize(13.5);
+            doc.text('LAPORAN PENGUJIAN HAMBATAN KONDUKTOR', W / 2, 10.5, { align: 'center' });
+            doc.setTextColor(...TEKS_REDUP);
+            doc.setFont(fontPdf, 'bold');
+            doc.setFontSize(8.5);
+            doc.text(fmtPdf(`STANDAR ${standar.toUpperCase()}  |  SUHU REFERENSI ${suhuRef} °C`), W / 2, 17.5, { align: 'center' });
 
-            let y = 40;
+            let y = 32;
             const judul = (t) => {
                 doc.setTextColor(...TEKS_GELAP);
                 doc.setFont(fontPdf, 'bold');
-                doc.setFontSize(11);
+                doc.setFontSize(10.5);
                 doc.text(t, M, y);
-                doc.setDrawColor(...ABU_GARIS);
-                doc.setLineWidth(0.6);
-                doc.line(M, y + 1.5, M + 18, y + 1.5);
-                y += 4;
+                const lebarTeks = doc.getTextWidth(t);
+                doc.setDrawColor(...TEKS_GELAP);
+                doc.setLineWidth(0.45);
+                doc.line(M, y + 1.2, M + lebarTeks, y + 1.2);
+                y += 3.5;
             };
 
             const ukuranUnik = multiUkuran
                 ? [...new Set(hasil.map(h => labelPenampang(h.penampang)))]
                 : [];
-            const penampangLaporan = multiUkuran
-                ? `Multi Ukuran (${ukuranUnik.join(', ')})`
-                : penampangTeks;
+            const ukuranGabung = multiUkuran
+                ? `${hasil.length} core · Multi Ukuran (${ukuranUnik.join(', ')})`
+                : (multi ? `${hasil.length} × ${penampangTeks}` : `1 × ${penampangTeks}`);
             const spekLaporan = multiUkuran
                 ? `Sesuai ukuran tiap core @ ${suhuRef} °C`
-                : (spekBerlaku ? `${k.spekRaw} ${satuanH} @ ${suhuRef} °C` : 'Tidak berlaku untuk ukuran ini');
+                : (spekBerlaku ? `${k.spekRaw} ${satuanH} @ ${suhuRef} °C` : 'Tidak berlaku');
 
             const panjangTeks = (imperial && k.satuanPanjangInput === 'm')
                 ? `${KH.fmt(k.panjangInput)} m (${k.panjang.toFixed(2)} ft)`
                 : `${KH.fmt(k.panjangInput)} ${k.satuanPanjangInput}`;
             const tambahan = (typeof cfg.tambahanLaporan === 'function') ? cfg.tambahanLaporan() : [];
 
-            // ===== Parameter =====
-            judul('Parameter Pengujian');
+            // ===== Parameter (ringkas 2 pasang per baris) =====
+            judul('Data Sampel & Parameter Pengujian');
+            const pasangParam = [
+                ['Tanggal', tglTeks],
+                ['Jenis Penghantar', NAMA_PENGHANTAR[konduktor] || konduktor],
+                ['Ukuran & Core', fmtPdf(ukuranGabung)],
+                ['Panjang Kabel', panjangTeks],
+                ['Suhu & Koreksi (kt)', fmtPdf(`${KH.fmt(k.suhu)} °C (kt = ${k.ktRaw})`)],
+                ['Spek. Maksimum', spekLaporan],
+                ...(tipeKabelAktif ? [['Tipe Kabel', tipeKabel || '-']] : []),
+                ...(noDrum ? [['No. Drum / Lot', noDrum]] : []),
+                ...(namaProyek ? [['Proyek / Pelanggan', namaProyek]] : []),
+                ...tambahan.map(row => [fmtPdf(row[0]), fmtPdf(row[1])])
+            ];
+            const barisParam = [];
+            for (let i = 0; i < pasangParam.length; i += 2) {
+                const kiri = pasangParam[i];
+                const kanan = pasangParam[i + 1];
+                if (kanan) {
+                    barisParam.push([kiri[0], kiri[1], kanan[0], kanan[1]]);
+                } else {
+                    barisParam.push([kiri[0], { content: kiri[1], colSpan: 3 }]);
+                }
+            }
+            const lebarKonten = W - 2 * M;
+            const lebarLabel = 34;
+            const lebarNilai = (lebarKonten - 2 * lebarLabel) / 2;
             doc.autoTable({
                 startY: y,
                 theme: 'grid',
                 margin: { left: M, right: M },
-                styles: { font: fontPdf, fontSize: 9, cellPadding: 2.2, textColor: TEKS_GELAP, lineColor: [148, 163, 184], lineWidth: 0.25 },
-                columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70, fillColor: [241, 245, 249] } },
-                body: [
-                    ...(noDrum ? [['No. Drum / Lot', noDrum]] : []),
-                    ...(namaProyek ? [['Proyek / Pelanggan', namaProyek]] : []),
-                    ...(tipeKabelAktif ? [['Tipe Kabel', tipeKabel || '-']] : []),
-                    ['Jenis Penghantar', NAMA_PENGHANTAR[konduktor] || konduktor],
-                    ['Luas Penampang', fmtPdf(penampangLaporan)],
-                    ['Panjang Kabel', panjangTeks],
-                    ['Suhu Pengukuran', `${KH.fmt(k.suhu)} °C`],
-                    ['Faktor Koreksi Suhu (kt)', k.ktRaw],
-                    ['Spesifikasi Maksimum', spekLaporan],
-                    ['Satuan Pembacaan Alat', fmtPdf(simbol)],
-                    ['Jumlah Core', multi ? `${hasil.length} core (Multi Core)` : '1 (Single Core)'],
-                    ...tambahan.map(row => [fmtPdf(row[0]), fmtPdf(row[1])])
-                ]
+                styles: { font: fontPdf, fontSize: 8.5, cellPadding: 2, textColor: TEKS_GELAP, lineColor: ABU_GRID, lineWidth: 0.25 },
+                columnStyles: {
+                    0: { fontStyle: 'bold', cellWidth: lebarLabel, fillColor: ABU_LABEL },
+                    1: { cellWidth: lebarNilai },
+                    2: { fontStyle: 'bold', cellWidth: lebarLabel, fillColor: ABU_LABEL },
+                    3: { cellWidth: lebarNilai }
+                },
+                body: barisParam
             });
-            y = doc.lastAutoTable.finalY + 10;
+            y = doc.lastAutoTable.finalY + 7;
 
             // ===== Hasil =====
-            judul('Hasil Pengukuran');
+            judul('Hasil Pengukuran Hambatan Konduktor');
             const statusTeks = { lulus: 'Memenuhi Standar', gagal: 'Tidak Memenuhi Standar', netral: 'Tidak Dapat Dinilai' };
             const kolomKetIdx = multiUkuran ? 7 : 6;
             const headHasil = multiUkuran
-                ? [['No', 'Nama Core', 'Penampang', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio thd Batas', 'Keterangan']]
-                : [['No', 'Nama Core', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio thd Batas', 'Keterangan']];
+                ? [['No', 'Nama Core', 'Penampang', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio', 'Keterangan']]
+                : [['No', 'Nama Core', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio', 'Keterangan']];
             const colStylesHasil = multiUkuran
                 ? {
-                    0: { halign: 'center', cellWidth: 10 },
+                    0: { halign: 'center', cellWidth: 9 },
                     2: { halign: 'center' },
                     3: { halign: 'right' },
                     4: { halign: 'right', fontStyle: 'bold' },
@@ -838,7 +858,7 @@
                     7: { halign: 'center', fontStyle: 'bold' }
                 }
                 : {
-                    0: { halign: 'center', cellWidth: 10 },
+                    0: { halign: 'center', cellWidth: 9 },
                     2: { halign: 'right' },
                     3: { halign: 'right', fontStyle: 'bold' },
                     4: { halign: 'right' },
@@ -849,8 +869,8 @@
                 startY: y,
                 theme: 'grid',
                 margin: { left: M, right: M },
-                headStyles: { font: fontPdf, fillColor: ABU_HEADER, textColor: TEKS_GELAP, fontStyle: 'bold', halign: 'center', valign: 'middle', lineColor: [71, 85, 105], lineWidth: 0.3 },
-                styles: { font: fontPdf, fontSize: multiUkuran ? 8 : 8.5, cellPadding: 2.2, textColor: TEKS_GELAP, lineColor: [148, 163, 184], lineWidth: 0.25, valign: 'middle' },
+                headStyles: { font: fontPdf, fillColor: ABU_HEADER, textColor: TEKS_GELAP, fontStyle: 'bold', halign: 'center', valign: 'middle', lineColor: ABU_GARIS, lineWidth: 0.25 },
+                styles: { font: fontPdf, fontSize: multiUkuran ? 8 : 8.5, cellPadding: 2, textColor: TEKS_GELAP, lineColor: ABU_GRID, lineWidth: 0.25, valign: 'middle' },
                 columnStyles: colStylesHasil,
                 head: headHasil,
                 body: hasil.map((h, i) => {
@@ -870,49 +890,53 @@
                 didParseCell: (d) => {
                     if (d.section !== 'body' || d.column.index !== kolomKetIdx) return;
                     const st = hasil[d.row.index].status;
-                    d.cell.styles.textColor = st === 'lulus' ? TEKS_GELAP : st === 'gagal' ? [51, 65, 85] : ABU;
+                    d.cell.styles.textColor = st === 'lulus' ? HIJAU : st === 'gagal' ? MERAH : ABU;
                 }
             });
-            y = doc.lastAutoTable.finalY + 10;
+            y = doc.lastAutoTable.finalY + 7;
 
             // ===== Kesimpulan =====
             const gagal = hasil.filter(h => h.status === 'gagal');
             const netral = hasil.filter(h => h.status === 'netral');
             const lulus = hasil.filter(h => h.status === 'lulus');
-            let judulBox, ketBox;
+            let warnaStatus, judulBox, ketBox;
             if (gagal.length) {
+                warnaStatus = MERAH;
                 judulBox = 'TIDAK MEMENUHI STANDAR';
                 ketBox = multi
                     ? `${lulus.length} dari ${hasil.length} core memenuhi standar. Core tidak memenuhi: ${gagal.map(h => h.nama).join(', ')}.`
                     : `Hambatan konduktor melebihi spesifikasi maksimum ${standar}.`;
             } else if (netral.length) {
+                warnaStatus = ABU;
                 judulBox = 'TIDAK DAPAT DINILAI';
                 ketBox = `Spesifikasi maksimum ${standar} tidak berlaku untuk penghantar/penampang ini.`;
             } else {
+                warnaStatus = HIJAU;
                 judulBox = 'MEMENUHI STANDAR';
                 ketBox = multi
                     ? `Seluruh ${hasil.length} core memenuhi spesifikasi maksimum ${standar}.`
                     : `Hambatan konduktor berada di bawah spesifikasi maksimum ${standar}.`;
             }
 
-            if (y + 40 > H - 20) { doc.addPage(); y = 20; }
+            if (y + 36 > H - 20) { doc.addPage(); y = 16; }
             judul('Kesimpulan');
             doc.setFont(fontPdf, 'normal');
-            doc.setFontSize(9);
-            const ketBaris = doc.splitTextToSize(fmtPdf(ketBox), W - 2 * M - 10);
-            const tinggiBox = 14 + ketBaris.length * 4.2;
+            doc.setFontSize(8.5);
+            const ketBaris = doc.splitTextToSize(fmtPdf(ketBox), lebarKonten - 10);
+            const tinggiBox = 13 + ketBaris.length * 4;
             doc.setFillColor(...ABU_HEADER);
-            doc.setDrawColor(71, 85, 105);
+            doc.setDrawColor(...ABU_GARIS);
             doc.setLineWidth(0.35);
-            doc.roundedRect(M, y, W - 2 * M, tinggiBox, 2, 2, 'FD');
-            doc.setTextColor(...TEKS_GELAP);
+            doc.roundedRect(M, y, lebarKonten, tinggiBox, 1.5, 1.5, 'FD');
+            doc.setTextColor(...warnaStatus);
             doc.setFont(fontPdf, 'bold');
-            doc.setFontSize(13);
-            doc.text(judulBox, M + 5, y + 8);
+            doc.setFontSize(11.5);
+            doc.text(judulBox, M + 5, y + 7);
+            doc.setTextColor(...TEKS_REDUP);
             doc.setFont(fontPdf, 'normal');
-            doc.setFontSize(9);
-            doc.text(ketBaris, M + 5, y + 14);
-            y += tinggiBox + 8;
+            doc.setFontSize(8.5);
+            doc.text(ketBaris, M + 5, y + 12.5);
+            y += tinggiBox + 6;
 
             // ===== Catatan rumus =====
             if (y + 20 > H - 20) { doc.addPage(); y = 20; }
