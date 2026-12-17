@@ -37,11 +37,11 @@ Modul ini menyediakan suite kalkulator teknik elektro dan manufaktur kabel untuk
 
 | Standar Acuan | File Sumber | Tema Visual | Cakupan Pengujian |
 | :--- | :--- | :--- | :--- |
-| **IEC 60228** | `iec_final_v20261205.html` | Emerald / Teal | Konduktor Tembaga (CU), Tinned Copper (TCU), Aluminium (AL). Kelas 1, 2, 5, 6. |
-| **ICEA S-95-658 / NEMA** | `icea_final_v20261205.html` | Blue / Indigo | Konduktor standar Amerika (AWG/kcmil dan mm²), Uncoated & Coated. |
-| **AS/NZS 1125** | `as_final_v20261205.html` | Purple / Violet | Standar Australia/New Zealand, spesifikasi Single Core & Multi Core. |
-| **SPLN 41 / SNI** | `spln_final_v20261205.html` | Orange / Amber | Standar PLN Indonesia, kabel distribusi LV/MV, konduktor tembaga & aluminium. |
-| **BS EN 50288-7** | `bsen_final_v20261205.html` | Cyan / Sky | Kabel Instrumentasi Terpadu: Conductor Res. (CR), Insulation Res. (IR), Mutual Cap. (MC), L/R Ratio. |
+| **IEC 60228** | `iec_final_v20261217.html` | Emerald / Teal | Konduktor Tembaga (CU), Tinned Copper (TCU), Aluminium (AL). Kelas 1, 2, 5, 6. |
+| **ICEA S-95-658 / NEMA** | `icea_final_v20261217.html` | Blue / Indigo | Konduktor standar Amerika (AWG/kcmil dan mm²), Uncoated & Coated. |
+| **AS/NZS 1125** | `as_final_v20261217.html` | Purple / Violet | Standar Australia/New Zealand, spesifikasi Single Core & Multi Core. |
+| **SPLN 41 / SNI** | `spln_final_v20261217.html` | Orange / Amber | Standar PLN Indonesia, kabel distribusi LV/MV, konduktor tembaga & aluminium. |
+| **BS EN 50288-7** | `bsen_final_v20261217.html` | Cyan / Sky | Kabel Instrumentasi Terpadu: Conductor Res. (CR), Insulation Res. (IR), Mutual Cap. (MC), L/R Ratio. |
 | **Logika Bersama** | `kalkulator_common.js` | - | Modul bersama untuk konversi satuan (µΩ/mΩ/Ω), faktor koreksi suhu, margin spesifikasi, dan tema. |
 
 ---
@@ -185,7 +185,7 @@ Di mana konstanta material ($c$) adalah:
   $$k_{t,\text{Al}} = \frac{248.0}{228.0 + T}$$
 
 ### Pengujian Khusus Kabel Instrumen (BS EN 50288-7)
-Untuk kabel instrumentasi pada `bsen_final_v20261205.html`, tersedia 4 parameter evaluasi:
+Untuk kabel instrumentasi pada `bsen_final_v20261217.html`, tersedia 4 parameter evaluasi:
 
 1. **Conductor Resistance (CR)**:
    $$CR_{20} = \left(\frac{CR_{\text{ukur}}}{L_{\text{meter}}}\right) \times k_t \quad [\Omega/\text{km}]$$
