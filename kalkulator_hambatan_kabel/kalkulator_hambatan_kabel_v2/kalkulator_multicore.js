@@ -990,6 +990,20 @@
         el.tambah.addEventListener('click', () => tambahCore(true));
         if (el.kosongkanNilaiBtn) el.kosongkanNilaiBtn.addEventListener('click', kosongkanNilaiCore);
         el.bacaUtama.addEventListener('input', (e) => { KH.sanitasiInputAngka(e); sinkronKeUtama(); });
+        el.panel.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+            const target = e.target;
+            if (target !== el.bacaUtama && !cores.some(c => c.baca === target)) return;
+            const daftarBaca = [el.bacaUtama, ...cores.map(c => c.baca)].filter(inp => inp && !inp.disabled);
+            const idx = daftarBaca.indexOf(target);
+            if (idx === -1) return;
+            const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+            if (nextIdx >= 0 && nextIdx < daftarBaca.length) {
+                e.preventDefault();
+                daftarBaca[nextIdx].focus();
+                daftarBaca[nextIdx].select();
+            }
+        });
         el.panel.addEventListener('input', () => simpan());
         el.panel.addEventListener('change', () => { refresh(); simpan(); });
         if (el.multiUkuranCheck) {

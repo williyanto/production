@@ -63,7 +63,7 @@
 
 | Proyek | Deskripsi & Standar | File Utama |
 | :--- | :--- | :--- |
-| **Kalkulator Hambatan Konduktor** | Multi-standar **IEC 60228**, **ICEA**, **AS/NZS**, **SPLN**, dan **BS EN 50288-7** dengan evaluasi margin otomatis. | [`kalkulator_hambatan_kabel/kalkulator_hambatan_kabel_v2/iec_final_v20261217.html`](./kalkulator_hambatan_kabel/kalkulator_hambatan_kabel_v2/iec_final_v20261217.html) |
+| **Kalkulator Hambatan Konduktor** | Multi-standar **IEC 60228**, **ICEA**, **AS/NZS**, **SPLN**, dan **BS EN 50288-7** dengan evaluasi margin otomatis. | [`kalkulator_hambatan_kabel/kalkulator_hambatan_kabel_v2/iec_v20261217.html`](./kalkulator_hambatan_kabel/kalkulator_hambatan_kabel_v2/iec_v20261217.html) |
 | **Faktor Koreksi Suhu** | Penyesuaian nilai hambatan konduktor pada berbagai suhu acuan. | [`faktor_koreksi_suhu_v20261115.html`](./faktor_koreksi_suhu_v20261115.html) |
 | **Kalkulasi Dimensi Kabel** | Perhitungan dimensi kabel standar PLN & IEC (Open GAP, Overlap Armour, Wire Screen Area, Eccentricity). | [`kalkulasi_dimensi_v20261104.html`](./kalkulasi_dimensi_v20261104.html) |
 | **Konversi Kabel mm² ↔ AWG** | Konversi penampang konduktor antara mm² dan standar AWG/kcmil. | [`konversi_mm2_to_awg_v20261001.html`](./konversi_mm2_to_awg_v20261001.html) |

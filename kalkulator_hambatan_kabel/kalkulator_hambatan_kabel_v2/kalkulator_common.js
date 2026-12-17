@@ -226,10 +226,41 @@
     }
 
     // ------------------------------------------------------------------
-    // 7. Tema gelap/terang
+    // 7. Tema gelap/terang & navigasi Tab cepat antar kolom input
     // ------------------------------------------------------------------
 
+    let navigasiTabTerpasang = false;
+    function pasangNavigasiTabCepat() {
+        if (navigasiTabTerpasang || typeof document === 'undefined') return;
+        navigasiTabTerpasang = true;
+        const tipeTeks = new Set(['text', 'number', 'search', 'email', 'tel', 'url', '']);
+        const bolehFokus = (el) => {
+            if (!el || el.disabled || el.readOnly) return false;
+            if (el.tagName === 'INPUT') {
+                const t = (el.type || 'text').toLowerCase();
+                if (!tipeTeks.has(t)) return false;
+            } else if (el.tagName !== 'SELECT') {
+                return false;
+            }
+            return el.offsetParent !== null;
+        };
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+            if (!bolehFokus(e.target)) return;
+            const daftar = [...document.querySelectorAll('input, select')].filter(bolehFokus);
+            const idx = daftar.indexOf(e.target);
+            if (idx === -1) return;
+            const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+            if (nextIdx >= 0 && nextIdx < daftar.length) {
+                e.preventDefault();
+                daftar[nextIdx].focus();
+                if (typeof daftar[nextIdx].select === 'function') daftar[nextIdx].select();
+            }
+        });
+    }
+
     function initTema() {
+        pasangNavigasiTabCepat();
         const btn = document.getElementById('theme-toggle');
         const ikonGelap = document.getElementById('theme-toggle-dark-icon');
         const ikonTerang = document.getElementById('theme-toggle-light-icon');
