@@ -207,7 +207,7 @@
         if (namaTab) return 'kalkulator_state:' + namaTab;
         const path = (global.location && global.location.pathname) ? global.location.pathname : '';
         const file = path.split('/').pop() || 'default';
-        return 'kalkulator_state:' + file.replace(/_final_v\d+\.html$/i, '');
+        return 'kalkulator_state:' + file.replace(/(?:_final)?_v\d+\.html$/i, '');
     }
 
     function simpanState(kunci, data) {
