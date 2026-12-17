@@ -763,12 +763,12 @@
             doc.line(0, 24, W, 24);
             doc.setTextColor(...TEKS_GELAP);
             doc.setFont(fontPdf, 'bold');
-            doc.setFontSize(13.5);
-            doc.text('LAPORAN PENGUJIAN HAMBATAN KONDUKTOR', W / 2, 10.5, { align: 'center' });
+            doc.setFontSize(14);
+            doc.text('LAPORAN PENGUJIAN', W / 2, 10.5, { align: 'center' });
             doc.setTextColor(...TEKS_REDUP);
             doc.setFont(fontPdf, 'bold');
             doc.setFontSize(8.5);
-            doc.text(fmtPdf(`STANDAR ${standar.toUpperCase()}  |  SUHU REFERENSI ${suhuRef} °C`), W / 2, 17.5, { align: 'center' });
+            doc.text('PENGUJIAN HAMBATAN KONDUKTOR KABEL', W / 2, 17.5, { align: 'center' });
 
             let y = 32;
             const judul = (t) => {
@@ -798,18 +798,19 @@
                 : `${KH.fmt(k.panjangInput)} ${k.satuanPanjangInput}`;
             const tambahan = (typeof cfg.tambahanLaporan === 'function') ? cfg.tambahanLaporan() : [];
 
-            // ===== Parameter (ringkas 2 pasang per baris) =====
+            // ===== Parameter (ringkas sesuai referensi) =====
             judul('Data Sampel & Parameter Pengujian');
             const pasangParam = [
                 ['Tanggal', tglTeks],
                 ['Jenis Penghantar', NAMA_PENGHANTAR[konduktor] || konduktor],
-                ['Ukuran & Core', fmtPdf(ukuranGabung)],
-                ['Panjang Kabel', panjangTeks],
-                ['Suhu & Koreksi (kt)', fmtPdf(`${KH.fmt(k.suhu)} °C (kt = ${k.ktRaw})`)],
+                ['Ukuran Kabel', fmtPdf(ukuranGabung)],
+                ['Ref. Standard', fmtPdf(`${standar} (@ ${suhuRef} °C)`)],
+                ['Suhu Pengukuran', fmtPdf(`${KH.fmt(k.suhu)} °C (kt = ${k.ktRaw})`)],
+                ['Panjang', panjangTeks],
                 ['Spek. Maksimum', spekLaporan],
                 ...(tipeKabelAktif ? [['Tipe Kabel', tipeKabel || '-']] : []),
-                ...(noDrum ? [['No. Drum / Lot', noDrum]] : []),
-                ...(namaProyek ? [['Proyek / Pelanggan', namaProyek]] : []),
+                ...(noDrum ? [['Nomor Produksi', noDrum]] : []),
+                ...(namaProyek ? [['Pelanggan', namaProyek]] : []),
                 ...tambahan.map(row => [fmtPdf(row[0]), fmtPdf(row[1])])
             ];
             const barisParam = [];
@@ -842,11 +843,11 @@
 
             // ===== Hasil =====
             judul('Hasil Pengukuran Hambatan Konduktor');
-            const statusTeks = { lulus: 'Memenuhi Standar', gagal: 'Tidak Memenuhi Standar', netral: 'Tidak Dapat Dinilai' };
+            const statusTeks = { lulus: 'PASS', gagal: 'FAIL', netral: '-' };
             const kolomKetIdx = multiUkuran ? 7 : 6;
             const headHasil = multiUkuran
-                ? [['No', 'Nama Core', 'Penampang', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio', 'Keterangan']]
-                : [['No', 'Nama Core', `Pembacaan (${fmtPdf(simbol)})`, `Hasil (${satuanH})`, `Spek. Maks (${satuanH})`, 'Rasio', 'Keterangan']];
+                ? [['No', 'Nama Core', 'Penampang', `Pembacaan (${fmtPdf(simbol)})`, `Hasil R${suhuRef} (${satuanH})`, `Spek Maks (${satuanH})`, 'Rasio', 'Keterangan']]
+                : [['No', 'Nama Core', `Pembacaan (${fmtPdf(simbol)})`, `Hasil R${suhuRef} (${satuanH})`, `Spek Maks (${satuanH})`, 'Rasio', 'Keterangan']];
             const colStylesHasil = multiUkuran
                 ? {
                     0: { halign: 'center', cellWidth: 9 },
@@ -879,7 +880,7 @@
                         String(i + 1),
                         h.nama,
                         ...(multiUkuran ? [fmtPdf(labelPenampang(h.penampang))] : []),
-                        KH.fmt(h.nilai),
+                        `${KH.fmt(h.nilai)} ${fmtPdf(simbol)}`,
                         h.hasil.toFixed(4),
                         spekBaris,
                         h.margin ? `${(h.margin.rasio * 100).toFixed(1)}%` : '-',
@@ -899,19 +900,19 @@
             const gagal = hasil.filter(h => h.status === 'gagal');
             const netral = hasil.filter(h => h.status === 'netral');
             const lulus = hasil.filter(h => h.status === 'lulus');
-            let warnaStatus, judulBox, ketBox;
+            let warnaBox, judulBox, ketBox;
             if (gagal.length) {
-                warnaStatus = MERAH;
+                warnaBox = MERAH;
                 judulBox = 'TIDAK MEMENUHI STANDAR';
                 ketBox = multi
                     ? `${lulus.length} dari ${hasil.length} core memenuhi standar. Core tidak memenuhi: ${gagal.map(h => h.nama).join(', ')}.`
                     : `Hambatan konduktor melebihi spesifikasi maksimum ${standar}.`;
             } else if (netral.length) {
-                warnaStatus = ABU;
+                warnaBox = ABU;
                 judulBox = 'TIDAK DAPAT DINILAI';
                 ketBox = `Spesifikasi maksimum ${standar} tidak berlaku untuk penghantar/penampang ini.`;
             } else {
-                warnaStatus = HIJAU;
+                warnaBox = HIJAU;
                 judulBox = 'MEMENUHI STANDAR';
                 ketBox = multi
                     ? `Seluruh ${hasil.length} core memenuhi spesifikasi maksimum ${standar}.`
@@ -924,28 +925,26 @@
             doc.setFontSize(8.5);
             const ketBaris = doc.splitTextToSize(fmtPdf(ketBox), lebarKonten - 10);
             const tinggiBox = 13 + ketBaris.length * 4;
-            doc.setFillColor(...ABU_HEADER);
-            doc.setDrawColor(...ABU_GARIS);
-            doc.setLineWidth(0.35);
-            doc.roundedRect(M, y, lebarKonten, tinggiBox, 1.5, 1.5, 'FD');
-            doc.setTextColor(...warnaStatus);
+            doc.setFillColor(...warnaBox);
+            doc.setDrawColor(...warnaBox);
+            doc.roundedRect(M, y, lebarKonten, tinggiBox, 1.5, 1.5, 'F');
+            doc.setTextColor(255, 255, 255);
             doc.setFont(fontPdf, 'bold');
-            doc.setFontSize(11.5);
+            doc.setFontSize(12);
             doc.text(judulBox, M + 5, y + 7);
-            doc.setTextColor(...TEKS_REDUP);
             doc.setFont(fontPdf, 'normal');
             doc.setFontSize(8.5);
             doc.text(ketBaris, M + 5, y + 12.5);
             y += tinggiBox + 6;
 
             // ===== Catatan rumus =====
-            if (y + 20 > H - 20) { doc.addPage(); y = 20; }
+            if (y + 20 > H - 20) { doc.addPage(); y = 16; }
             doc.setTextColor(...ABU);
-            doc.setFontSize(8.5);
+            doc.setFontSize(8);
             doc.setFont(fontPdf, 'normal');
-            doc.text(fmtPdf(`Rumus: R${suhuRef} = (R ukur [${simbol}] / L [${satuanPanjang}]) × kt  →  ${satuanHasil} pada ${suhuRef} °C.`), M, y);
-            doc.text(fmtPdf('Status "Memenuhi Standar" jika hasil kalkulasi ≤ spesifikasi maksimum.'), M, y + 4.5);
-            y += 16;
+            doc.text(fmtPdf(`Rumus: R${suhuRef} = (R ukur [${simbol}] / Panjang [${satuanPanjang}]) × kt  →  ${satuanHasil} pada ${suhuRef} °C.`), M, y);
+            doc.text(fmtPdf(`Status "Memenuhi Standar" jika hasil R${suhuRef} ≤ spesifikasi maksimum.`), M, y + 4.2);
+            y += 13;
 
             // ===== Tanda tangan (simetris & lurus terhadap lebar konten) =====
             const penandatanganAktif = multi && !!(el.penandatanganCheck && el.penandatanganCheck.checked);
