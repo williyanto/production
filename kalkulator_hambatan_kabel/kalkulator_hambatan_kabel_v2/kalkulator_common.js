@@ -245,16 +245,26 @@
             return el.offsetParent !== null;
         };
         document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+            const isTab = e.key === 'Tab';
+            const isEnter = e.key === 'Enter' && e.target && e.target.tagName === 'INPUT';
+            if ((!isTab && !isEnter) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
             if (!bolehFokus(e.target)) return;
             const daftar = [...document.querySelectorAll('input, select')].filter(bolehFokus);
             const idx = daftar.indexOf(e.target);
             if (idx === -1) return;
-            const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+            const nextIdx = (isTab && e.shiftKey) ? idx - 1 : idx + 1;
             if (nextIdx >= 0 && nextIdx < daftar.length) {
                 e.preventDefault();
                 daftar[nextIdx].focus();
                 if (typeof daftar[nextIdx].select === 'function') daftar[nextIdx].select();
+            } else if (isEnter) {
+                e.preventDefault();
+                e.target.blur();
+            }
+        });
+        document.querySelectorAll('input[type="text"], input[type="number"], input:not([type])').forEach(inp => {
+            if (!inp.readOnly && !inp.disabled && !inp.hasAttribute('enterkeyhint')) {
+                inp.setAttribute('enterkeyhint', 'next');
             }
         });
     }

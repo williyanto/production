@@ -468,9 +468,9 @@
             row.className = 'rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/70 dark:bg-slate-800/40 p-2 space-y-1.5';
             row.innerHTML =
                 '<div class="flex items-center gap-1.5">' +
-                `<input data-nama type="text" list="pilihanNamaCore" maxlength="30" placeholder="Nama core" class="${kelasInput} w-[27%] min-w-0">` +
+                `<input data-nama type="text" list="pilihanNamaCore" maxlength="30" placeholder="Nama core" enterkeyhint="next" class="${kelasInput} w-[27%] min-w-0">` +
                 '<div class="relative flex-1 min-w-0">' +
-                `<input data-baca type="text" inputmode="decimal" class="${kelasInput} w-full pr-7" placeholder="mili ohm">` +
+                `<input data-baca type="text" inputmode="decimal" enterkeyhint="next" class="${kelasInput} w-full pr-7" placeholder="mili ohm">` +
                 '<span data-badge class="absolute inset-y-0 right-0 pr-2 flex items-center text-[10px] font-bold text-slate-400 dark:text-slate-500 pointer-events-none"></span>' +
                 '</div>' +
                 '<div data-hasil-wrap class="shrink-0 flex items-center justify-end gap-1 px-2 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 min-w-[78px]">' +
@@ -603,6 +603,7 @@
                 pengujiTambahan: pengelolaPenguji.eksporTambahan(),
                 namaPemeriksa: el.namaPemeriksa ? el.namaPemeriksa.value : '',
                 pemeriksaTambahan: pengelolaPemeriksa.eksporTambahan(),
+                catatanTambahan: el.catatanTambahan ? el.catatanTambahan.value : '',
                 namaUtama: el.namaUtama.value,
                 cores: cores.map(c => ({
                     nama: c.nama.value,
@@ -630,6 +631,7 @@
                 pengelolaPenguji.muatTambahan(s.pengujiTambahan);
                 if (el.namaPemeriksa && typeof s.namaPemeriksa === 'string') el.namaPemeriksa.value = s.namaPemeriksa;
                 pengelolaPemeriksa.muatTambahan(s.pemeriksaTambahan);
+                if (el.catatanTambahan && typeof s.catatanTambahan === 'string') el.catatanTambahan.value = s.catatanTambahan;
                 const bersih = (n) => (/^Core \d+$/.test(String(n || '').trim()) ? '' : String(n || ''));
                 el.namaUtama.value = bersih(s.namaUtama);
                 (Array.isArray(s.cores) ? s.cores : []).slice(0, MAKS_CORE - 1)
@@ -652,6 +654,7 @@
             if (el.noDrum) el.noDrum.value = '';
             if (el.namaProyek) el.namaProyek.value = '';
             if (el.tipeKabel) el.tipeKabel.value = '';
+            if (el.catatanTambahan) el.catatanTambahan.value = '';
             pengelolaPenguji.reset();
             pengelolaPemeriksa.reset();
             el.namaUtama.value = '';
@@ -761,14 +764,18 @@
             doc.setDrawColor(...ABU_GARIS);
             doc.setLineWidth(0.4);
             doc.line(0, 24, W, 24);
-            doc.setTextColor(...TEKS_GELAP);
-            doc.setFont(fontPdf, 'bold');
-            doc.setFontSize(14);
-            doc.text('LAPORAN PENGUJIAN', W / 2, 10.5, { align: 'center' });
             doc.setTextColor(...TEKS_REDUP);
             doc.setFont(fontPdf, 'bold');
             doc.setFontSize(8.5);
-            doc.text('PENGUJIAN HAMBATAN KONDUKTOR KABEL', W / 2, 17.5, { align: 'center' });
+            doc.text('Quality Department', W - M, 7.5, { align: 'right' });
+            doc.setTextColor(...TEKS_GELAP);
+            doc.setFont(fontPdf, 'bold');
+            doc.setFontSize(14);
+            doc.text('LAPORAN PENGUJIAN', W / 2, 11.5, { align: 'center' });
+            doc.setTextColor(...TEKS_REDUP);
+            doc.setFont(fontPdf, 'bold');
+            doc.setFontSize(8.5);
+            doc.text('PENGUJIAN HAMBATAN KONDUKTOR KABEL', W / 2, 18.5, { align: 'center' });
 
             let y = 32;
             const judul = (t) => {
@@ -896,6 +903,28 @@
             });
             y = doc.lastAutoTable.finalY + 7;
 
+            // ===== Catatan Tambahan (jika diisi) =====
+            const catatanTeks = (multi && el.catatanTambahan) ? el.catatanTambahan.value.trim() : '';
+            if (catatanTeks) {
+                doc.setFont(fontPdf, 'normal');
+                doc.setFontSize(8.5);
+                const catBaris = doc.splitTextToSize(fmtPdf(catatanTeks), lebarKonten - 8);
+                const tinggiCat = 9.5 + catBaris.length * 4;
+                if (y + tinggiCat + 24 > H - 20) { doc.addPage(); y = 16; }
+                doc.setFillColor(...ABU_LABEL);
+                doc.setDrawColor(...ABU_GRID);
+                doc.setLineWidth(0.25);
+                doc.roundedRect(M, y, lebarKonten, tinggiCat, 1.5, 1.5, 'FD');
+                doc.setTextColor(...TEKS_GELAP);
+                doc.setFont(fontPdf, 'bold');
+                doc.setFontSize(8.5);
+                doc.text('Catatan Tambahan', M + 4, y + 5);
+                doc.setTextColor(...TEKS_REDUP);
+                doc.setFont(fontPdf, 'normal');
+                doc.text(catBaris, M + 4, y + 9.8);
+                y += tinggiCat + 6;
+            }
+
             // ===== Kesimpulan =====
             const gagal = hasil.filter(h => h.status === 'gagal');
             const netral = hasil.filter(h => h.status === 'netral');
@@ -1007,19 +1036,26 @@
         });
         el.tambah.addEventListener('click', () => tambahCore(true));
         if (el.kosongkanNilaiBtn) el.kosongkanNilaiBtn.addEventListener('click', kosongkanNilaiCore);
+        el.bacaUtama.setAttribute('enterkeyhint', 'next');
+        el.namaUtama.setAttribute('enterkeyhint', 'next');
         el.bacaUtama.addEventListener('input', (e) => { KH.sanitasiInputAngka(e); sinkronKeUtama(); });
         el.panel.addEventListener('keydown', (e) => {
-            if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+            const isTab = e.key === 'Tab';
+            const isEnter = e.key === 'Enter';
+            if ((!isTab && !isEnter) || e.ctrlKey || e.altKey || e.metaKey) return;
             const target = e.target;
             if (target !== el.bacaUtama && !cores.some(c => c.baca === target)) return;
             const daftarBaca = [el.bacaUtama, ...cores.map(c => c.baca)].filter(inp => inp && !inp.disabled);
             const idx = daftarBaca.indexOf(target);
             if (idx === -1) return;
-            const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+            const nextIdx = (isTab && e.shiftKey) ? idx - 1 : idx + 1;
             if (nextIdx >= 0 && nextIdx < daftarBaca.length) {
                 e.preventDefault();
                 daftarBaca[nextIdx].focus();
                 daftarBaca[nextIdx].select();
+            } else if (isEnter) {
+                e.preventDefault();
+                target.blur();
             }
         });
         el.panel.addEventListener('input', () => simpan());
@@ -1071,6 +1107,42 @@
         document.addEventListener('input', refresh);
         document.addEventListener('change', refresh);
         document.addEventListener('click', refresh);
+
+        // ---------- UI tambahan: preset jumlah core & catatan tambahan PDF ----------
+        if (el.tambah && el.tambah.parentElement) {
+            const presetBar = document.createElement('div');
+            presetBar.className = 'flex items-center gap-1';
+            presetBar.innerHTML = `<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mr-1">Preset:</span>` +
+                [2, 3, 4, 5].map(n =>
+                    `<button type="button" data-preset-core="${n}" class="px-2 py-0.5 rounded-lg border border-${a}-400/50 text-${a}-600 dark:text-${a}-300 text-[10px] font-bold hover:bg-${a}-500/10 active:scale-95 transition-all">${n}C</button>`
+                ).join('');
+            el.tambah.parentElement.insertAdjacentElement('beforebegin', presetBar);
+            presetBar.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-preset-core]');
+                if (!btn) return;
+                const targetTotal = Math.min(MAKS_CORE, Math.max(2, parseInt(btn.dataset.presetCore, 10) || 2));
+                const targetTambahan = targetTotal - 1;
+                while (cores.length < targetTambahan) buatBaris('', '');
+                while (cores.length > targetTambahan) {
+                    const last = cores.pop();
+                    if (last) last.row.remove();
+                }
+                refresh();
+                simpan();
+                const pertamaKosong = [el.bacaUtama, ...cores.map(c => c.baca)].find(inp => inp && !inp.value.trim());
+                if (pertamaKosong) pertamaKosong.focus();
+            });
+        }
+        if (el.panel) {
+            const catWrap = document.createElement('div');
+            catWrap.className = `pt-1.5 border-t border-${a}-500/15 space-y-1`;
+            catWrap.innerHTML =
+                `<label for="catatanTambahan" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Catatan Tambahan (PDF)</label>` +
+                `<input type="text" id="catatanTambahan" maxlength="180" enterkeyhint="done" placeholder="Opsional, misal: Overall OKE" class="${kelasInput} w-full">`;
+            el.panel.appendChild(catWrap);
+            el.catatanTambahan = catWrap.querySelector('#catatanTambahan');
+            el.catatanTambahan.addEventListener('input', () => simpan());
+        }
 
         // ---------- inisialisasi ----------
         isiOpsiUkuran(el.ukuranUtama);
