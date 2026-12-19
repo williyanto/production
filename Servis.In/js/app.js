@@ -3727,8 +3727,7 @@
       } else {
         box.className = 'about-update-box is-ok';
         box.innerHTML =
-          `<div><strong>Aplikasi sudah versi terbaru (v${esc(APP_VERSION)})</strong></div>` +
-          `<div class="about-update-actions"><a class="about-update-secondary" href="${esc(releasePageUrl)}" target="_blank" rel="noopener noreferrer">Lihat GitHub Releases</a></div>`;
+          `<div><strong>Aplikasi sudah versi terbaru (v${esc(APP_VERSION)})</strong></div>`;
       }
     } catch (err) {
       box.className = 'about-update-box is-error';
