@@ -28,6 +28,7 @@
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
 
   const APP_VERSION = '2.0.2';
+  const APP_UPDATED_DATE = '19 Desember 2026';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/williyanto/Servis.In/releases/latest';
   const GITHUB_RELEASES_WEB = 'https://github.com/williyanto/Servis.In/releases';
 
@@ -2201,7 +2202,19 @@
   }
 
   // ---------------- Event Listeners ----------------
+  function syncAppVersionUI() {
+    if ($('splash-ver-text')) $('splash-ver-text').textContent = `Versi ${APP_VERSION}`;
+    if ($('splash-footer-text')) $('splash-footer-text').textContent = `Williyanto Adi 2026 · v${APP_VERSION}`;
+    if ($('sidebar-ver-text')) $('sidebar-ver-text').textContent = `Williyanto Adi 2026 · v${APP_VERSION}`;
+    if ($('about-ver-text')) $('about-ver-text').textContent = `Versi ${APP_VERSION}`;
+    if ($('about-updated-date')) $('about-updated-date').textContent = `Pembaruan terbaru: ${APP_UPDATED_DATE}`;
+    if ($('profile-about-ver')) {
+      $('profile-about-ver').innerHTML = `v${esc(APP_VERSION)}<svg class="ic"><use href="#i-chevron-right"/></svg>`;
+    }
+  }
+
   function init() {
+    syncAppVersionUI();
     let wlSetupMode = 'template'; // 'template' | 'blank' | 'restore'
     let wlPlateStyle = 'white';
 

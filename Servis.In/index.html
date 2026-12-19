@@ -70,10 +70,10 @@
         <h2 class="splash-title">Servis.In</h2>
         <p class="splash-tagline">Asisten perawatan kendaraan berbasis odometer &amp; waktu</p>
         <p class="splash-desc">Catat ganti oli, servis berkala, suku cadang, serta pengingat dokumen penting dalam satu aplikasi praktis.</p>
-        <span class="splash-ver">Versi 2.0.2</span>
+        <span class="splash-ver" id="splash-ver-text">Versi 2.0.2</span>
         <div class="splash-bar"><span></span></div>
       </div>
-      <div class="splash-footer">Williyanto Adi</div>
+      <div class="splash-footer" id="splash-footer-text">Williyanto Adi 2026 · v2.0.2</div>
     </div>
 
     <header class="app-header">
@@ -618,7 +618,7 @@
               </div>
               <button type="button" class="list-btn" id="btn-about-profile">
                 <span class="row-label"><svg class="ic"><use href="#i-info"/></svg>Tentang aplikasi</span>
-                <span style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.2<svg class="ic"><use href="#i-chevron-right"/></svg></span>
+                <span id="profile-about-ver" style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.2<svg class="ic"><use href="#i-chevron-right"/></svg></span>
               </button>
               <button type="button" class="list-btn danger" id="btn-reset-data">
                 <span class="row-label"><svg class="ic"><use href="#i-trash"/></svg>Reset / Hapus semua data</span>
@@ -634,7 +634,7 @@
         </div>
 
         <footer class="app-footer">
-          <span>Williyanto Adi 2026 · v2.0.2</span>
+          <span id="sidebar-ver-text">Williyanto Adi 2026 · v2.0.2</span>
         </footer>
       </section>
     </main>
@@ -1195,7 +1195,8 @@
         <div class="about">
           <img src="assets/logo.png?v=2.0.2" alt="Servis.In" class="about-logo">
           <h4>Servis.In</h4>
-          <small>Versi 2.0.2</small>
+          <small id="about-ver-text">Versi 2.0.2</small>
+          <small id="about-updated-date" style="display:block;margin-top:2px;color:var(--text-3);font-size:11px;">Pembaruan terbaru: 19 Desember 2026</small>
           <button type="button" class="btn-outline about-update-btn" id="btn-check-update">
             <svg class="ic"><use href="#i-refresh"/></svg>
             <span>Periksa Pembaruan</span>
