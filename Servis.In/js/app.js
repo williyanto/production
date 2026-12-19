@@ -882,6 +882,32 @@
     const cur = Number(state.profile.currentOdo) || 0;
     const dailyKm = Math.max(1, Number(state.profile.dailyKm) || 30);
     const t = today();
+    const lastDate = rem.lastDate || t;
+
+    if (rem.trackingMode === 'condition') {
+      const cond = rem.conditionStatus || 'good';
+      const status = (cond === 'overdue' || cond === 'due_soon') ? cond : 'good';
+      const maxPct = status === 'overdue' ? 100 : status === 'due_soon' ? 82 : 15;
+      const badge = status === 'overdue' ? 'Perlu ganti' : status === 'due_soon' ? 'Cek kondisi' : 'Kondisi baik';
+      const lastOdoTxt = Number(rem.lastOdo) > 0 ? ` (${formatOdoDisplay(rem.lastOdo)} km)` : '';
+      const reason = `Ganti saat rusak · Terakhir ${fmtDate(lastDate)}${lastOdoTxt}`;
+      return Object.assign({}, rem, {
+        trackingMode: 'condition',
+        conditionStatus: status,
+        targetOdo: 0,
+        remKm: 0,
+        pctKm: 0,
+        targetDate: lastDate,
+        remDays: 0,
+        pctTime: 0,
+        dominant: 'kondisi',
+        maxPct,
+        status,
+        effectiveDue: null,
+        badge,
+        reason
+      });
+    }
 
     const intervalKm = Math.max(100, Number(rem.intervalKm) || 2000);
     const targetOdo = (Number(rem.lastOdo) || 0) + intervalKm;
@@ -1085,7 +1111,7 @@
             </div>
             <div class="c-line2">
               <div class="c-mini-bar ${it.status}"><i style="width:${pct}%"></i></div>
-              <span>${num(it.targetOdo)} km · ${fmtDateShort(it.targetDate)} · <b>${rp(it.estCost)}</b>${noteText}</span>
+              <span>${it.trackingMode === 'condition' ? `Sesuai kondisi · Terakhir ${fmtDateShort(it.lastDate)}` : `${formatOdoDisplay(it.targetOdo)} km · ${fmtDateShort(it.targetDate)}`} · <b>${rp(it.estCost)}</b>${noteText}</span>
             </div>
           </div>
           <div class="c-right">
@@ -1832,6 +1858,7 @@
   function switchTab(id) {
     document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === id));
     document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.target === id));
+    if ($('btn-add-reminder')) $('btn-add-reminder').classList.toggle('hidden', id !== 'tab-ringkasan');
     $('app-content').scrollTop = 0;
   }
 
@@ -1851,18 +1878,27 @@
       if (!raw) return;
       const it = evalReminder(raw);
       $('item-title').textContent = it.name;
-      $('item-body').innerHTML = `
-        <dt>Kategori</dt><dd>${(CAT[it.category] || CAT.servis).label}</dd>
-        <dt>Status</dt><dd>${it.badge} (${Math.round(it.maxPct)}%)</dd>
-        <dt>Target Odometer</dt><dd>${formatOdoDisplay(it.targetOdo)} km${odoRolloverBadgeHtml(it.targetOdo, state.profile)} (tiap ${num(it.intervalKm)} km)</dd>
-        <dt>Target Waktu</dt><dd>${fmtDate(it.targetDate)} (tiap ${it.intervalMonths} bln)</dd>
-        <dt>Servis Terakhir</dt><dd>${formatOdoDisplay(it.lastOdo)} km${odoRolloverBadgeHtml(it.lastOdo, state.profile)} · ${fmtDate(it.lastDate)}</dd>
-        <dt>Estimasi Biaya</dt><dd>${rp(it.estCost)}</dd>
-        ${it.notes ? `<dt>Catatan</dt><dd>${esc(it.notes)}</dd>` : ''}
-      `;
+      $('item-body').innerHTML = it.trackingMode === 'condition'
+        ? `
+          <dt>Kategori</dt><dd>${(CAT[it.category] || CAT.servis).label}</dd>
+          <dt>Mode</dt><dd>Ganti Saat Rusak / Kondisi</dd>
+          <dt>Status</dt><dd>${it.badge}</dd>
+          <dt>Terakhir Diganti</dt><dd>${Number(it.lastOdo) > 0 ? `${formatOdoDisplay(it.lastOdo)} km${odoRolloverBadgeHtml(it.lastOdo, state.profile)} · ` : ''}${fmtDate(it.lastDate)}</dd>
+          <dt>Estimasi Biaya</dt><dd>${rp(it.estCost)}</dd>
+          ${it.notes ? `<dt>Catatan</dt><dd>${esc(it.notes)}</dd>` : ''}
+        `
+        : `
+          <dt>Kategori</dt><dd>${(CAT[it.category] || CAT.servis).label}</dd>
+          <dt>Status</dt><dd>${it.badge} (${Math.round(it.maxPct)}%)</dd>
+          <dt>Target Odometer</dt><dd>${formatOdoDisplay(it.targetOdo)} km${odoRolloverBadgeHtml(it.targetOdo, state.profile)} (tiap ${num(it.intervalKm)} km)</dd>
+          <dt>Target Waktu</dt><dd>${fmtDate(it.targetDate)} (tiap ${it.intervalMonths} bln)</dd>
+          <dt>Servis Terakhir</dt><dd>${formatOdoDisplay(it.lastOdo)} km${odoRolloverBadgeHtml(it.lastOdo, state.profile)} · ${fmtDate(it.lastDate)}</dd>
+          <dt>Estimasi Biaya</dt><dd>${rp(it.estCost)}</dd>
+          ${it.notes ? `<dt>Catatan</dt><dd>${esc(it.notes)}</dd>` : ''}
+        `;
       $('item-actions').innerHTML = `
         <button type="button" class="btn-primary" data-item-act="complete-rem" data-id="${it.id}">Catat Selesai</button>
-        <button type="button" class="btn-ghost" data-item-act="export-rem-ics" data-id="${it.id}">Kalender (.ics)</button>
+        ${it.trackingMode === 'condition' ? '' : `<button type="button" class="btn-ghost" data-item-act="export-rem-ics" data-id="${it.id}">Kalender (.ics)</button>`}
         <button type="button" class="btn-ghost" data-item-act="edit-rem" data-id="${it.id}">Edit</button>
         <button type="button" class="btn-ghost" style="color:var(--danger)" data-item-act="delete-rem" data-id="${it.id}">Hapus</button>
       `;
@@ -1962,7 +1998,7 @@
 
   function exportAllSchedulesIcs() {
     const events = [
-      ...state.reminders.map(reminderToIcsEvent),
+      ...state.reminders.filter((r) => r.trackingMode !== 'condition').map(reminderToIcsEvent),
       ...state.documents.map(docToIcsEvent)
     ];
     if (!events.length) {
@@ -2263,8 +2299,14 @@
       const r = state.reminders.find((x) => x.id === id); if (!r) return;
       $('modal-reminder-title').textContent = 'Edit pengingat';
       $('rem-id').value = r.id; $('rem-category').value = r.category; $('rem-name').value = r.name;
-      setNumInput('rem-interval-km', r.intervalKm); $('rem-interval-months').value = r.intervalMonths;
-      setNumInput('rem-last-odo', odoInputDisplayVal(r.lastOdo)); $('rem-last-date').value = r.lastDate;
+      setReminderModalMode(r.trackingMode === 'condition' ? 'condition' : 'interval', r.conditionStatus || 'good');
+      setNumInput('rem-interval-km', r.intervalKm || 3000); $('rem-interval-months').value = r.intervalMonths || 3;
+      if (Number(r.lastOdo) > 0) {
+        setNumInput('rem-last-odo', odoInputDisplayVal(r.lastOdo));
+      } else {
+        $('rem-last-odo').value = '';
+      }
+      $('rem-last-date').value = r.lastDate;
       setNumInput('rem-est-cost', r.estCost); $('rem-notes').value = r.notes || '';
       openModal('modal-reminder');
     } else if (a === 'delete-rem') {
@@ -3324,11 +3366,50 @@
       document.querySelectorAll('#tab-ringkasan .filter-pill').forEach((x) => x.classList.toggle('active', x === p));
       renderRingkasan();
     }));
+    let remModalMode = 'interval';
+    let remModalCond = 'good';
+    function setReminderModalMode(mode, cond = 'good') {
+      remModalMode = mode === 'condition' ? 'condition' : 'interval';
+      remModalCond = (cond === 'due_soon' || cond === 'overdue') ? cond : 'good';
+      const isCond = remModalMode === 'condition';
+      document.querySelectorAll('#mini-tab-rem-mode .mini-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.remMode === remModalMode);
+      });
+      document.querySelectorAll('#mini-tab-rem-condition .mini-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.remCond === remModalCond);
+      });
+      if ($('rem-interval-row')) $('rem-interval-row').hidden = isCond;
+      if ($('rem-condition-group')) {
+        $('rem-condition-group').hidden = !isCond;
+        $('rem-condition-group').classList.toggle('hidden', !isCond);
+      }
+      if ($('rem-last-odo-opt')) $('rem-last-odo-opt').hidden = !isCond;
+      if ($('rem-interval-km')) $('rem-interval-km').required = !isCond;
+      if ($('rem-interval-months')) $('rem-interval-months').required = !isCond;
+      if ($('rem-mode-hint')) {
+        $('rem-mode-hint').textContent = isCond
+          ? 'Untuk part yang diganti saat rusak/aus (misal shockbreaker, aki, ban). Odometer & interval tidak wajib.'
+          : 'Jadwal rutin berdasarkan interval jarak (km) atau bulan.';
+      }
+    }
+    document.querySelectorAll('#mini-tab-rem-mode .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => setReminderModalMode(b.dataset.remMode, remModalCond));
+    });
+    document.querySelectorAll('#mini-tab-rem-condition .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        remModalCond = b.dataset.remCond || 'good';
+        document.querySelectorAll('#mini-tab-rem-condition .mini-tab-btn').forEach((x) => {
+          x.classList.toggle('active', x === b);
+        });
+      });
+    });
+
     $('btn-add-reminder').addEventListener('click', () => {
       $('modal-reminder-title').textContent = 'Tambah pengingat';
       $('form-reminder').reset();
       $('rem-id').value = '';
       $('rem-category').value = reminderFilter === 'all' ? 'oli' : reminderFilter;
+      setReminderModalMode('interval', 'good');
       setNumInput('rem-interval-km', 3000);
       $('rem-interval-months').value = 3;
       setNumInput('rem-last-odo', odoInputDisplayVal(state.profile.currentOdo));
@@ -3339,13 +3420,18 @@
     $('form-reminder').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = $('rem-id').value;
+      const isCond = remModalMode === 'condition';
+      const rawLastOdo = getNumInput('rem-last-odo');
+      const hasLastOdo = String($('rem-last-odo').value || '').trim().length > 0 && rawLastOdo > 0;
       const payload = {
         id: id || makeId('rem'),
         category: $('rem-category').value,
         name: $('rem-name').value.trim(),
-        intervalKm: Math.max(100, getNumInput('rem-interval-km') || 2000),
-        intervalMonths: Math.max(0.5, Number($('rem-interval-months').value) || 1),
-        lastOdo: resolveOdoInput(getNumInput('rem-last-odo'), getOdoRolloverCount(state.profile.currentOdo)),
+        trackingMode: remModalMode,
+        conditionStatus: isCond ? remModalCond : 'good',
+        intervalKm: isCond ? 0 : Math.max(100, getNumInput('rem-interval-km') || 2000),
+        intervalMonths: isCond ? 0 : Math.max(0.5, Number($('rem-interval-months').value) || 1),
+        lastOdo: hasLastOdo ? resolveOdoInput(rawLastOdo, getOdoRolloverCount(state.profile.currentOdo)) : 0,
         lastDate: $('rem-last-date').value || today(),
         estCost: getNumInput('rem-est-cost'),
         notes: $('rem-notes').value.trim()

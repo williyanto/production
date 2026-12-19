@@ -446,6 +446,52 @@ button {
   background: rgba(239, 68, 68, 0.08);
 }
 
+/* Floating Add Reminder Button (Ringkasan) */
+.fab-add {
+  position: absolute;
+  right: 16px;
+  bottom: 84px;
+  z-index: 45;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 6px 18px rgba(79, 110, 247, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.fab-add:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(79, 110, 247, 0.44);
+}
+
+.fab-add:active {
+  transform: scale(0.95);
+}
+
+.fab-add .ic {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.3;
+}
+
+#tab-ringkasan {
+  padding-bottom: 68px;
+}
+
+.opt-tag {
+  font-weight: 500;
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
 .odo-row {
   display: inline-flex;
   align-items: baseline;
