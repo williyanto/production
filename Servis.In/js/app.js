@@ -28,7 +28,7 @@
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
   const NOTIF_DATE_KEY = 'servis_in_last_notif_date';
 
-  const APP_VERSION = '2.0.2';
+  const APP_VERSION = '2.0.3';
   const APP_UPDATED_DATE = '19 Desember 2026';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/williyanto/Servis.In/releases/latest';
   const GITHUB_RELEASES_WEB = 'https://github.com/williyanto/Servis.In/releases';
