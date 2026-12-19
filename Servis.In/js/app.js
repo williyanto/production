@@ -914,7 +914,6 @@
     const remKm = targetOdo - cur;
     const pctKm = Math.min(150, Math.max(0, ((cur - (Number(rem.lastOdo) || 0)) / intervalKm) * 100));
 
-    const lastDate = rem.lastDate || t;
     const months = Math.max(0.5, Number(rem.intervalMonths) || 1);
     const targetDate = addMonths(lastDate, months);
     const totalDays = Math.max(1, daysBetween(lastDate, targetDate));
