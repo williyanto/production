@@ -43,7 +43,7 @@
 ```text
 Servis.In/
 ├── assets/
-│   └── icon.svg          # Ikon vektor aplikasi Servis.In
+│   └── logo.png          # Logo aplikasi Servis.In
 ├── css/
 │   └── styles.css        # Stylesheet Mobile Vertical UI (Light & Dark Mode)
 ├── js/

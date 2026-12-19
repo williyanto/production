@@ -6,12 +6,13 @@
   <title id="page-title">Servis.In</title>
   <meta name="description" content="Aplikasi perawatan kendaraan: pengingat oli, servis, sparepart, dokumen, statistik, biaya, dan sinkronisasi.">
   <meta name="theme-color" content="#F4F6FA" id="meta-theme-color">
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="icon" type="image/png" href="assets/logo.png?v=2.0.2">
+  <link rel="apple-touch-icon" href="assets/logo.png?v=2.0.2">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2.0.2">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -64,14 +65,15 @@
     <div class="app-splash" id="app-splash" role="presentation">
       <div class="splash-card">
         <div class="splash-logo-wrap">
-          <img src="assets/icon.svg" alt="Servis.In" class="splash-logo">
+          <img src="assets/logo.png?v=2.0.2" alt="Servis.In" class="splash-logo">
         </div>
         <h2 class="splash-title">Servis.In</h2>
         <p class="splash-tagline">Asisten perawatan kendaraan berbasis odometer &amp; waktu</p>
         <p class="splash-desc">Catat ganti oli, servis berkala, suku cadang, serta pengingat dokumen penting dalam satu aplikasi praktis.</p>
-        <span class="splash-ver">Versi 2.0.1</span>
+        <span class="splash-ver">Versi 2.0.2</span>
         <div class="splash-bar"><span></span></div>
       </div>
+      <div class="splash-footer">Williyanto Adi</div>
     </div>
 
     <header class="app-header">
@@ -93,7 +95,10 @@
       <section class="tab-pane active" id="tab-ringkasan" aria-label="Ringkasan">
         <div class="odo-card">
           <div class="odo-info">
-            <span class="odo-label">Odometer</span>
+            <div class="odo-label-row">
+              <span class="odo-label">Odometer</span>
+              <span class="odo-rollover-badge hidden" id="home-odo-rollover" title="Putaran odometer 100.000 km">-1-</span>
+            </div>
             <div class="odo-row"><strong id="home-odo-value">0</strong><span class="odo-unit">km</span></div>
             <span class="odo-date" id="home-odo-updated-text">-</span>
           </div>
@@ -368,13 +373,33 @@
                 <div class="form-group">
                   <label for="input-vehicle-type">Jenis kendaraan</label>
                   <select id="input-vehicle-type" class="form-control" required>
-                    <option value="Motor Matic">Motor Matic</option>
-                    <option value="Motor Bebek / Sport">Motor Bebek / Sport</option>
-                    <option value="Mobil MPV / SUV">Mobil MPV / SUV</option>
-                    <option value="Mobil Sedan / Hatchback">Mobil Sedan / Hatchback</option>
-                    <option value="Mobil Pick-up / Niaga">Mobil Pick-up / Niaga</option>
-                    <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                    <optgroup label="Motor">
+                      <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
+                      <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
+                      <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
+                      <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
+                      <option value="Cruiser">Cruiser</option>
+                      <option value="Adventure / Touring">Adventure / Touring</option>
+                      <option value="Retro / Classic">Retro / Classic</option>
+                      <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
+                    </optgroup>
+                    <optgroup label="Mobil">
+                      <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
+                      <option value="City Car / Hatchback">City Car / Hatchback</option>
+                      <option value="Sedan">Sedan</option>
+                      <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
+                      <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
+                      <option value="Crossover (CUV)">Crossover (CUV)</option>
+                      <option value="Station Wagon / Estate">Station Wagon / Estate</option>
+                      <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
+                      <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
+                    </optgroup>
+                    <optgroup label="Listrik &amp; Kustom">
+                      <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                      <option value="__custom__">Kustom (tulis sendiri)…</option>
+                    </optgroup>
                   </select>
+                  <input type="text" id="input-vehicle-type-custom" class="form-control" hidden style="margin-top:6px;" placeholder="Misal: Motor Trail / Mobil Diesel / Truk" maxlength="40">
                 </div>
                 <div class="form-group">
                   <label for="input-vehicle-name">Nama kendaraan</label>
@@ -394,25 +419,58 @@
                   <label>Mode plat nomor</label>
                   <div id="input-plate-picker" class="plate-picker-host"></div>
                 </div>
-                <div class="form-row">
-                  <div class="form-group">
+                <div class="form-group">
+                  <div class="label-with-mini-tab">
                     <label for="input-current-odo">Odometer (km)</label>
-                    <input type="number" id="input-current-odo" class="form-control" min="0" required>
-                  </div>
-                  <div class="form-group">
-                    <div class="label-with-mini-tab">
-                      <label for="input-daily-km" id="lbl-daily-rate">Rata-rata km</label>
-                      <div class="mini-tab-group" id="mini-tab-rate-unit" role="tablist">
-                        <button type="button" class="mini-tab-btn active" data-rate-unit="day">Per Hari</button>
-                        <button type="button" class="mini-tab-btn" data-rate-unit="week">Per Minggu</button>
-                      </div>
+                    <div class="mini-tab-group" id="mini-tab-profile-rollover" role="tablist" title="Putaran odometer 100.000 km">
+                      <button type="button" class="mini-tab-btn active" data-rollover="0">0x</button>
+                      <button type="button" class="mini-tab-btn" data-rollover="1">-1-</button>
+                      <button type="button" class="mini-tab-btn" data-rollover="2">-2-</button>
+                      <button type="button" class="mini-tab-btn" data-rollover="3">-3-</button>
                     </div>
-                    <div class="input-with-unit">
-                      <input type="number" id="input-daily-km" class="form-control" min="1" max="7000" required>
-                      <span class="input-unit-badge" id="rate-unit-badge">km/hari</span>
-                    </div>
-                    <small class="rate-hint" id="rate-convert-hint">≈ 35 km/hari (245 km/minggu)</small>
                   </div>
+                  <div class="input-with-unit">
+                    <input type="text" id="input-current-odo" class="form-control" required placeholder="Contoh: 17.954,2">
+                    <span class="input-unit-badge">km</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <div class="label-with-mini-tab">
+                    <label for="input-daily-km" id="lbl-daily-rate">Rata-rata km</label>
+                    <div class="mini-tab-group" id="mini-tab-rate-unit" role="tablist">
+                      <button type="button" class="mini-tab-btn active" data-rate-unit="day">Per Hari</button>
+                      <button type="button" class="mini-tab-btn" data-rate-unit="week">Per Minggu</button>
+                    </div>
+                  </div>
+                  <div class="input-with-unit">
+                    <input type="number" id="input-daily-km" class="form-control" min="1" max="7000" required>
+                    <span class="input-unit-badge" id="rate-unit-badge">km/hari</span>
+                  </div>
+                  <small class="rate-hint" id="rate-convert-hint">≈ 35 km/hari (245 km/minggu)</small>
+                </div>
+                <div class="form-group">
+                  <div class="label-with-mini-tab">
+                    <label>Batas spidometer</label>
+                    <div class="mini-tab-group" id="mini-tab-profile-limit" role="tablist">
+                      <button type="button" class="mini-tab-btn active" data-odo-limit="100000">99.999,9</button>
+                      <button type="button" class="mini-tab-btn" data-odo-limit="1000000">999.999</button>
+                      <button type="button" class="mini-tab-btn" data-odo-limit="custom">Kustom</button>
+                    </div>
+                  </div>
+                  <div class="input-with-unit hidden" id="profile-limit-custom-wrap" style="margin-top:6px;">
+                    <input type="text" id="input-odo-limit-custom" class="form-control" placeholder="Contoh: 200.000">
+                    <span class="input-unit-badge">km</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <div class="label-with-mini-tab">
+                    <label id="lbl-profile-odo-display">Tampilan &ge; 99.999,9 km</label>
+                    <div class="mini-tab-group" id="mini-tab-odo-display" role="tablist">
+                      <button type="button" class="mini-tab-btn active" data-odo-display="reset">Dari Awal</button>
+                      <button type="button" class="mini-tab-btn" data-odo-display="continue">Lanjutkan</button>
+                    </div>
+                  </div>
+                  <small class="rate-hint" id="profile-odo-display-hint">Dari awal: 17.954,2 km (-1-) · Lanjutkan: 117.954,2 km</small>
                 </div>
                 <button type="submit" class="btn-primary-full">Simpan profil</button>
                 <button type="button" class="btn-danger-text" id="btn-delete-vehicle">Hapus kendaraan ini</button>
@@ -446,14 +504,16 @@
                 </label>
               </div>
 
-              <div class="btn-stack" style="margin-top:10px">
-                <button type="button" class="btn-primary-full" id="btn-apply-template">Terapkan template</button>
-                <div class="form-row" id="template-action-row">
-                  <button type="button" class="btn-outline" id="btn-edit-template"><svg class="ic"><use href="#i-edit"/></svg><span id="btn-edit-template-label">Sesuaikan / Edit template</span></button>
-                  <button type="button" class="btn-outline" style="color:var(--danger)" id="btn-del-custom-tpl" hidden><svg class="ic"><use href="#i-trash"/></svg>Hapus kustom</button>
+              <div class="tpl-btn-stack" style="margin-top:12px">
+                <button type="button" class="btn-primary-full" id="btn-apply-template">Terapkan Template</button>
+                <div class="tpl-btn-row" id="template-action-row">
+                  <button type="button" class="btn-outline" id="btn-edit-template"><svg class="ic"><use href="#i-edit"/></svg><span id="btn-edit-template-label">Sesuaikan Template</span></button>
+                  <button type="button" class="btn-outline btn-danger-outline" id="btn-del-custom-tpl" hidden><svg class="ic"><use href="#i-trash"/></svg><span>Hapus</span></button>
                 </div>
-                <button type="button" class="btn-outline" id="btn-new-custom-tpl"><svg class="ic"><use href="#i-plus"/></svg>Buat template kustom baru</button>
-                <button type="button" class="btn-outline" id="btn-save-current-as-tpl"><svg class="ic"><use href="#i-copy"/></svg>Simpan pengingat saat ini jadi template</button>
+                <div class="tpl-btn-grid">
+                  <button type="button" class="btn-outline" id="btn-new-custom-tpl"><svg class="ic"><use href="#i-plus"/></svg><span>Buat Kustom</span></button>
+                  <button type="button" class="btn-outline" id="btn-save-current-as-tpl" title="Simpan pengingat saat ini jadi template"><svg class="ic"><use href="#i-copy"/></svg><span>Simpan Pengingat</span></button>
+                </div>
               </div>
             </div>
           </details>
@@ -558,7 +618,7 @@
               </div>
               <button type="button" class="list-btn" id="btn-about-profile">
                 <span class="row-label"><svg class="ic"><use href="#i-info"/></svg>Tentang aplikasi</span>
-                <span style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.1<svg class="ic"><use href="#i-chevron-right"/></svg></span>
+                <span style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.2<svg class="ic"><use href="#i-chevron-right"/></svg></span>
               </button>
               <button type="button" class="list-btn danger" id="btn-reset-data">
                 <span class="row-label"><svg class="ic"><use href="#i-trash"/></svg>Reset / Hapus semua data</span>
@@ -574,7 +634,7 @@
         </div>
 
         <footer class="app-footer">
-          <span>Williyanto Adi 2026 · v2.0.1</span>
+          <span>Williyanto Adi 2026 · v2.0.2</span>
         </footer>
       </section>
     </main>
@@ -592,7 +652,7 @@
       <div class="modal-sheet">
         <button type="button" class="modal-close" id="btn-close-welcome" data-close-modal="modal-welcome" aria-label="Tutup" style="display:none;"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="welcome-head">
-          <img src="assets/icon.svg" alt="" class="about-logo">
+          <img src="assets/logo.png?v=2.0.2" alt="" class="about-logo">
           <h3>Selamat datang di Servis.In</h3>
           <p id="welcome-sub-text">Pilih akun yang sudah ada atau mulai baru dengan kendaraan Anda.</p>
         </div>
@@ -652,13 +712,33 @@
             <div class="form-group">
               <label for="wl-type">Jenis kendaraan</label>
               <select id="wl-type" class="form-control" required>
-                <option value="Motor Matic">Motor Matic</option>
-                <option value="Motor Bebek / Sport">Motor Bebek / Sport</option>
-                <option value="Mobil MPV / SUV">Mobil MPV / SUV</option>
-                <option value="Mobil Sedan / Hatchback">Mobil Sedan / Hatchback</option>
-                <option value="Mobil Pick-up / Niaga">Mobil Pick-up / Niaga</option>
-                <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                <optgroup label="Motor">
+                  <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
+                  <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
+                  <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
+                  <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
+                  <option value="Cruiser">Cruiser</option>
+                  <option value="Adventure / Touring">Adventure / Touring</option>
+                  <option value="Retro / Classic">Retro / Classic</option>
+                  <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
+                </optgroup>
+                <optgroup label="Mobil">
+                  <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
+                  <option value="City Car / Hatchback">City Car / Hatchback</option>
+                  <option value="Sedan">Sedan</option>
+                  <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
+                  <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
+                  <option value="Crossover (CUV)">Crossover (CUV)</option>
+                  <option value="Station Wagon / Estate">Station Wagon / Estate</option>
+                  <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
+                  <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
+                </optgroup>
+                <optgroup label="Listrik &amp; Kustom">
+                  <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                  <option value="__custom__">Kustom (tulis sendiri)…</option>
+                </optgroup>
               </select>
+              <input type="text" id="wl-type-custom" class="form-control" hidden style="margin-top:6px;" placeholder="Misal: Motor Trail / Mobil Diesel / Truk" maxlength="40">
             </div>
             <div class="form-group" id="wl-template-group">
               <label for="wl-template">Model / template perawatan</label>
@@ -684,7 +764,31 @@
             </div>
             <div class="form-group">
               <label for="wl-odo">Odometer saat ini (km)</label>
-              <input type="text" id="wl-odo" class="form-control" required placeholder="Contoh: 15.000">
+              <input type="text" id="wl-odo" class="form-control" required placeholder="Contoh: 17.954,2">
+              <div class="odo-rollover-box" id="wl-rollover-box">
+                <div class="label-with-mini-tab" style="margin-top:8px;margin-bottom:4px;">
+                  <span class="rollover-q">Batas spidometer</span>
+                  <div class="mini-tab-group" id="mini-tab-wl-limit" role="tablist">
+                    <button type="button" class="mini-tab-btn active" data-odo-limit="100000">99.999,9</button>
+                    <button type="button" class="mini-tab-btn" data-odo-limit="1000000">999.999</button>
+                    <button type="button" class="mini-tab-btn" data-odo-limit="custom">Kustom</button>
+                  </div>
+                </div>
+                <div class="input-with-unit hidden" id="wl-limit-custom-wrap" style="margin-bottom:6px;">
+                  <input type="text" id="wl-odo-limit-custom" class="form-control" placeholder="Contoh: 200.000">
+                  <span class="input-unit-badge">km</span>
+                </div>
+                <div class="label-with-mini-tab" style="margin-top:6px;margin-bottom:4px;">
+                  <span class="rollover-q" id="wl-rollover-q">Lewat 99.999,9 km?</span>
+                  <div class="mini-tab-group" id="mini-tab-wl-rollover" role="tablist">
+                    <button type="button" class="mini-tab-btn active" data-rollover="0">Belum</button>
+                    <button type="button" class="mini-tab-btn" data-rollover="1">-1-</button>
+                    <button type="button" class="mini-tab-btn" data-rollover="2">-2-</button>
+                    <button type="button" class="mini-tab-btn" data-rollover="3">-3-</button>
+                  </div>
+                </div>
+                <small class="rate-hint" id="wl-rollover-hint">Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.</small>
+              </div>
             </div>
             <div class="btn-stack" style="margin-top:12px;">
               <button type="submit" class="btn-primary-full" id="btn-wl-submit">Mulai Gunakan Servis.In</button>
@@ -759,8 +863,17 @@
         <div class="modal-header"><h3>Update odometer</h3><button type="button" class="modal-close" data-close-modal="modal-odo" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div>
         <form id="form-update-odo">
           <div class="form-group">
-            <label for="modal-input-odo">Odometer baru (km)</label>
-            <input type="number" id="modal-input-odo" class="form-control big" min="0" required>
+            <div class="label-with-mini-tab">
+              <label for="modal-input-odo">Odometer baru (km)</label>
+              <div class="mini-tab-group rollover-tabs" id="mini-tab-modal-rollover" role="tablist" title="Putaran odometer 100.000 km">
+                <button type="button" class="mini-tab-btn active" data-rollover="0">0x</button>
+                <button type="button" class="mini-tab-btn" data-rollover="1">-1-</button>
+                <button type="button" class="mini-tab-btn" data-rollover="2">-2-</button>
+                <button type="button" class="mini-tab-btn" data-rollover="3">-3-</button>
+              </div>
+            </div>
+            <input type="text" id="modal-input-odo" class="form-control big" required placeholder="Contoh: 17.954,2">
+            <small class="rate-hint" id="modal-odo-hint"></small>
           </div>
           <div class="preset-row four">
             <button type="button" class="preset-chip" data-add-km="50">+50</button>
@@ -941,13 +1054,33 @@
           <div class="form-group">
             <label for="nv-type">Jenis kendaraan</label>
             <select id="nv-type" class="form-control" required>
-              <option value="Motor Matic">Motor Matic</option>
-              <option value="Motor Bebek / Sport">Motor Bebek / Sport</option>
-              <option value="Mobil MPV / SUV">Mobil MPV / SUV</option>
-              <option value="Mobil Sedan / Hatchback">Mobil Sedan / Hatchback</option>
-              <option value="Mobil Pick-up / Niaga">Mobil Pick-up / Niaga</option>
-              <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+              <optgroup label="Motor">
+                <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
+                <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
+                <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
+                <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
+                <option value="Cruiser">Cruiser</option>
+                <option value="Adventure / Touring">Adventure / Touring</option>
+                <option value="Retro / Classic">Retro / Classic</option>
+                <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
+              </optgroup>
+              <optgroup label="Mobil">
+                <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
+                <option value="City Car / Hatchback">City Car / Hatchback</option>
+                <option value="Sedan">Sedan</option>
+                <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
+                <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
+                <option value="Crossover (CUV)">Crossover (CUV)</option>
+                <option value="Station Wagon / Estate">Station Wagon / Estate</option>
+                <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
+                <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
+              </optgroup>
+              <optgroup label="Listrik &amp; Kustom">
+                <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                <option value="__custom__">Kustom (tulis sendiri)…</option>
+              </optgroup>
             </select>
+            <input type="text" id="nv-type-custom" class="form-control" hidden style="margin-top:6px;" placeholder="Misal: Motor Trail / Mobil Diesel / Truk" maxlength="40">
           </div>
           <div class="form-group"><label for="nv-template">Model / template perawatan</label><select id="nv-template" class="form-control"></select></div>
           <div class="form-group"><label for="nv-name">Nama kendaraan</label><input type="text" id="nv-name" class="form-control" required maxlength="50"></div>
@@ -959,7 +1092,34 @@
             <label>Mode plat nomor</label>
             <div id="nv-plate-picker" class="plate-picker-host"></div>
           </div>
-          <div class="form-group"><label for="nv-odo">Odometer saat ini (km)</label><input type="number" id="nv-odo" class="form-control" min="0" required></div>
+          <div class="form-group">
+            <label for="nv-odo">Odometer saat ini (km)</label>
+            <input type="text" id="nv-odo" class="form-control" required placeholder="Contoh: 17.954,2">
+            <div class="odo-rollover-box" id="nv-rollover-box">
+              <div class="label-with-mini-tab" style="margin-top:8px;margin-bottom:4px;">
+                <span class="rollover-q">Batas spidometer</span>
+                <div class="mini-tab-group" id="mini-tab-nv-limit" role="tablist">
+                  <button type="button" class="mini-tab-btn active" data-odo-limit="100000">99.999,9</button>
+                  <button type="button" class="mini-tab-btn" data-odo-limit="1000000">999.999</button>
+                  <button type="button" class="mini-tab-btn" data-odo-limit="custom">Kustom</button>
+                </div>
+              </div>
+              <div class="input-with-unit hidden" id="nv-limit-custom-wrap" style="margin-bottom:6px;">
+                <input type="text" id="nv-odo-limit-custom" class="form-control" placeholder="Contoh: 200.000">
+                <span class="input-unit-badge">km</span>
+              </div>
+              <div class="label-with-mini-tab" style="margin-top:6px;margin-bottom:4px;">
+                <span class="rollover-q" id="nv-rollover-q">Lewat 99.999,9 km?</span>
+                <div class="mini-tab-group" id="mini-tab-nv-rollover" role="tablist">
+                  <button type="button" class="mini-tab-btn active" data-rollover="0">Belum</button>
+                  <button type="button" class="mini-tab-btn" data-rollover="1">-1-</button>
+                  <button type="button" class="mini-tab-btn" data-rollover="2">-2-</button>
+                  <button type="button" class="mini-tab-btn" data-rollover="3">-3-</button>
+                </div>
+              </div>
+              <small class="rate-hint" id="nv-rollover-hint">Bisa pakai koma (misal 17.954,2).</small>
+            </div>
+          </div>
           <div class="modal-actions">
             <button type="button" class="btn-ghost" data-close-modal="modal-add-vehicle">Batal</button>
             <button type="submit" class="btn-primary">Tambah</button>
@@ -985,12 +1145,30 @@
             <div class="form-group">
               <label for="ctpl-type">Jenis kendaraan</label>
               <select id="ctpl-type" class="form-control" required>
-                <option value="Motor Matic">Motor Matic</option>
-                <option value="Motor Bebek / Sport">Motor Bebek / Sport</option>
-                <option value="Mobil MPV / SUV">Mobil MPV / SUV</option>
-                <option value="Mobil Sedan / Hatchback">Mobil Sedan / Hatchback</option>
-                <option value="Mobil Pick-up / Niaga">Mobil Pick-up / Niaga</option>
-                <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                <optgroup label="Motor">
+                  <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
+                  <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
+                  <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
+                  <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
+                  <option value="Cruiser">Cruiser</option>
+                  <option value="Adventure / Touring">Adventure / Touring</option>
+                  <option value="Retro / Classic">Retro / Classic</option>
+                  <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
+                </optgroup>
+                <optgroup label="Mobil">
+                  <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
+                  <option value="City Car / Hatchback">City Car / Hatchback</option>
+                  <option value="Sedan">Sedan</option>
+                  <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
+                  <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
+                  <option value="Crossover (CUV)">Crossover (CUV)</option>
+                  <option value="Station Wagon / Estate">Station Wagon / Estate</option>
+                  <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
+                  <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
+                </optgroup>
+                <optgroup label="Listrik &amp; Lainnya">
+                  <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                </optgroup>
               </select>
             </div>
           </div>
@@ -1015,9 +1193,9 @@
       <div class="modal-sheet">
         <div class="modal-header"><h3>Tentang aplikasi</h3><button type="button" class="modal-close" data-close-modal="modal-about" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div>
         <div class="about">
-          <img src="assets/icon.svg" alt="Servis.In" class="about-logo">
+          <img src="assets/logo.png?v=2.0.2" alt="Servis.In" class="about-logo">
           <h4>Servis.In</h4>
-          <small>Versi 2.0.1</small>
+          <small>Versi 2.0.2</small>
           <button type="button" class="btn-outline about-update-btn" id="btn-check-update">
             <svg class="ic"><use href="#i-refresh"/></svg>
             <span>Periksa Pembaruan</span>
@@ -1037,6 +1215,6 @@
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
   </div>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2.0.2"></script>
 </body>
 </html>

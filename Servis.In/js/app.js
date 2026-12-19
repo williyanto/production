@@ -27,7 +27,7 @@
   const ACCOUNTS_KEY = 'servis_in_accounts_v1';
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
 
-  const APP_VERSION = '2.0.1';
+  const APP_VERSION = '2.0.2';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/williyanto/Servis.In/releases/latest';
   const GITHUB_RELEASES_WEB = 'https://github.com/williyanto/Servis.In/releases';
 
@@ -53,9 +53,10 @@
   const MODEL_TEMPLATES = [
     {
       id: 'vario-pcx',
-      label: 'Honda Vario 125/160 · PCX · ADV',
-      type: 'Motor Matic',
+      label: 'Honda Vario 160 · PCX 160 · ADV 160 (6-Digit)',
+      type: 'Skutik (Skuter Matik)',
       defaultName: 'Honda Vario 160',
+      odoLimit: 1000000,
       items: [
         { category: 'oli', name: 'Oli Mesin Matic', intervalKm: 2500, intervalMonths: 2, estCost: 75000, notes: 'SPX2 / MPX2 10W-30 (0.8L)' },
         { category: 'oli', name: 'Oli Gardan / Transmisi', intervalKm: 5000, intervalMonths: 4, estCost: 25000, notes: 'Gear Oil 120ml' },
@@ -68,10 +69,26 @@
       ]
     },
     {
+      id: 'vario-old',
+      label: 'Honda Vario 110/125/150 Lama (5-Digit 99.999,9)',
+      type: 'Skutik (Skuter Matik)',
+      defaultName: 'Honda Vario 125',
+      odoLimit: 100000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin Matic', intervalKm: 2500, intervalMonths: 2, estCost: 70000, notes: 'MPX2 / SPX2 10W-30 (0.8L)' },
+        { category: 'oli', name: 'Oli Gardan / Transmisi', intervalKm: 5000, intervalMonths: 4, estCost: 22000, notes: 'Gear Oil 120ml' },
+        { category: 'servis', name: 'Servis Berkala & CVT', intervalKm: 4000, intervalMonths: 3, estCost: 85000, notes: 'Injeksi & CVT' },
+        { category: 'sparepart', name: 'Kampas Rem Depan / Belakang', intervalKm: 8000, intervalMonths: 6, estCost: 75000, notes: '' },
+        { category: 'sparepart', name: 'Filter Udara & Busi', intervalKm: 12000, intervalMonths: 10, estCost: 80000, notes: '' },
+        { category: 'sparepart', name: 'V-Belt & Roller Set', intervalKm: 24000, intervalMonths: 20, estCost: 240000, notes: '' }
+      ]
+    },
+    {
       id: 'beat-scoopy',
-      label: 'Honda BeAT · Scoopy · Genio',
-      type: 'Motor Matic',
+      label: 'Honda BeAT · Scoopy · Genio (5-Digit)',
+      type: 'Skutik (Skuter Matik)',
       defaultName: 'Honda BeAT',
+      odoLimit: 100000,
       items: [
         { category: 'oli', name: 'Oli Mesin Matic (BeAT/Scoopy)', intervalKm: 2500, intervalMonths: 2, estCost: 65000, notes: 'MPX2 10W-30 (0.65L)' },
         { category: 'oli', name: 'Oli Gardan / Transmisi', intervalKm: 5000, intervalMonths: 4, estCost: 22000, notes: 'Gear Oil 120ml' },
@@ -84,9 +101,10 @@
     },
     {
       id: 'nmax-aerox',
-      label: 'Yamaha NMAX · Aerox · Lexi · Grand Filano',
-      type: 'Motor Matic',
+      label: 'Yamaha NMAX · Aerox · Lexi · Grand Filano (6-Digit)',
+      type: 'Skutik (Skuter Matik)',
       defaultName: 'Yamaha NMAX 155',
+      odoLimit: 1000000,
       items: [
         { category: 'oli', name: 'Oli Mesin Yamalube', intervalKm: 2500, intervalMonths: 2, estCost: 82000, notes: 'Power Matic / Super Matic (0.9L)' },
         { category: 'oli', name: 'Oli Gardan', intervalKm: 5000, intervalMonths: 4, estCost: 25000, notes: '150ml' },
@@ -99,22 +117,39 @@
     },
     {
       id: 'motor-sport-bebek',
-      label: 'Motor Bebek / Sport (Supra · MX King · CB150R · Vixion)',
-      type: 'Motor Bebek / Sport',
+      label: 'Motor Sport 150–250cc (CB150R · R15 · CBR · ZX25R)',
+      type: 'Sport (Naked & Fairing)',
       defaultName: 'Honda CB150R',
+      odoLimit: 1000000,
       items: [
-        { category: 'oli', name: 'Oli Mesin', intervalKm: 2500, intervalMonths: 2, estCost: 85000, notes: 'SAE 10W-30 / 10W-40 (1.0L - 1.2L)' },
-        { category: 'servis', name: 'Servis Injeksi & Pelumasan Rantai', intervalKm: 3000, intervalMonths: 3, estCost: 85000, notes: 'Setel ketegangan rantai & klep' },
-        { category: 'sparepart', name: 'Kampas Rem Depan / Belakang', intervalKm: 8000, intervalMonths: 6, estCost: 75000, notes: '' },
-        { category: 'sparepart', name: 'Gear Set & Rantai Roda', intervalKm: 20000, intervalMonths: 18, estCost: 280000, notes: 'Paket Gear Depan, Belakang & Rantai' },
-        { category: 'sparepart', name: 'Filter Udara & Busi', intervalKm: 12000, intervalMonths: 12, estCost: 95000, notes: '' }
+        { category: 'oli', name: 'Oli Mesin Sport', intervalKm: 2500, intervalMonths: 2, estCost: 110000, notes: 'Full Synthetic 10W-40 / 10W-50 (1.0L - 1.5L)' },
+        { category: 'servis', name: 'Servis Injeksi & Pelumasan Rantai', intervalKm: 3000, intervalMonths: 3, estCost: 95000, notes: 'Setel ketegangan rantai & klep' },
+        { category: 'sparepart', name: 'Kampas Rem Depan / Belakang', intervalKm: 8000, intervalMonths: 6, estCost: 95000, notes: '' },
+        { category: 'sparepart', name: 'Gear Set & Rantai Roda', intervalKm: 20000, intervalMonths: 18, estCost: 340000, notes: 'Paket Gear Depan, Belakang & Rantai' },
+        { category: 'sparepart', name: 'Filter Udara & Busi Iridium', intervalKm: 12000, intervalMonths: 12, estCost: 135000, notes: '' },
+        { category: 'oli', name: 'Air Radiator (Coolant)', intervalKm: 12000, intervalMonths: 12, estCost: 55000, notes: '' }
+      ]
+    },
+    {
+      id: 'motor-bebek',
+      label: 'Motor Bebek (Supra X · Revo · Jupiter · MX King)',
+      type: 'Bebek (Moped / Underbone)',
+      defaultName: 'Honda Supra X 125',
+      odoLimit: 100000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin Bebek', intervalKm: 2500, intervalMonths: 2, estCost: 65000, notes: 'SAE 10W-30 / 10W-40 (0.8L)' },
+        { category: 'servis', name: 'Servis & Setel Rantai', intervalKm: 3000, intervalMonths: 3, estCost: 70000, notes: '' },
+        { category: 'sparepart', name: 'Kampas Rem Depan / Belakang', intervalKm: 8000, intervalMonths: 6, estCost: 60000, notes: '' },
+        { category: 'sparepart', name: 'Gear Set & Rantai', intervalKm: 18000, intervalMonths: 16, estCost: 220000, notes: '' },
+        { category: 'sparepart', name: 'Filter Udara & Busi', intervalKm: 12000, intervalMonths: 12, estCost: 75000, notes: '' }
       ]
     },
     {
       id: 'mpv-avanza-xpander',
-      label: 'Mobil MPV / SUV (Avanza · Xpander · Rush · Innova)',
-      type: 'Mobil MPV / SUV',
+      label: 'MPV / LMPV (Avanza · Xpander · Grand Livina · Ertiga · Stargazer)',
+      type: 'MPV/LMPV (Multi/Low Purpose Vehicle)',
       defaultName: 'Toyota Avanza Veloz',
+      odoLimit: 1000000,
       items: [
         { category: 'oli', name: 'Oli Mesin & Filter Oli', intervalKm: 10000, intervalMonths: 6, estCost: 650000, notes: 'Full Synthetic 0W-20 / 5W-30 (4L) + Filter' },
         { category: 'servis', name: 'Servis Berkala & Tune Up', intervalKm: 10000, intervalMonths: 6, estCost: 550000, notes: 'Bersihkan rem 4 roda, throttle body & scanner' },
@@ -126,10 +161,42 @@
       ]
     },
     {
+      id: 'suv-diesel-innova-fortuner',
+      label: 'SUV / MPV Diesel (Innova · Fortuner · Pajero Sport)',
+      type: 'SUV (Sport Utility Vehicle)',
+      defaultName: 'Toyota Fortuner',
+      odoLimit: 1000000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin Diesel & Filter Oli', intervalKm: 10000, intervalMonths: 6, estCost: 950000, notes: '5W-30 / 10W-30 API CI-4/CK-4 (6-7L) + Filter' },
+        { category: 'sparepart', name: 'Filter Solar (Fuel Filter)', intervalKm: 20000, intervalMonths: 12, estCost: 350000, notes: 'Wajib rutin untuk injektor common-rail' },
+        { category: 'servis', name: 'Servis Berkala & Purging Diesel', intervalKm: 20000, intervalMonths: 12, estCost: 650000, notes: 'Pembersihan EGR, intercooler & rem' },
+        { category: 'servis', name: 'Spooring, Balancing & Rotasi Ban', intervalKm: 10000, intervalMonths: 6, estCost: 300000, notes: '' },
+        { category: 'oli', name: 'Oli Transmisi ATF & Oli Gardan', intervalKm: 40000, intervalMonths: 24, estCost: 1100000, notes: 'ATF WS + Differential Oil' },
+        { category: 'sparepart', name: 'Filter Udara & Filter Kabin AC', intervalKm: 20000, intervalMonths: 12, estCost: 340000, notes: '' },
+        { category: 'sparepart', name: 'Kampas Rem Depan & Belakang', intervalKm: 30000, intervalMonths: 18, estCost: 650000, notes: '' }
+      ]
+    },
+    {
+      id: 'suv-compact-hrv-creta',
+      label: 'Crossover / CUV (HR-V · Creta · Raize · Rocky · WR-V)',
+      type: 'Crossover (CUV)',
+      defaultName: 'Honda HR-V',
+      odoLimit: 1000000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin & Filter Oli', intervalKm: 10000, intervalMonths: 6, estCost: 700000, notes: '0W-20 Full Synthetic (4L)' },
+        { category: 'servis', name: 'Servis Berkala & Cek Rem', intervalKm: 10000, intervalMonths: 6, estCost: 500000, notes: 'Cek EPB & sensor ADAS' },
+        { category: 'servis', name: 'Spooring & Balancing', intervalKm: 10000, intervalMonths: 6, estCost: 250000, notes: '' },
+        { category: 'oli', name: 'Oli Transmisi CVT / IVT', intervalKm: 40000, intervalMonths: 24, estCost: 850000, notes: 'HCF-2 / SP-CVT1' },
+        { category: 'sparepart', name: 'Filter Kabin AC & Filter Udara', intervalKm: 20000, intervalMonths: 12, estCost: 320000, notes: '' },
+        { category: 'sparepart', name: 'Busi Iridium', intervalKm: 40000, intervalMonths: 36, estCost: 600000, notes: '' }
+      ]
+    },
+    {
       id: 'city-brio-hatchback',
-      label: 'Mobil Hatchback / Sedan (Brio · Agya · Jazz · Yaris)',
-      type: 'Mobil Sedan / Hatchback',
-      defaultName: 'Honda Brio RS',
+      label: 'LCGC / City Car / Hatchback (Brio · Agya · Ayla · Jazz · Yaris)',
+      type: 'LCGC (Low Cost Green Car)',
+      defaultName: 'Honda Brio Satya',
+      odoLimit: 1000000,
       items: [
         { category: 'oli', name: 'Oli Mesin & Filter Oli', intervalKm: 10000, intervalMonths: 6, estCost: 580000, notes: '0W-20 (3.5L - 4L) + Filter Oli' },
         { category: 'servis', name: 'Servis Berkala & Cek Rem', intervalKm: 10000, intervalMonths: 6, estCost: 450000, notes: '' },
@@ -139,22 +206,64 @@
       ]
     },
     {
+      id: 'sedan-civic-mazda',
+      label: 'Sedan / Coupe / Wagon (Civic · City · Accord · Mazda 3 · Altis)',
+      type: 'Sedan',
+      defaultName: 'Honda Civic',
+      odoLimit: 1000000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin & Filter Oli', intervalKm: 10000, intervalMonths: 6, estCost: 850000, notes: '0W-20 / 5W-30 Full Synthetic' },
+        { category: 'servis', name: 'Servis Berkala & Tune Up', intervalKm: 10000, intervalMonths: 6, estCost: 600000, notes: 'Cek rem 4 roda & sistem pendingin' },
+        { category: 'servis', name: 'Spooring, Balancing & Rotasi Ban', intervalKm: 10000, intervalMonths: 6, estCost: 280000, notes: '' },
+        { category: 'oli', name: 'Oli Transmisi ATF / CVT', intervalKm: 40000, intervalMonths: 24, estCost: 900000, notes: '' },
+        { category: 'sparepart', name: 'Filter Udara & Filter Kabin', intervalKm: 20000, intervalMonths: 12, estCost: 350000, notes: '' },
+        { category: 'sparepart', name: 'Busi Iridium / Laser', intervalKm: 40000, intervalMonths: 36, estCost: 750000, notes: '' }
+      ]
+    },
+    {
+      id: 'pickup-niaga',
+      label: 'Pick-up & Niaga (L300 · Gran Max · Carry · Traga · Hilux)',
+      type: 'Pick-up & Niaga',
+      defaultName: 'Daihatsu Gran Max Pick-up',
+      odoLimit: 1000000,
+      items: [
+        { category: 'oli', name: 'Oli Mesin & Filter Oli', intervalKm: 5000, intervalMonths: 3, estCost: 420000, notes: 'Interval lebih rapat untuk kendaraan niaga' },
+        { category: 'servis', name: 'Servis Rem, Kopling & Kaki-kaki', intervalKm: 10000, intervalMonths: 6, estCost: 450000, notes: 'Cek per daun, ball joint & tie rod' },
+        { category: 'oli', name: 'Oli Gardan & Oli Transmisi', intervalKm: 20000, intervalMonths: 12, estCost: 380000, notes: 'SAE 90 / 80W-90' },
+        { category: 'sparepart', name: 'Filter Udara & Filter Bahan Bakar', intervalKm: 15000, intervalMonths: 9, estCost: 220000, notes: '' },
+        { category: 'sparepart', name: 'Kampas Rem & Kampas Kopling (Cek)', intervalKm: 25000, intervalMonths: 12, estCost: 550000, notes: '' }
+      ]
+    },
+    {
       id: 'ev-electric',
-      label: 'Kendaraan Listrik / EV (Air EV · Binguo · Ioniq · Motor Listrik)',
+      label: 'Mobil Listrik / EV (Air EV · Binguo · Ioniq 5 · BYD)',
       type: 'Kendaraan Listrik (EV)',
       defaultName: 'Wuling Air EV',
+      odoLimit: 1000000,
       items: [
         { category: 'servis', name: 'Inspeksi Sistem Baterai & Motor Listrik', intervalKm: 10000, intervalMonths: 6, estCost: 300000, notes: 'Cek SOH baterai, konektor HV & firmware' },
         { category: 'oli', name: 'Oli Gardan / Reduction Gear EV', intervalKm: 20000, intervalMonths: 12, estCost: 280000, notes: '' },
         { category: 'sparepart', name: 'Filter Kabin AC', intervalKm: 15000, intervalMonths: 12, estCost: 150000, notes: '' },
         { category: 'servis', name: 'Rotasi Ban, Balancing & Cek Rem', intervalKm: 10000, intervalMonths: 6, estCost: 200000, notes: '' }
       ]
+    },
+    {
+      id: 'ev-motor',
+      label: 'Motor Listrik (ALVA · Polytron Fox-R · Gesits · Yadea)',
+      type: 'Motor Listrik (EV)',
+      defaultName: 'Polytron Fox-R',
+      odoLimit: 1000000,
+      items: [
+        { category: 'servis', name: 'Inspeksi Baterai, Controller & Konektor', intervalKm: 5000, intervalMonths: 6, estCost: 120000, notes: 'Cek soket pengisian & kesehatan sel' },
+        { category: 'sparepart', name: 'Kampas Rem Depan & Belakang', intervalKm: 8000, intervalMonths: 6, estCost: 85000, notes: '' },
+        { category: 'servis', name: 'Cek Ban, Bearing Roda & Suspensi', intervalKm: 5000, intervalMonths: 6, estCost: 75000, notes: '' }
+      ]
     }
   ];
 
   const $ = (id) => document.getElementById(id);
   const ic = (name) => `<svg class="ic"><use href="#i-${name}"/></svg>`;
-  const vehicleIcon = (type) => ic(/^Motor/.test(type || '') ? 'bike' : 'car');
+  const vehicleIcon = (type) => ic(getVehicleCategoryGroup(type) === 'motor' ? 'bike' : 'car');
 
   // ---------------- Date & Format Helpers ----------------
   function fmtISO(d) {
@@ -180,6 +289,111 @@
   function fmtDateShort(s) { if (!s) return '-'; const d = parseISO(s); return `${d.getDate()} ${MONTHS_S[d.getMonth()]}`; }
   const num = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const rp = (n) => 'Rp ' + num(n);
+  const ODO_ROLLOVER_LIMIT = 100000;
+  function odoNum(n) {
+    const rounded = Math.round((Number(n) || 0) * 10) / 10;
+    const neg = rounded < 0 ? '-' : '';
+    const abs = Math.abs(rounded);
+    const intPart = Math.floor(abs + 1e-9);
+    const decDigit = Math.round((abs - intPart) * 10);
+    const intStr = intPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return decDigit > 0 ? `${neg}${intStr},${decDigit}` : `${neg}${intStr}`;
+  }
+  function defaultOdoLimitForVehicle(type, templateId) {
+    const tpl = templateId && templateId !== 'none' ? getTemplateById(templateId) : null;
+    if (tpl && Number(tpl.odoLimit) > 0) return Number(tpl.odoLimit);
+    const grp = getVehicleCategoryGroup(type);
+    if (grp === 'mobil' || grp === 'ev') return 1000000;
+    if (/Sport|Cruiser|Adventure|Touring|Motor Listrik/i.test(type || '')) return 1000000;
+    return 100000;
+  }
+  function getOdoRolloverLimit(p = state && state.profile) {
+    return (p && Number(p.odoRolloverLimit) > 0)
+      ? Number(p.odoRolloverLimit)
+      : defaultOdoLimitForVehicle(p && p.type, p && p.templateId);
+  }
+  function formatOdoLimitLabel(limit) {
+    const l = Number(limit) || 100000;
+    if (l === 100000) return '99.999,9';
+    if (l === 1000000) return '999.999';
+    return odoNum(l);
+  }
+  function getOdoRolloverCount(totalOdo, limit = getOdoRolloverLimit()) {
+    const lim = Math.max(1000, Number(limit) || ODO_ROLLOVER_LIMIT);
+    return Math.max(0, Math.floor(((Number(totalOdo) || 0) + 1e-9) / lim));
+  }
+  function getOdoMeterValue(totalOdo, limit = getOdoRolloverLimit()) {
+    const lim = Math.max(1000, Number(limit) || ODO_ROLLOVER_LIMIT);
+    const v = Math.max(0, Number(totalOdo) || 0);
+    return Math.round((v % lim) * 10) / 10;
+  }
+  function getOdoDisplayMode(p = state && state.profile) {
+    return p && p.odoDisplayMode === 'continue' ? 'continue' : 'reset';
+  }
+  function formatOdoDisplay(totalOdo, p = state && state.profile) {
+    if (getOdoDisplayMode(p) === 'continue') return odoNum(totalOdo);
+    return odoNum(getOdoMeterValue(totalOdo, getOdoRolloverLimit(p)));
+  }
+  function odoRolloverBadgeHtml(totalOdo, p = state && state.profile) {
+    const r = getOdoRolloverCount(totalOdo, getOdoRolloverLimit(p));
+    return r > 0 ? `<span class="odo-rollover-pill" title="Putaran odometer ke-${r}">-${r}-</span>` : '';
+  }
+  function odoInputDisplayVal(totalOdo, p = state && state.profile) {
+    if (getOdoDisplayMode(p) === 'continue') return Math.round((Number(totalOdo) || 0) * 10) / 10;
+    return getOdoMeterValue(totalOdo, getOdoRolloverLimit(p));
+  }
+  function resolveOdoInput(rawVal, rolloverCount = 0, p = state && state.profile) {
+    const v = Math.max(0, Math.round((Number(rawVal) || 0) * 10) / 10);
+    if (getOdoDisplayMode(p) === 'continue') return v;
+    const lim = getOdoRolloverLimit(p);
+    const roll = Math.max(0, Number(rolloverCount) || 0);
+    if (roll > 0 && v < lim) return Math.round(((roll * lim) + v) * 10) / 10;
+    return v;
+  }
+  function setRolloverTabs(groupId, val) {
+    const group = $(groupId);
+    if (!group) return;
+    const target = String(Math.min(3, Math.max(0, Number(val) || 0)));
+    group.querySelectorAll('.mini-tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.rollover === target);
+    });
+  }
+  function getSelectedVehicleType(selectId, customInputId) {
+    const sel = $(selectId);
+    if (!sel) return 'Motor Matic';
+    if (sel.value === '__custom__') {
+      const custom = $(customInputId) ? $(customInputId).value.trim() : '';
+      return custom || 'Kendaraan Kustom';
+    }
+    return sel.value;
+  }
+  function setVehicleTypeSelect(selectId, customInputId, typeValue) {
+    const sel = $(selectId);
+    const customEl = $(customInputId);
+    if (!sel) return;
+    const val = String(typeValue || 'Skutik (Skuter Matik)');
+    const hasOpt = [...sel.options].some((o) => o.value === val && o.value !== '__custom__');
+    if (hasOpt) {
+      sel.value = val;
+      if (customEl) { customEl.hidden = true; customEl.classList.add('hidden'); }
+    } else {
+      sel.value = '__custom__';
+      if (customEl) {
+        customEl.hidden = false;
+        customEl.classList.remove('hidden');
+        customEl.value = val;
+      }
+    }
+  }
+  function syncCustomTypeVisibility(selectId, customInputId) {
+    const sel = $(selectId);
+    const customEl = $(customInputId);
+    if (!sel || !customEl) return;
+    const isCustom = sel.value === '__custom__';
+    customEl.hidden = !isCustom;
+    customEl.classList.toggle('hidden', !isCustom);
+    if (isCustom && !customEl.value.trim()) customEl.focus();
+  }
   function compactRp(n) {
     const v = Math.round(Number(n) || 0);
     if (!v) return '0';
@@ -193,27 +407,50 @@
   const makeId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
   // ---------------- Live Thousand Separator Inputs (UI/UX #3) ----------------
-  const NUMERIC_INPUT_IDS = [
-    'modal-input-odo', 'rem-interval-km', 'rem-last-odo', 'rem-est-cost',
-    'comp-odo', 'comp-cost', 'exp-cost', 'exp-odo', 'input-current-odo', 'nv-odo', 'wl-odo'
+  const DECIMAL_ODO_INPUT_IDS = [
+    'modal-input-odo', 'rem-last-odo', 'comp-odo', 'exp-odo', 'input-current-odo', 'nv-odo', 'wl-odo'
   ];
+  const INTEGER_INPUT_IDS = [
+    'rem-interval-km', 'rem-est-cost', 'comp-cost', 'exp-cost',
+    'input-odo-limit-custom', 'wl-odo-limit-custom', 'nv-odo-limit-custom'
+  ];
+  const NUMERIC_INPUT_IDS = [...DECIMAL_ODO_INPUT_IDS, ...INTEGER_INPUT_IDS];
 
-  function parseFormattedNum(val) {
+  function parseFormattedNum(val, allowDecimal = false) {
     if (val == null) return 0;
-    const digits = String(val).replace(/[^\d]/g, '');
+    const s = String(val).trim();
+    if (!s) return 0;
+    if (allowDecimal) {
+      const commaIdx = s.indexOf(',');
+      if (commaIdx !== -1) {
+        const intDigits = s.slice(0, commaIdx).replace(/[^\d]/g, '');
+        const decDigits = s.slice(commaIdx + 1).replace(/[^\d]/g, '').slice(0, 1);
+        const combined = (intDigits || '0') + (decDigits ? '.' + decDigits : '');
+        return Math.round((Number(combined) || 0) * 10) / 10;
+      }
+      if (/^\d+\.\d{1,2}$/.test(s)) {
+        return Math.round((Number(s) || 0) * 10) / 10;
+      }
+    }
+    const digits = s.replace(/[^\d]/g, '');
     return digits ? Number(digits) : 0;
   }
 
   function getNumInput(id) {
     const el = $(id);
-    return el ? parseFormattedNum(el.value) : 0;
+    return el ? parseFormattedNum(el.value, DECIMAL_ODO_INPUT_IDS.includes(id)) : 0;
   }
 
   function setNumInput(id, val) {
     const el = $(id);
     if (!el) return;
-    const n = Math.round(Number(val) || 0);
-    el.value = n === 0 && el.value === '' ? '' : num(n);
+    if (DECIMAL_ODO_INPUT_IDS.includes(id)) {
+      const n = Math.round((Number(val) || 0) * 10) / 10;
+      el.value = n === 0 && el.value === '' ? '' : odoNum(n);
+    } else {
+      const n = Math.round(Number(val) || 0);
+      el.value = n === 0 && el.value === '' ? '' : num(n);
+    }
   }
 
   function formatPlateNumber(raw, allowTrailingSpace = false, hadTrailingSpace = false) {
@@ -282,16 +519,32 @@
     NUMERIC_INPUT_IDS.forEach((id) => {
       const el = $(id);
       if (!el) return;
+      const isDecimal = DECIMAL_ODO_INPUT_IDS.includes(id);
       el.setAttribute('type', 'text');
-      el.setAttribute('inputmode', 'numeric');
+      el.setAttribute('inputmode', isDecimal ? 'decimal' : 'numeric');
       el.addEventListener('input', () => {
-        const raw = el.value.replace(/[^\d]/g, '');
-        el.value = raw ? num(Number(raw)) : '';
+        if (isDecimal) {
+          const s = String(el.value || '');
+          const commaIdx = s.indexOf(',');
+          if (commaIdx !== -1) {
+            const intDigits = s.slice(0, commaIdx).replace(/[^\d]/g, '');
+            const decDigits = s.slice(commaIdx + 1).replace(/[^\d]/g, '').slice(0, 1);
+            const intFormatted = intDigits ? num(Number(intDigits)) : '0';
+            el.value = `${intFormatted},${decDigits}`;
+          } else {
+            const digits = s.replace(/[^\d]/g, '');
+            el.value = digits ? num(Number(digits)) : '';
+          }
+        } else {
+          const raw = el.value.replace(/[^\d]/g, '');
+          el.value = raw ? num(Number(raw)) : '';
+        }
       });
     });
   }
 
   // ---------------- Templates Helper ----------------
+  let store = null;
   function getCustomTemplates() {
     if (!store || !Array.isArray(store.customTemplates)) return [];
     return store.customTemplates;
@@ -321,11 +574,37 @@
     }));
   }
 
+  function getVehicleCategoryGroup(type) {
+    const t = String(type || '').trim();
+    if (/^Mobil\b|mobil\s*listrik|LCGC|City Car|Hatchback|Sedan|MPV|LMPV|SUV|Crossover|CUV|Station Wagon|Estate|Coupe|Convertible|Pick-up|Niaga/i.test(t)) return 'mobil';
+    if (/^Motor\b|motor\s*listrik|Skutik|Skuter|Bebek|Moped|Underbone|Sport\s*\(|Naked|Fairing|Trail|Dual Purpose|Cruiser|Adventure|Touring|Retro|Classic/i.test(t)) return 'motor';
+    if (/Kendaraan Listrik|\bEV\b/i.test(t)) return 'ev';
+    return 'other';
+  }
+
+  function templateMatchesVehicle(tpl, filterType) {
+    if (!filterType || filterType === '__custom__') return true;
+    const g = getVehicleCategoryGroup(filterType);
+    if (g === 'motor') {
+      return getVehicleCategoryGroup(tpl.type) === 'motor' || /^ev-motor$/i.test(tpl.id || '');
+    }
+    if (g === 'mobil') {
+      return getVehicleCategoryGroup(tpl.type) === 'mobil' || /^ev-electric$/i.test(tpl.id || '');
+    }
+    if (g === 'ev') {
+      return tpl.type === 'Kendaraan Listrik (EV)' || getVehicleCategoryGroup(tpl.type) === 'ev';
+    }
+    return true;
+  }
+
   function populateTemplateSelects(filterType, selectEl, preferredId, showAllModels) {
     if (!selectEl) return;
     const prevVal = preferredId || selectEl.value;
-    const customs = getCustomTemplates().filter((m) => showAllModels || !filterType || m.type === filterType);
-    const builtins = MODEL_TEMPLATES.filter((m) => showAllModels || !filterType || m.type === filterType);
+    const customs = getCustomTemplates().filter((m) => showAllModels || templateMatchesVehicle(m, filterType));
+    const builtinsRaw = MODEL_TEMPLATES.filter((m) => showAllModels || templateMatchesVehicle(m, filterType));
+    const builtins = filterType
+      ? builtinsRaw.slice().sort((a, b) => (b.type === filterType ? 1 : 0) - (a.type === filterType ? 1 : 0))
+      : builtinsRaw;
     const builtinList = builtins.length ? builtins : MODEL_TEMPLATES;
 
     let html = '';
@@ -383,7 +662,7 @@
       id: makeId('veh'),
       profile: {
         type: 'Motor Matic', name: 'Kendaraan Saya', plateNumber: '-', plateStyle: 'white',
-        year: new Date().getFullYear(), currentOdo: 0, dailyKm: 30, lastOdoUpdate: today(),
+        year: new Date().getFullYear(), currentOdo: 0, odoRolloverLimit: 100000, odoDisplayMode: 'reset', dailyKm: 30, lastOdoUpdate: today(),
         templateId: 'none', odoReminder: { enabled: true, value: 1, unit: 'weeks' }
       },
       reminders: [],
@@ -404,7 +683,11 @@
     p.plateNumber = rawPlate === '-' || !rawPlate ? '-' : (formatPlateNumber(rawPlate, false) || rawPlate.toUpperCase());
     p.plateStyle = p.plateStyle || defaultPlateStyleForType(p.type);
     p.year = p.year || new Date().getFullYear();
-    p.currentOdo = Number(p.currentOdo) || 0;
+    p.currentOdo = Math.round((Number(p.currentOdo) || 0) * 10) / 10;
+    p.odoRolloverLimit = Number(p.odoRolloverLimit) > 0
+      ? Number(p.odoRolloverLimit)
+      : defaultOdoLimitForVehicle(p.type, p.templateId);
+    p.odoDisplayMode = p.odoDisplayMode === 'continue' ? 'continue' : 'reset';
     p.dailyKm = Number(p.dailyKm) || 30;
     p.lastOdoUpdate = p.lastOdoUpdate || today();
     p.odoReminder = p.odoReminder || { enabled: true, value: 1, unit: 'weeks' };
@@ -543,7 +826,7 @@
     return { theme: 'light', activeId: v.id, vehicles: [v], updatedAt: new Date().toISOString() };
   }
 
-  let store = loadStore();
+  store = loadStore();
   let state = getActive();
   function getActive() { return store.vehicles.find((v) => v.id === store.activeId) || store.vehicles[0]; }
 
@@ -620,13 +903,13 @@
     const effectiveDue = daysBetween(predicted, targetDate) >= 0 ? predicted : targetDate;
 
     let badge;
-    if (status === 'overdue') badge = remKm <= 0 ? `Lewat ${num(Math.abs(remKm))} km` : `Lewat ${Math.abs(remDays)} hr`;
-    else if (status === 'due_soon') badge = dominant === 'odometer' ? `${num(remKm)} km lagi` : `${remDays} hr lagi`;
-    else badge = dominant === 'odometer' ? `${num(remKm)} km` : `${remDays} hr`;
+    if (status === 'overdue') badge = remKm <= 0 ? `Lewat ${odoNum(Math.abs(remKm))} km` : `Lewat ${Math.abs(remDays)} hr`;
+    else if (status === 'due_soon') badge = dominant === 'odometer' ? `${odoNum(remKm)} km lagi` : `${remDays} hr lagi`;
+    else badge = dominant === 'odometer' ? `${odoNum(remKm)} km` : `${remDays} hr`;
 
     let reason;
-    if (status === 'overdue') reason = remKm <= 0 ? `Lewat ${num(Math.abs(remKm))} km dari target ${num(targetOdo)} km` : `Lewat ${Math.abs(remDays)} hari dari ${fmtDate(targetDate)}`;
-    else if (dominant === 'odometer') reason = `Target ${num(targetOdo)} km (sisa ${num(remKm)} km)`;
+    if (status === 'overdue') reason = remKm <= 0 ? `Lewat ${odoNum(Math.abs(remKm))} km dari target ${formatOdoDisplay(targetOdo)} km` : `Lewat ${Math.abs(remDays)} hari dari ${fmtDate(targetDate)}`;
+    else if (dominant === 'odometer') reason = `Target ${formatOdoDisplay(targetOdo)} km (sisa ${odoNum(remKm)} km)`;
     else reason = `Target ${fmtDate(targetDate)} (sisa ${remDays} hari)`;
 
     return Object.assign({}, rem, { targetOdo, remKm, pctKm, targetDate, remDays, pctTime, dominant, maxPct, status, effectiveDue, badge, reason });
@@ -743,12 +1026,38 @@
     $('input-dark-mode').checked = dark;
   }
 
+  function shortVehicleType(type) {
+    const t = String(type || '').trim();
+    const map = {
+      'LCGC (Low Cost Green Car)': 'LCGC',
+      'City Car / Hatchback': 'City Car',
+      'Sedan': 'Sedan',
+      'MPV/LMPV (Multi/Low Purpose Vehicle)': 'MPV/LMPV',
+      'SUV (Sport Utility Vehicle)': 'SUV',
+      'Crossover (CUV)': 'Crossover',
+      'Station Wagon / Estate': 'Station Wagon',
+      'Coupe & Convertible': 'Coupe',
+      'Pick-up & Niaga': 'Pick-up',
+      'Skutik (Skuter Matik)': 'Skutik',
+      'Bebek (Moped / Underbone)': 'Bebek',
+      'Sport (Naked & Fairing)': 'Sport',
+      'Trail / Dual Purpose': 'Trail',
+      'Cruiser': 'Cruiser',
+      'Adventure / Touring': 'Adventure',
+      'Retro / Classic': 'Retro',
+      'Motor Listrik (EV)': 'Motor EV',
+      'Kendaraan Listrik (EV)': 'EV'
+    };
+    if (map[t]) return map[t];
+    return t.replace(/\s*\([^)]*\)/g, '').split('/')[0].trim() || t;
+  }
+
   function renderHeader() {
     const p = state.profile;
     document.title = `${p.name} — Servis.In`;
     $('header-vehicle-icon').innerHTML = vehicleIcon(p.type);
     $('header-vehicle-name').textContent = p.name;
-    $('header-vehicle-meta').textContent = `${p.plateNumber} · ${p.type} · ${p.year}`;
+    $('header-vehicle-meta').textContent = `${p.plateNumber} · ${shortVehicleType(p.type)} · ${p.year}`;
     $('header-vehicle-count').textContent = store.vehicles.length > 1 ? `${store.vehicles.length} kendaraan` : '';
   }
 
@@ -792,7 +1101,18 @@
     const docs = docsEval().filter((d) => d.status !== 'good');
     const estUrgentCost = urgent.reduce((s, r) => s + (Number(r.estCost) || 0), 0);
 
-    $('home-odo-value').textContent = num(p.currentOdo);
+    $('home-odo-value').textContent = formatOdoDisplay(p.currentOdo, p);
+    const homeRollBadge = $('home-odo-rollover');
+    if (homeRollBadge) {
+      const roll = getOdoRolloverCount(p.currentOdo, getOdoRolloverLimit(p));
+      homeRollBadge.classList.toggle('hidden', roll <= 0);
+      if (roll > 0) {
+        homeRollBadge.textContent = `-${roll}-`;
+        homeRollBadge.title = getOdoDisplayMode(p) === 'reset'
+          ? `${roll}x putaran (total ${odoNum(p.currentOdo)} km)`
+          : `${roll}x putaran (total kumulatif)`;
+      }
+    }
     $('home-odo-updated-text').textContent = odo.since === 0 ? 'Hari ini' : fmtDateShort(p.lastOdoUpdate);
     $('odo-due-dot').classList.toggle('hidden', !odo.isDue);
 
@@ -847,7 +1167,7 @@
   function expenseRow(e, tokens) {
     tokens = tokens || [];
     const c = CAT[e.category] || CAT.lainnya;
-    const meta = [fmtDate(e.date), e.odo ? `${num(e.odo)} km` : '', e.note].filter(Boolean).map((m) => highlight(m, tokens)).join(' · ');
+    const meta = [fmtDate(e.date), e.odo ? `${formatOdoDisplay(e.odo)} km${getOdoRolloverCount(e.odo, getOdoRolloverLimit()) > 0 ? ` (-${getOdoRolloverCount(e.odo, getOdoRolloverLimit())}-)` : ''}` : '', e.note].filter(Boolean).map((m) => highlight(m, tokens)).join(' · ');
     return `<div class="row-card">
       <span class="rem-ic ${e.category}">${ic(c.icon)}</span>
       <div class="row-body"><div class="row-title">${highlight(e.title, tokens)}</div><div class="row-meta">${meta}</div></div>
@@ -976,8 +1296,8 @@
     const st = computeStats();
     const now = parseISO(today());
     $('stat-avg-day').textContent = st.avg == null ? '-' : `${st.avg.toFixed(1).replace('.', ',')} km`;
-    $('stat-km-month').textContent = `${num(kmInMonth(now.getFullYear(), now.getMonth()))} km`;
-    $('stat-total-km').textContent = st.totalKm ? `${num(st.totalKm)} km` : '-';
+    $('stat-km-month').textContent = `${odoNum(kmInMonth(now.getFullYear(), now.getMonth()))} km`;
+    $('stat-total-km').textContent = st.totalKm ? `${odoNum(st.totalKm)} km` : '-';
     $('stat-cost-km').textContent = st.costPerKm == null ? '-' : `Rp ${num(st.costPerKm)}`;
 
     const applyCard = $('apply-avg-card');
@@ -1002,7 +1322,7 @@
     const max = Math.max(1, ...months.map((x) => x.km));
     $('odo-chart').innerHTML = months.map((x) => `
       <div class="bar-col ${x.cur ? 'current' : ''}">
-        <span class="bar-val">${x.km ? num(x.km) : '0'}</span>
+        <span class="bar-val">${x.km ? odoNum(x.km) : '0'}</span>
         <div class="bar-track"><div class="bar-fill" style="height:${Math.max(3, Math.round(x.km / max * 100))}%"></div></div>
         <span class="bar-lbl">${MONTHS_S[x.m]}</span>
       </div>`).join('');
@@ -1013,7 +1333,7 @@
       ? rows.map(({ e, delta }) => `
         <div class="row-card">
           <span class="rem-ic servis">${ic('gauge')}</span>
-          <div class="row-body"><div class="row-title">${num(e.odo)} km</div><div class="row-meta">${fmtDate(e.date)}${delta != null ? ` · +${num(delta)} km` : ''}</div></div>
+          <div class="row-body"><div class="row-title">${formatOdoDisplay(e.odo)} km${odoRolloverBadgeHtml(e.odo)}</div><div class="row-meta">${fmtDate(e.date)}${delta != null ? ` · +${odoNum(delta)} km` : ''}</div></div>
           <button type="button" class="btn-ghost-icon" data-action="delete-log" data-id="${e.date}" aria-label="Hapus">${ic('trash')}</button>
         </div>`).join('')
       : '<div class="empty-box">Belum ada catatan odometer.</div>';
@@ -1165,6 +1485,45 @@
 
   // Mini tab state untuk rata-rata km (day / week)
   let profileRateUnit = 'day';
+  let wlRollover = 0;
+  let nvRollover = 0;
+  let modalRollover = 0;
+  let profileRollover = 0;
+  let wlOdoLimit = 100000;
+  let nvOdoLimit = 100000;
+  let profileOdoLimit = 100000;
+
+  function setOdoLimitTabs(groupId, wrapId, customInputId, limitVal) {
+    const group = $(groupId);
+    const wrap = $(wrapId);
+    const lim = Math.max(1000, Number(limitVal) || 100000);
+    const preset = (lim === 100000 || lim === 1000000) ? String(lim) : 'custom';
+    if (group) {
+      group.querySelectorAll('.mini-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.odoLimit === preset);
+      });
+    }
+    if (wrap) wrap.classList.toggle('hidden', preset !== 'custom');
+    if (preset === 'custom' && customInputId) setNumInput(customInputId, lim);
+  }
+
+  function updateRolloverPreviewHint(inputId, rollover, hintId, defaultMsg, limit = 100000) {
+    const hintEl = $(hintId);
+    if (!hintEl) return;
+    const lim = Math.max(1000, Number(limit) || 100000);
+    const raw = getNumInput(inputId);
+    const r = Math.max(0, Number(rollover) || 0);
+    const fakeProfile = { odoDisplayMode: 'reset', odoRolloverLimit: lim };
+    if (r > 0) {
+      const total = resolveOdoInput(raw, r, fakeProfile);
+      hintEl.textContent = `Total tercatat: ${odoNum(total)} km (kode -${r}- saat kontak ON)`;
+    } else if (raw >= lim) {
+      const autoR = getOdoRolloverCount(raw, lim);
+      hintEl.textContent = `Total tercatat: ${odoNum(raw)} km (otomatis terdeteksi ${autoR}x putaran -${autoR}-)`;
+    } else {
+      hintEl.textContent = defaultMsg;
+    }
+  }
 
   function updateRateConversionHint(val) {
     const n = Math.max(0, Number(val) || 0);
@@ -1235,7 +1594,7 @@
     if (editBtn) {
       editBtn.hidden = false;
       if (editLabel) {
-        editLabel.textContent = isCustom ? 'Edit template kustom ini' : 'Sesuaikan / Edit template ini';
+        editLabel.textContent = isCustom ? 'Edit Template' : 'Sesuaikan Template';
       }
     }
     if (delBtn) {
@@ -1276,7 +1635,7 @@
     if (!host) return;
     const active = getPlateStyleMeta(selectedStyle);
     const pText = formatPlateNumber(previewPlate, false) || (previewPlate || '').trim().toUpperCase() || 'B 1234 NI';
-    const yText = `${(previewYear || '').trim() || new Date().getFullYear()}`;
+    const yText = `${String(previewYear == null ? '' : previewYear).trim() || new Date().getFullYear()}`;
     host.innerHTML = `
       <div class="plate-picker-preview">
         <div class="plate-picker-meta">
@@ -1337,11 +1696,33 @@
       $('account-user-meta').textContent = `${vCount} Kendaraan · ${p.name}`;
     }
 
-    $('input-vehicle-type').value = p.type;
+    setVehicleTypeSelect('input-vehicle-type', 'input-vehicle-type-custom', p.type);
     $('input-vehicle-name').value = p.name;
     $('input-plate-number').value = p.plateNumber;
     $('input-vehicle-year').value = p.year;
-    setNumInput('input-current-odo', p.currentOdo);
+    profileOdoLimit = getOdoRolloverLimit(p);
+    setOdoLimitTabs('mini-tab-profile-limit', 'profile-limit-custom-wrap', 'input-odo-limit-custom', profileOdoLimit);
+    setNumInput('input-current-odo', odoInputDisplayVal(p.currentOdo, p));
+    profileRollover = getOdoRolloverCount(p.currentOdo, profileOdoLimit);
+    setRolloverTabs('mini-tab-profile-rollover', profileRollover);
+    if ($('mini-tab-profile-rollover')) {
+      $('mini-tab-profile-rollover').hidden = getOdoDisplayMode(p) === 'continue';
+    }
+    const odoDispMode = getOdoDisplayMode(p);
+    document.querySelectorAll('#mini-tab-odo-display .mini-tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.odoDisplay === odoDispMode);
+    });
+    if ($('lbl-profile-odo-display')) {
+      $('lbl-profile-odo-display').textContent = `Tampilan ≥ ${formatOdoLimitLabel(profileOdoLimit)} km`;
+    }
+    if ($('profile-odo-display-hint')) {
+      const roll = getOdoRolloverCount(p.currentOdo, profileOdoLimit);
+      if (roll > 0) {
+        $('profile-odo-display-hint').textContent = `Dari awal: ${odoNum(getOdoMeterValue(p.currentOdo, profileOdoLimit))} km (-${roll}-) · Lanjutkan: ${odoNum(p.currentOdo)} km`;
+      } else {
+        $('profile-odo-display-hint').textContent = `Contoh ≥ ${formatOdoLimitLabel(profileOdoLimit)} km: Dari awal 17.954,2 (-1-) · Lanjutkan ${odoNum(profileOdoLimit + 17954.2)} km`;
+      }
+    }
     updateProfilePlatePicker();
 
     // Mini tab rata-rata penggunaan (Per Hari / Per Minggu)
@@ -1359,10 +1740,10 @@
 
     $('btn-delete-vehicle').disabled = store.vehicles.length <= 1;
 
-    // Populate template selector in Profile without losing current selection
+    // Populate template selector in Profile filtered by active vehicle category (motor vs mobil)
     const currentSelected = $('apply-template-select').value;
     const preferredTplId = p.templateId || (currentSelected && currentSelected !== '__create_custom__' ? currentSelected : 'vario-pcx');
-    populateTemplateSelects(null, $('apply-template-select'), preferredTplId, true);
+    populateTemplateSelects(p.type, $('apply-template-select'), preferredTplId, false);
     renderTemplatePreview();
 
     const activeTpl = getTemplateById(p.templateId);
@@ -1388,7 +1769,7 @@
     $('vehicle-list').innerHTML = store.vehicles.map((v) => `
       <button type="button" class="row-card clickable ${v.id === store.activeId ? 'active-item' : ''}" data-switch-vehicle="${v.id}">
         <span class="v-avatar">${vehicleIcon(v.profile.type)}</span>
-        <div class="row-body"><div class="row-title">${esc(v.profile.name)}</div><div class="row-meta">${esc(v.profile.plateNumber)} · ${num(v.profile.currentOdo)} km</div></div>
+        <div class="row-body"><div class="row-title">${esc(v.profile.name)}</div><div class="row-meta">${esc(v.profile.plateNumber)} · ${formatOdoDisplay(v.profile.currentOdo, v.profile)} km${odoRolloverBadgeHtml(v.profile.currentOdo, v.profile)}</div></div>
         ${v.id === store.activeId ? `<span style="color:var(--primary)">${ic('check')}</span>` : ''}
       </button>`).join('');
   }
@@ -1469,9 +1850,9 @@
       $('item-body').innerHTML = `
         <dt>Kategori</dt><dd>${(CAT[it.category] || CAT.servis).label}</dd>
         <dt>Status</dt><dd>${it.badge} (${Math.round(it.maxPct)}%)</dd>
-        <dt>Target Odometer</dt><dd>${num(it.targetOdo)} km (tiap ${num(it.intervalKm)} km)</dd>
+        <dt>Target Odometer</dt><dd>${formatOdoDisplay(it.targetOdo)} km${odoRolloverBadgeHtml(it.targetOdo, state.profile)} (tiap ${num(it.intervalKm)} km)</dd>
         <dt>Target Waktu</dt><dd>${fmtDate(it.targetDate)} (tiap ${it.intervalMonths} bln)</dd>
-        <dt>Servis Terakhir</dt><dd>${num(it.lastOdo)} km · ${fmtDate(it.lastDate)}</dd>
+        <dt>Servis Terakhir</dt><dd>${formatOdoDisplay(it.lastOdo)} km${odoRolloverBadgeHtml(it.lastOdo, state.profile)} · ${fmtDate(it.lastDate)}</dd>
         <dt>Estimasi Biaya</dt><dd>${rp(it.estCost)}</dd>
         ${it.notes ? `<dt>Catatan</dt><dd>${esc(it.notes)}</dd>` : ''}
       `;
@@ -1725,7 +2106,7 @@
       const r = state.reminders.find((x) => x.id === id); if (!r) return;
       $('comp-rem-id').value = r.id;
       $('comp-item-title').textContent = r.name;
-      setNumInput('comp-odo', state.profile.currentOdo);
+      setNumInput('comp-odo', odoInputDisplayVal(state.profile.currentOdo));
       $('comp-date').value = today();
       setNumInput('comp-cost', r.estCost);
       $('comp-note').value = '';
@@ -1735,7 +2116,7 @@
       $('modal-reminder-title').textContent = 'Edit pengingat';
       $('rem-id').value = r.id; $('rem-category').value = r.category; $('rem-name').value = r.name;
       setNumInput('rem-interval-km', r.intervalKm); $('rem-interval-months').value = r.intervalMonths;
-      setNumInput('rem-last-odo', r.lastOdo); $('rem-last-date').value = r.lastDate;
+      setNumInput('rem-last-odo', odoInputDisplayVal(r.lastOdo)); $('rem-last-date').value = r.lastDate;
       setNumInput('rem-est-cost', r.estCost); $('rem-notes').value = r.notes || '';
       openModal('modal-reminder');
     } else if (a === 'delete-rem') {
@@ -1753,7 +2134,7 @@
       const x = state.expenses.find((y) => y.id === id); if (!x) return;
       $('modal-expense-title').textContent = 'Edit riwayat';
       $('exp-id').value = x.id; $('exp-title').value = x.title; $('exp-category').value = x.category;
-      setNumInput('exp-cost', x.cost); $('exp-date').value = x.date; setNumInput('exp-odo', x.odo || 0); $('exp-note').value = x.note || '';
+      setNumInput('exp-cost', x.cost); $('exp-date').value = x.date; setNumInput('exp-odo', x.odo ? odoInputDisplayVal(x.odo) : 0); $('exp-note').value = x.note || '';
       openModal('modal-expense');
     } else if (a === 'delete-exp') {
       const x = state.expenses.find((y) => y.id === id); if (!x) return;
@@ -1769,7 +2150,7 @@
     } else if (a === 'delete-log') {
       if (state.odoLog.length <= 1) { toast('Minimal satu catatan odometer'); return; }
       const entry = state.odoLog.find((x) => x.date === id); if (!entry) return;
-      askConfirm('Hapus Catatan Odometer', `Hapus catatan odometer ${num(entry.odo)} km (${fmtDate(entry.date)})?`, 'Hapus', () => {
+      askConfirm('Hapus Catatan Odometer', `Hapus catatan odometer ${formatOdoDisplay(entry.odo)} km (${fmtDate(entry.date)})?`, 'Hapus', () => {
         state.odoLog = state.odoLog.filter((x) => x.date !== id);
         save(); renderAll();
         toast('Catatan odometer dihapus', () => {
@@ -1821,13 +2202,38 @@
 
   // ---------------- Event Listeners ----------------
   function init() {
+    let wlSetupMode = 'template'; // 'template' | 'blank' | 'restore'
+    let wlPlateStyle = 'white';
+
+    // Pastikan splash intro selalu bisa ditutup & tidak pernah stuck
+    const splashEl = $('app-splash');
+    const finishSplash = () => {
+      if (splashEl) splashEl.classList.add('is-done');
+      try {
+        if (isBrandNewUser || isLoggedOut) {
+          renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
+          openModal('modal-welcome');
+        }
+      } catch (err) {
+        console.error('finishSplash error:', err);
+      }
+    };
+    if (splashEl) {
+      let splashDismissed = false;
+      const dismissOnce = () => {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        finishSplash();
+      };
+      splashEl.addEventListener('click', dismissOnce);
+      setTimeout(dismissOnce, 1750);
+    }
+
     setupFormattedNumericInputs();
     setupPlateInputs();
     initGestures();
 
     // ---------------- Layar Awal (Onboarding: Template / Kosongan / Restore JSON) ----------------
-    let wlSetupMode = 'template'; // 'template' | 'blank' | 'restore'
-    let wlPlateStyle = 'white';
 
     function updateWlPlatePicker() {
       renderPlatePickerUI(
@@ -1916,6 +2322,13 @@
       if (tpl && wlSetupMode === 'template') $('wl-name').value = tpl.defaultName;
       if (!$('wl-year').value) $('wl-year').value = new Date().getFullYear();
       if (!getNumInput('wl-odo')) setNumInput('wl-odo', 0);
+      syncCustomTypeVisibility('wl-type', 'wl-type-custom');
+      wlOdoLimit = defaultOdoLimitForVehicle(getSelectedVehicleType('wl-type', 'wl-type-custom'), $('wl-template').value);
+      setOdoLimitTabs('mini-tab-wl-limit', 'wl-limit-custom-wrap', 'wl-odo-limit-custom', wlOdoLimit);
+      if ($('wl-rollover-q')) $('wl-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(wlOdoLimit)} km?`;
+      wlRollover = 0;
+      setRolloverTabs('mini-tab-wl-rollover', 0);
+      updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
       wlPlateStyle = defaultPlateStyleForType($('wl-type').value);
       updateWlPlatePicker();
       switchWelcomeMode(wlSetupMode);
@@ -1932,7 +2345,7 @@
             const vName = firstV ? firstV.profile.name : 'Kendaraan';
             const vPlate = firstV ? firstV.profile.plateNumber : '';
             const vYear = firstV ? firstV.profile.year : '';
-            const vOdo = firstV ? num(firstV.profile.currentOdo) + ' km' : '-';
+            const vOdo = firstV ? `${formatOdoDisplay(firstV.profile.currentOdo, firstV.profile)} km${odoRolloverBadgeHtml(firstV.profile.currentOdo, firstV.profile)}` : '-';
             const vMeta = [vName, vPlate, vYear ? `(${vYear})` : ''].filter(Boolean).join(' · ');
             return `
               <div class="saved-acc-card">
@@ -1989,19 +2402,28 @@
       btn.addEventListener('click', () => switchWelcomeMode(btn.dataset.wlMode));
     });
 
+    function refreshWlLimitUI() {
+      setOdoLimitTabs('mini-tab-wl-limit', 'wl-limit-custom-wrap', 'wl-odo-limit-custom', wlOdoLimit);
+      if ($('wl-rollover-q')) $('wl-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(wlOdoLimit)} km?`;
+      updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
+    }
+
     $('wl-type').addEventListener('change', () => {
-      const nextType = $('wl-type').value;
-      if (nextType === 'Kendaraan Listrik (EV)') {
+      syncCustomTypeVisibility('wl-type', 'wl-type-custom');
+      const nextType = getSelectedVehicleType('wl-type', 'wl-type-custom');
+      if (/Listrik|\bEV\b/i.test(nextType)) {
         wlPlateStyle = 'ev_white';
       } else if (wlPlateStyle === 'ev_white') {
         wlPlateStyle = 'white';
       }
       updateWlPlatePicker();
-      populateTemplateSelects(nextType, $('wl-template'), null, false);
+      populateTemplateSelects($('wl-type').value, $('wl-template'), null, false);
       if (wlSetupMode === 'template') {
         const tpl = getTemplateById($('wl-template').value);
         if (tpl) $('wl-name').value = tpl.defaultName;
       }
+      wlOdoLimit = defaultOdoLimitForVehicle(nextType, $('wl-template').value);
+      refreshWlLimitUI();
     });
     if ($('wl-plate')) $('wl-plate').addEventListener('input', updateWlPlatePicker);
     if ($('wl-year')) $('wl-year').addEventListener('input', updateWlPlatePicker);
@@ -2014,14 +2436,55 @@
       }
       const tpl = getTemplateById($('wl-template').value);
       if (tpl) $('wl-name').value = tpl.defaultName;
+      wlOdoLimit = defaultOdoLimitForVehicle(getSelectedVehicleType('wl-type', 'wl-type-custom'), $('wl-template').value);
+      refreshWlLimitUI();
+    });
+
+    document.querySelectorAll('#mini-tab-wl-limit .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.dataset.odoLimit === 'custom') {
+          $('wl-limit-custom-wrap').classList.remove('hidden');
+          const cur = getNumInput('wl-odo-limit-custom');
+          if (!cur) setNumInput('wl-odo-limit-custom', wlOdoLimit);
+          wlOdoLimit = Math.max(1000, getNumInput('wl-odo-limit-custom') || 100000);
+          document.querySelectorAll('#mini-tab-wl-limit .mini-tab-btn').forEach((x) => x.classList.toggle('active', x === b));
+          if ($('wl-rollover-q')) $('wl-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(wlOdoLimit)} km?`;
+          updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
+          $('wl-odo-limit-custom').focus();
+        } else {
+          wlOdoLimit = Number(b.dataset.odoLimit) || 100000;
+          refreshWlLimitUI();
+        }
+      });
+    });
+    if ($('wl-odo-limit-custom')) {
+      $('wl-odo-limit-custom').addEventListener('input', () => {
+        wlOdoLimit = Math.max(1000, getNumInput('wl-odo-limit-custom') || 100000);
+        if ($('wl-rollover-q')) $('wl-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(wlOdoLimit)} km?`;
+        updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
+      });
+    }
+
+    if ($('wl-odo')) {
+      $('wl-odo').addEventListener('input', () => {
+        updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
+      });
+    }
+    document.querySelectorAll('#mini-tab-wl-rollover .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        wlRollover = Number(b.dataset.rollover) || 0;
+        setRolloverTabs('mini-tab-wl-rollover', wlRollover);
+        updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
+      });
     });
 
     $('form-welcome').addEventListener('submit', (e) => {
       e.preventDefault();
       const isBlank = wlSetupMode === 'blank';
-      const odo = getNumInput('wl-odo');
+      const rawOdo = getNumInput('wl-odo');
       const tplId = isBlank ? 'none' : $('wl-template').value;
-      const type = $('wl-type').value;
+      const type = getSelectedVehicleType('wl-type', 'wl-type-custom');
+      const odo = resolveOdoInput(rawOdo, wlRollover, { odoDisplayMode: 'reset', odoRolloverLimit: wlOdoLimit });
       const vehName = $('wl-name').value.trim();
       const accName = ($('wl-acc-name') && $('wl-acc-name').value.trim()) ? $('wl-acc-name').value.trim() : vehName;
       const rawPlate = $('wl-plate').value.trim().toUpperCase();
@@ -2042,6 +2505,8 @@
           plateStyle: wlPlateStyle,
           year: year,
           currentOdo: odo,
+          odoRolloverLimit: wlOdoLimit,
+          odoDisplayMode: 'reset',
           dailyKm: 30,
           lastOdoUpdate: today(),
           templateId: isBlank ? 'none' : tplId,
@@ -2213,25 +2678,7 @@
       });
     }
 
-    // Animasi Splash Intro -> baru tampilkan modal welcome jika user baru / logout
-    const splashEl = $('app-splash');
-    const finishSplash = () => {
-      if (splashEl) splashEl.classList.add('is-done');
-      if (isBrandNewUser || isLoggedOut) {
-        renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
-        openModal('modal-welcome');
-      }
-    };
-    if (splashEl) {
-      let splashDismissed = false;
-      const dismissOnce = () => {
-        if (splashDismissed) return;
-        splashDismissed = true;
-        finishSplash();
-      };
-      splashEl.addEventListener('click', dismissOnce);
-      setTimeout(dismissOnce, 1750);
-    } else if (isBrandNewUser || isLoggedOut) {
+    if (!splashEl && (isBrandNewUser || isLoggedOut)) {
       renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
       openModal('modal-welcome');
     }
@@ -2303,29 +2750,42 @@
         }
       );
     }
+    function refreshNvLimitUI() {
+      setOdoLimitTabs('mini-tab-nv-limit', 'nv-limit-custom-wrap', 'nv-odo-limit-custom', nvOdoLimit);
+      if ($('nv-rollover-q')) $('nv-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(nvOdoLimit)} km?`;
+      updateRolloverPreviewHint('nv-odo', nvRollover, 'nv-rollover-hint', 'Bisa pakai koma (misal 17.954,2).', nvOdoLimit);
+    }
     $('btn-add-vehicle').addEventListener('click', () => {
       $('form-add-vehicle').reset();
       $('nv-year').value = new Date().getFullYear();
       setNumInput('nv-odo', 0);
+      syncCustomTypeVisibility('nv-type', 'nv-type-custom');
+      nvRollover = 0;
+      setRolloverTabs('mini-tab-nv-rollover', 0);
       nvPlateStyle = defaultPlateStyleForType($('nv-type').value);
       updateNvPlatePicker();
       populateTemplateSelects($('nv-type').value, $('nv-template'), null, false);
       const tpl = getTemplateById($('nv-template').value);
       if (tpl) $('nv-name').value = tpl.defaultName;
+      nvOdoLimit = defaultOdoLimitForVehicle(getSelectedVehicleType('nv-type', 'nv-type-custom'), $('nv-template').value);
+      refreshNvLimitUI();
       closeModal('modal-vehicles');
       openModal('modal-add-vehicle');
     });
     $('nv-type').addEventListener('change', () => {
-      const nextType = $('nv-type').value;
-      if (nextType === 'Kendaraan Listrik (EV)') {
+      syncCustomTypeVisibility('nv-type', 'nv-type-custom');
+      const nextType = getSelectedVehicleType('nv-type', 'nv-type-custom');
+      if (/Listrik|\bEV\b/i.test(nextType)) {
         nvPlateStyle = 'ev_white';
       } else if (nvPlateStyle === 'ev_white') {
         nvPlateStyle = 'white';
       }
       updateNvPlatePicker();
-      populateTemplateSelects(nextType, $('nv-template'), null, false);
+      populateTemplateSelects($('nv-type').value, $('nv-template'), null, false);
       const tpl = getTemplateById($('nv-template').value);
       if (tpl) $('nv-name').value = tpl.defaultName;
+      nvOdoLimit = defaultOdoLimitForVehicle(nextType, $('nv-template').value);
+      refreshNvLimitUI();
     });
     if ($('nv-plate')) $('nv-plate').addEventListener('input', updateNvPlatePicker);
     if ($('nv-year')) $('nv-year').addEventListener('input', updateNvPlatePicker);
@@ -2337,10 +2797,48 @@
       }
       const tpl = getTemplateById($('nv-template').value);
       if (tpl) $('nv-name').value = tpl.defaultName;
+      nvOdoLimit = defaultOdoLimitForVehicle(getSelectedVehicleType('nv-type', 'nv-type-custom'), $('nv-template').value);
+      refreshNvLimitUI();
+    });
+    document.querySelectorAll('#mini-tab-nv-limit .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.dataset.odoLimit === 'custom') {
+          $('nv-limit-custom-wrap').classList.remove('hidden');
+          const cur = getNumInput('nv-odo-limit-custom');
+          if (!cur) setNumInput('nv-odo-limit-custom', nvOdoLimit);
+          nvOdoLimit = Math.max(1000, getNumInput('nv-odo-limit-custom') || 100000);
+          document.querySelectorAll('#mini-tab-nv-limit .mini-tab-btn').forEach((x) => x.classList.toggle('active', x === b));
+          if ($('nv-rollover-q')) $('nv-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(nvOdoLimit)} km?`;
+          updateRolloverPreviewHint('nv-odo', nvRollover, 'nv-rollover-hint', 'Bisa pakai koma (misal 17.954,2).', nvOdoLimit);
+          $('nv-odo-limit-custom').focus();
+        } else {
+          nvOdoLimit = Number(b.dataset.odoLimit) || 100000;
+          refreshNvLimitUI();
+        }
+      });
+    });
+    if ($('nv-odo-limit-custom')) {
+      $('nv-odo-limit-custom').addEventListener('input', () => {
+        nvOdoLimit = Math.max(1000, getNumInput('nv-odo-limit-custom') || 100000);
+        if ($('nv-rollover-q')) $('nv-rollover-q').textContent = `Lewat ${formatOdoLimitLabel(nvOdoLimit)} km?`;
+        updateRolloverPreviewHint('nv-odo', nvRollover, 'nv-rollover-hint', 'Bisa pakai koma (misal 17.954,2).', nvOdoLimit);
+      });
+    }
+    if ($('nv-odo')) {
+      $('nv-odo').addEventListener('input', () => {
+        updateRolloverPreviewHint('nv-odo', nvRollover, 'nv-rollover-hint', 'Bisa pakai koma (misal 17.954,2).', nvOdoLimit);
+      });
+    }
+    document.querySelectorAll('#mini-tab-nv-rollover .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        nvRollover = Number(b.dataset.rollover) || 0;
+        setRolloverTabs('mini-tab-nv-rollover', nvRollover);
+        updateRolloverPreviewHint('nv-odo', nvRollover, 'nv-rollover-hint', 'Bisa pakai koma (misal 17.954,2).', nvOdoLimit);
+      });
     });
     $('form-add-vehicle').addEventListener('submit', (e) => {
       e.preventDefault();
-      const odo = getNumInput('nv-odo');
+      const odo = resolveOdoInput(getNumInput('nv-odo'), nvRollover, { odoDisplayMode: 'reset', odoRolloverLimit: nvOdoLimit });
       const tplId = $('nv-template').value;
       const isBlank = !tplId || tplId === 'none';
       const name = $('nv-name').value.trim();
@@ -2353,10 +2851,10 @@
       const v = normalizeVehicle({
         id: makeId('veh'),
         profile: {
-          type: $('nv-type').value, name,
+          type: getSelectedVehicleType('nv-type', 'nv-type-custom'), name,
           plateNumber: plate, plateStyle: nvPlateStyle,
           year: Number($('nv-year').value),
-          currentOdo: odo, dailyKm: 30, lastOdoUpdate: today(),
+          currentOdo: odo, odoRolloverLimit: nvOdoLimit, odoDisplayMode: 'reset', dailyKm: 30, lastOdoUpdate: today(),
           templateId: isBlank ? 'none' : tplId,
           odoReminder: { enabled: true, value: 1, unit: 'weeks' }
         },
@@ -2394,7 +2892,7 @@
     // ---- Template Perawatan & Custom Template di Profil ----
     $('apply-template-select').addEventListener('change', () => {
       if ($('apply-template-select').value === '__create_custom__') {
-        populateTemplateSelects(null, $('apply-template-select'), state.profile.templateId || 'vario-pcx', true);
+        populateTemplateSelects(state.profile.type, $('apply-template-select'), state.profile.templateId || 'vario-pcx', false);
         renderTemplatePreview();
         openCustomTemplateModal(null, false);
         return;
@@ -2589,19 +3087,58 @@
     });
 
     // ---- Odometer ----
-    function openOdo() { setNumInput('modal-input-odo', state.profile.currentOdo); openModal('modal-odo'); }
+    function refreshModalOdoHint() {
+      const hintEl = $('modal-odo-hint');
+      if (!hintEl) return;
+      const raw = getNumInput('modal-input-odo');
+      const total = resolveOdoInput(raw, modalRollover);
+      if (getOdoDisplayMode() === 'continue') {
+        const r = getOdoRolloverCount(total);
+        hintEl.textContent = r > 0 ? `Mode Lanjutkan · ${r}x putaran (spidometer: ${odoNum(getOdoMeterValue(total))} km)` : 'Mode Lanjutkan (total kumulatif).';
+      } else {
+        hintEl.textContent = modalRollover > 0
+          ? `Total tercatat: ${odoNum(total)} km (kode -${modalRollover}-)`
+          : 'Isi angka sesuai spidometer (bisa pakai koma).';
+      }
+    }
+    function openOdo() {
+      modalRollover = getOdoRolloverCount(state.profile.currentOdo);
+      setRolloverTabs('mini-tab-modal-rollover', modalRollover);
+      if ($('mini-tab-modal-rollover')) {
+        $('mini-tab-modal-rollover').hidden = getOdoDisplayMode() === 'continue';
+      }
+      setNumInput('modal-input-odo', odoInputDisplayVal(state.profile.currentOdo));
+      refreshModalOdoHint();
+      openModal('modal-odo');
+    }
     $('btn-open-odo-modal').addEventListener('click', openOdo);
     $('btn-log-odo').addEventListener('click', openOdo);
+    if ($('modal-input-odo')) $('modal-input-odo').addEventListener('input', refreshModalOdoHint);
+    document.querySelectorAll('#mini-tab-modal-rollover .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        modalRollover = Number(b.dataset.rollover) || 0;
+        setRolloverTabs('mini-tab-modal-rollover', modalRollover);
+        refreshModalOdoHint();
+      });
+    });
     document.querySelectorAll('[data-add-km]').forEach((c) => c.addEventListener('click', () => {
-      setNumInput('modal-input-odo', getNumInput('modal-input-odo') + Number(c.dataset.addKm));
+      const lim = getOdoRolloverLimit();
+      let next = getNumInput('modal-input-odo') + Number(c.dataset.addKm);
+      if (getOdoDisplayMode() === 'reset' && next >= lim) {
+        modalRollover += Math.floor(next / lim);
+        next = Math.round((next % lim) * 10) / 10;
+        setRolloverTabs('mini-tab-modal-rollover', modalRollover);
+      }
+      setNumInput('modal-input-odo', next);
+      refreshModalOdoHint();
     }));
     $('form-update-odo').addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = getNumInput('modal-input-odo');
+      const v = resolveOdoInput(getNumInput('modal-input-odo'), modalRollover);
       if (v < state.profile.currentOdo) { toast('Odometer tidak boleh lebih kecil dari sebelumnya'); return; }
       setOdometer(v, today());
       save(); renderAll(); closeModal('modal-odo');
-      toast(`Odometer diperbarui: ${num(v)} km`);
+      toast(`Odometer diperbarui: ${formatOdoDisplay(v)} km`);
     });
     $('btn-apply-avg').addEventListener('click', () => {
       const st = computeStats();
@@ -2624,7 +3161,7 @@
       $('rem-category').value = reminderFilter === 'all' ? 'oli' : reminderFilter;
       setNumInput('rem-interval-km', 3000);
       $('rem-interval-months').value = 3;
-      setNumInput('rem-last-odo', state.profile.currentOdo);
+      setNumInput('rem-last-odo', odoInputDisplayVal(state.profile.currentOdo));
       $('rem-last-date').value = today();
       setNumInput('rem-est-cost', 75000);
       openModal('modal-reminder');
@@ -2638,7 +3175,7 @@
         name: $('rem-name').value.trim(),
         intervalKm: Math.max(100, getNumInput('rem-interval-km') || 2000),
         intervalMonths: Math.max(0.5, Number($('rem-interval-months').value) || 1),
-        lastOdo: getNumInput('rem-last-odo'),
+        lastOdo: resolveOdoInput(getNumInput('rem-last-odo'), getOdoRolloverCount(state.profile.currentOdo)),
         lastDate: $('rem-last-date').value || today(),
         estCost: getNumInput('rem-est-cost'),
         notes: $('rem-notes').value.trim()
@@ -2679,7 +3216,8 @@
       e.preventDefault();
       const r = state.reminders.find((x) => x.id === $('comp-rem-id').value);
       if (!r) return;
-      const odo = getNumInput('comp-odo') || state.profile.currentOdo;
+      const rawCompOdo = getNumInput('comp-odo');
+      const odo = rawCompOdo ? resolveOdoInput(rawCompOdo, getOdoRolloverCount(state.profile.currentOdo)) : state.profile.currentOdo;
       const date = $('comp-date').value || today();
       const cost = getNumInput('comp-cost');
       r.lastOdo = odo; r.lastDate = date;
@@ -2785,7 +3323,7 @@
       $('exp-id').value = '';
       const n = parseISO(today());
       $('exp-date').value = viewY === n.getFullYear() && viewM === n.getMonth() ? today() : fmtISO(new Date(viewY, viewM, 15));
-      setNumInput('exp-odo', state.profile.currentOdo);
+      setNumInput('exp-odo', odoInputDisplayVal(state.profile.currentOdo));
       openModal('modal-expense');
     });
     $('form-expense').addEventListener('submit', (e) => {
@@ -2795,7 +3333,7 @@
       const payload = {
         id: id || makeId('exp'), title: $('exp-title').value.trim(), category: $('exp-category').value,
         cost: getNumInput('exp-cost'), date,
-        odo: getNumInput('exp-odo') || state.profile.currentOdo, note: $('exp-note').value.trim()
+        odo: getNumInput('exp-odo') ? resolveOdoInput(getNumInput('exp-odo'), getOdoRolloverCount(state.profile.currentOdo)) : state.profile.currentOdo, note: $('exp-note').value.trim()
       };
       const i = state.expenses.findIndex((x) => x.id === id);
       if (i >= 0) state.expenses[i] = payload; else state.expenses.push(payload);
@@ -2831,8 +3369,9 @@
 
     // ---- Profil ----
     $('input-vehicle-type').addEventListener('change', () => {
-      const nextType = $('input-vehicle-type').value;
-      if (nextType === 'Kendaraan Listrik (EV)') {
+      syncCustomTypeVisibility('input-vehicle-type', 'input-vehicle-type-custom');
+      const nextType = getSelectedVehicleType('input-vehicle-type', 'input-vehicle-type-custom');
+      if (/Listrik|\bEV\b/i.test(nextType)) {
         profilePlateStyle = 'ev_white';
       } else if (profilePlateStyle === 'ev_white') {
         profilePlateStyle = 'white';
@@ -2843,9 +3382,10 @@
     if ($('input-vehicle-year')) $('input-vehicle-year').addEventListener('input', updateProfilePlatePicker);
     $('form-profile').addEventListener('submit', (e) => {
       e.preventDefault();
-      const odo = getNumInput('input-current-odo');
       const p = state.profile;
-      p.type = $('input-vehicle-type').value;
+      p.odoRolloverLimit = profileOdoLimit;
+      const odo = resolveOdoInput(getNumInput('input-current-odo'), profileRollover, p);
+      p.type = getSelectedVehicleType('input-vehicle-type', 'input-vehicle-type-custom');
       p.name = $('input-vehicle-name').value.trim() || 'Kendaraan';
       const rawPlate = $('input-plate-number').value.trim().toUpperCase();
       p.plateNumber = formatPlateNumber(rawPlate, false) || rawPlate;
@@ -2855,6 +3395,47 @@
       p.dailyKm = profileRateUnit === 'week' ? Math.max(1, Math.round(rateVal / 7)) : Math.max(1, Math.round(rateVal));
       if (odo !== p.currentOdo) setOdometer(odo, today());
       save(); renderAll(); toast('Profil disimpan');
+    });
+
+    document.querySelectorAll('#mini-tab-profile-limit .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.dataset.odoLimit === 'custom') {
+          $('profile-limit-custom-wrap').classList.remove('hidden');
+          const cur = getNumInput('input-odo-limit-custom');
+          if (!cur) setNumInput('input-odo-limit-custom', profileOdoLimit);
+          profileOdoLimit = Math.max(1000, getNumInput('input-odo-limit-custom') || 100000);
+          document.querySelectorAll('#mini-tab-profile-limit .mini-tab-btn').forEach((x) => x.classList.toggle('active', x === b));
+          if ($('lbl-profile-odo-display')) $('lbl-profile-odo-display').textContent = `Tampilan ≥ ${formatOdoLimitLabel(profileOdoLimit)} km`;
+          $('input-odo-limit-custom').focus();
+        } else {
+          profileOdoLimit = Number(b.dataset.odoLimit) || 100000;
+          state.profile.odoRolloverLimit = profileOdoLimit;
+          save(); renderAll();
+        }
+      });
+    });
+    if ($('input-odo-limit-custom')) {
+      $('input-odo-limit-custom').addEventListener('input', () => {
+        profileOdoLimit = Math.max(1000, getNumInput('input-odo-limit-custom') || 100000);
+        if ($('lbl-profile-odo-display')) $('lbl-profile-odo-display').textContent = `Tampilan ≥ ${formatOdoLimitLabel(profileOdoLimit)} km`;
+      });
+    }
+
+    // Mini tab putaran odometer & pilihan tampilan odometer di Profil
+    document.querySelectorAll('#mini-tab-profile-rollover .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        profileRollover = Number(b.dataset.rollover) || 0;
+        setRolloverTabs('mini-tab-profile-rollover', profileRollover);
+      });
+    });
+    document.querySelectorAll('#mini-tab-odo-display .mini-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const mode = b.dataset.odoDisplay === 'continue' ? 'continue' : 'reset';
+        if (state.profile.odoDisplayMode === mode) return;
+        state.profile.odoDisplayMode = mode;
+        save(); renderAll();
+        toast(mode === 'continue' ? 'Tampilan odometer: Lanjutkan (total kumulatif)' : 'Tampilan odometer: Mulai dari awal (sesuai spidometer)');
+      });
     });
 
     // Mini tab pilihan rata-rata per hari / per minggu
@@ -3146,5 +3727,10 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => { init(); renderAll(); });
+  const bootApp = () => { init(); renderAll(); };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp);
+  } else {
+    bootApp();
+  }
 })();
