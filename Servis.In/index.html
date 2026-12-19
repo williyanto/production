@@ -551,6 +551,16 @@
                 </div>
                 <button type="button" class="btn-primary-full" id="btn-save-odo-rem">Simpan jadwal</button>
               </div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+                <div class="row-between">
+                  <span class="row-label"><svg class="ic"><use href="#i-bell"/></svg>Notifikasi Browser</span>
+                  <label class="toggle"><input type="checkbox" id="input-notif-enabled"><span class="slider"></span></label>
+                </div>
+                <div class="row-between" style="margin-top:6px;">
+                  <small class="rate-hint" id="notif-perm-status" style="margin:0;">Izin notifikasi: belum aktif</small>
+                  <button type="button" class="link-btn" id="btn-test-notif" hidden>Tes Notifikasi</button>
+                </div>
+              </div>
             </div>
           </details>
 
@@ -591,7 +601,7 @@
           <details class="acc" id="acc-data">
             <summary>
               <span class="acc-ic"><svg class="ic"><use href="#i-database"/></svg></span>
-              <span class="acc-title">Data &amp; Cadangan<small>Backup, restore, ekspor CSV</small></span>
+              <span class="acc-title">Data &amp; Cadangan<small>Backup, restore, CSV &amp; Kalender (.ics)</small></span>
               <svg class="ic acc-chev"><use href="#i-chevron-down"/></svg>
             </summary>
             <div class="acc-body">
@@ -600,6 +610,7 @@
                 <button type="button" class="btn-outline" id="btn-export-json"><svg class="ic"><use href="#i-download"/></svg>Backup semua data (JSON)</button>
                 <button type="button" class="btn-outline" id="btn-import-json"><svg class="ic"><use href="#i-upload"/></svg>Restore dari file backup</button>
                 <button type="button" class="btn-outline" id="btn-export-csv"><svg class="ic"><use href="#i-file"/></svg>Ekspor riwayat (CSV)</button>
+                <button type="button" class="btn-outline" id="btn-export-ics"><svg class="ic"><use href="#i-calendar"/></svg>Ekspor jadwal ke Kalender (.ics)</button>
               </div>
               <input type="file" id="input-import-file" accept="application/json,.json" hidden>
             </div>

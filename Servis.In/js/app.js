@@ -26,6 +26,7 @@
   const OLD_KEY = 'servis_in_app_state_v2026';
   const ACCOUNTS_KEY = 'servis_in_accounts_v1';
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
+  const NOTIF_DATE_KEY = 'servis_in_last_notif_date';
 
   const APP_VERSION = '2.0.2';
   const APP_UPDATED_DATE = '19 Desember 2026';
@@ -861,6 +862,7 @@
       writeToSyncFile().catch(() => {});
     }
     updateSyncStatusUI();
+    updateNotifUI();
   }
 
   // UI state
@@ -1764,6 +1766,7 @@
     document.querySelectorAll('[data-odo-preset]').forEach((c) => c.classList.toggle('active', c.dataset.odoPreset === `${r.value}-${r.unit}`));
 
     updateSyncStatusUI();
+    updateNotifUI();
   }
 
   function renderVehicleList() {
@@ -1859,6 +1862,7 @@
       `;
       $('item-actions').innerHTML = `
         <button type="button" class="btn-primary" data-item-act="complete-rem" data-id="${it.id}">Catat Selesai</button>
+        <button type="button" class="btn-ghost" data-item-act="export-rem-ics" data-id="${it.id}">Kalender (.ics)</button>
         <button type="button" class="btn-ghost" data-item-act="edit-rem" data-id="${it.id}">Edit</button>
         <button type="button" class="btn-ghost" style="color:var(--danger)" data-item-act="delete-rem" data-id="${it.id}">Hapus</button>
       `;
@@ -1877,10 +1881,153 @@
       `;
       $('item-actions').innerHTML = `
         <button type="button" class="btn-primary" data-item-act="renew-doc" data-id="${d.id}">Perpanjang</button>
+        <button type="button" class="btn-ghost" data-item-act="export-doc-ics" data-id="${d.id}">Kalender (.ics)</button>
         <button type="button" class="btn-ghost" data-item-act="edit-doc" data-id="${d.id}">Edit</button>
         <button type="button" class="btn-ghost" style="color:var(--danger)" data-item-act="delete-doc" data-id="${d.id}">Hapus</button>
       `;
       openModal('modal-item');
+    }
+  }
+
+  // ---------------- Kalender (.ics) & Notifikasi Browser ----------------
+  function icsEscape(s) {
+    return String(s == null ? '' : s)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function icsDate(iso) {
+    return String(iso || today()).replace(/-/g, '').slice(0, 8);
+  }
+
+  function buildIcsContent(events) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Servis.In//Jadwal Perawatan Kendaraan//ID',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+    events.forEach((ev) => {
+      const start = icsDate(ev.dateISO);
+      const end = icsDate(addDays(ev.dateISO, 1));
+      const alarmDays = Math.max(1, Number(ev.remindDays) || 1);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${icsEscape(ev.uid)}@servis.in`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        `SUMMARY:${icsEscape(ev.title)}`,
+        `DESCRIPTION:${icsEscape(ev.description || '')}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEscape(ev.title)}`,
+        `TRIGGER:-P${alarmDays}D`,
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+
+  function reminderToIcsEvent(raw) {
+    const it = evalReminder(raw);
+    const p = state.profile;
+    return {
+      uid: `rem-${it.id}`,
+      dateISO: it.effectiveDue,
+      remindDays: 3,
+      title: `[Servis.In] ${it.name} — ${p.name}`,
+      description: `Kendaraan: ${p.name} (${p.plateNumber})\\nTarget Odometer: ${formatOdoDisplay(it.targetOdo, p)} km\\nEstimasi Biaya: ${rp(it.estCost)}${it.notes ? '\\nCatatan: ' + it.notes : ''}`
+    };
+  }
+
+  function docToIcsEvent(raw) {
+    const d = evalDoc(raw);
+    const p = state.profile;
+    const t = DOC_TYPES[d.type] || DOC_TYPES.lainnya;
+    return {
+      uid: `doc-${d.id}`,
+      dateISO: d.expiry,
+      remindDays: d.remindDays || 14,
+      title: `[Servis.In] Jatuh Tempo ${d.name} — ${p.name}`,
+      description: `Jenis: ${t.label}\\nKendaraan: ${p.name} (${p.plateNumber})\\nBerlaku sampai: ${fmtDate(d.expiry)}${d.notes ? '\\nCatatan: ' + d.notes : ''}`
+    };
+  }
+
+  function exportAllSchedulesIcs() {
+    const events = [
+      ...state.reminders.map(reminderToIcsEvent),
+      ...state.documents.map(docToIcsEvent)
+    ];
+    if (!events.length) {
+      toast('Belum ada jadwal perawatan atau dokumen untuk diekspor');
+      return;
+    }
+    const slug = (state.profile.name || 'kendaraan').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kendaraan';
+    download(`servisin-jadwal-${slug}-${today()}.ics`, buildIcsContent(events), 'text/calendar;charset=utf-8');
+    toast(`${events.length} jadwal diekspor ke Kalender (.ics)`);
+  }
+
+  function updateNotifUI() {
+    const toggle = $('input-notif-enabled');
+    const statusEl = $('notif-perm-status');
+    const testBtn = $('btn-test-notif');
+    if (!toggle || !statusEl) return;
+    if (!('Notification' in window)) {
+      toggle.checked = false;
+      toggle.disabled = true;
+      statusEl.textContent = 'Browser ini belum mendukung notifikasi web.';
+      if (testBtn) testBtn.hidden = true;
+      return;
+    }
+    const perm = Notification.permission;
+    const active = Boolean(store && store.notifEnabled) && perm === 'granted';
+    toggle.checked = active;
+    toggle.disabled = false;
+    if (perm === 'denied') {
+      statusEl.textContent = 'Izin diblokir browser. Aktifkan lewat pengaturan situs.';
+      if (testBtn) testBtn.hidden = true;
+    } else if (active) {
+      statusEl.textContent = 'Aktif · pengingat otomatis saat ada jadwal dekat/lewat.';
+      if (testBtn) testBtn.hidden = false;
+    } else if (perm === 'granted') {
+      statusEl.textContent = 'Izin diberikan (nonaktif).';
+      if (testBtn) testBtn.hidden = false;
+    } else {
+      statusEl.textContent = 'Izin notifikasi: belum aktif.';
+      if (testBtn) testBtn.hidden = true;
+    }
+  }
+
+  function maybeShowDailyNotification(force = false) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!force && (!store || !store.notifEnabled)) return;
+    const t = today();
+    if (!force && localStorage.getItem(NOTIF_DATE_KEY) === t) return;
+
+    const urgentRems = evaluated().filter((r) => r.status !== 'good');
+    const urgentDocs = docsEval().filter((d) => d.status !== 'good');
+    const odo = evalOdoReminder();
+    const parts = [];
+    if (urgentRems.length) parts.push(`${urgentRems.length} perawatan (${urgentRems[0].name})`);
+    if (urgentDocs.length) parts.push(`${urgentDocs.length} dokumen (${urgentDocs[0].name})`);
+    if (odo.isDue) parts.push('saatnya update odometer');
+
+    if (!parts.length && !force) return;
+    const body = parts.length
+      ? `${state.profile.name}: ${parts.join(', ')}.`
+      : `${state.profile.name}: Semua jadwal servis & dokumen aman.`;
+    try {
+      new Notification('Pengingat Servis.In', { body, icon: 'assets/logo.png' });
+      localStorage.setItem(NOTIF_DATE_KEY, t);
+    } catch (err) {
+      if (force) toast('Gagal menampilkan notifikasi di browser ini');
     }
   }
 
@@ -2148,6 +2295,16 @@
           save(); renderAll();
         });
       });
+    } else if (a === 'export-rem-ics') {
+      const raw = state.reminders.find((x) => x.id === id); if (!raw) return;
+      const ev = reminderToIcsEvent(raw);
+      download(`servisin-${raw.id}.ics`, buildIcsContent([ev]), 'text/calendar;charset=utf-8');
+      toast(`"${raw.name}" diekspor ke Kalender (.ics)`);
+    } else if (a === 'export-doc-ics') {
+      const raw = state.documents.find((x) => x.id === id); if (!raw) return;
+      const ev = docToIcsEvent(raw);
+      download(`servisin-${raw.id}.ics`, buildIcsContent([ev]), 'text/calendar;charset=utf-8');
+      toast(`"${raw.name}" diekspor ke Kalender (.ics)`);
     } else if (a === 'delete-log') {
       if (state.odoLog.length <= 1) { toast('Minimal satu catatan odometer'); return; }
       const entry = state.odoLog.find((x) => x.date === id); if (!entry) return;
@@ -3584,7 +3741,38 @@
       };
       reader.readAsText(file);
     });
-    $('btn-export-csv').addEventListener('click', () => {
+      if ($('btn-export-ics')) $('btn-export-ics').addEventListener('click', exportAllSchedulesIcs);
+      if ($('input-notif-enabled')) {
+        $('input-notif-enabled').addEventListener('change', async (e) => {
+          if (!('Notification' in window)) { e.target.checked = false; return; }
+          if (e.target.checked) {
+            let perm = Notification.permission;
+            if (perm === 'default') perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+              store.notifEnabled = true;
+              save(); updateNotifUI();
+              maybeShowDailyNotification(true);
+              toast('Notifikasi pengingat diaktifkan');
+            } else {
+              store.notifEnabled = false;
+              e.target.checked = false;
+              save(); updateNotifUI();
+              toast(perm === 'denied' ? 'Izin notifikasi ditolak browser' : 'Izin notifikasi dibatalkan');
+            }
+          } else {
+            store.notifEnabled = false;
+            save(); updateNotifUI();
+            toast('Notifikasi pengingat dinonaktifkan');
+          }
+        });
+      }
+      if ($('btn-test-notif')) {
+        $('btn-test-notif').addEventListener('click', () => {
+          maybeShowDailyNotification(true);
+          toast('Notifikasi tes dikirim');
+        });
+      }
+      $('btn-export-csv').addEventListener('click', () => {
       const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
       const rows = [['Kendaraan', 'Tanggal', 'Kategori', 'Perawatan', 'Biaya', 'Odometer', 'Catatan'].map(q).join(',')];
       store.vehicles.forEach((v) => {
@@ -3739,7 +3927,7 @@
     }
   }
 
-  const bootApp = () => { init(); renderAll(); };
+  const bootApp = () => { init(); renderAll(); maybeShowDailyNotification(false); };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootApp);
   } else {
