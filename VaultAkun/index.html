@@ -4301,6 +4301,7 @@
       // ==========================================
       function handleSortChange(val) {
         currentSort = val || "default";
+        if (typeof updateMobileFilterDot === "function") updateMobileFilterDot();
         renderList();
       }
 
