@@ -378,7 +378,7 @@
 
         <!-- Tabs Metode Pemulihan -->
         <div class="px-5 pt-3">
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
             <button
               type="button"
               id="reset-tab-recovery"
@@ -389,19 +389,11 @@
             </button>
             <button
               type="button"
-              id="reset-tab-google"
-              onclick="switchResetTab('google')"
+              id="reset-tab-email"
+              onclick="switchResetTab('email')"
               class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             >
-              Kode / Google
-            </button>
-            <button
-              type="button"
-              id="reset-tab-wipe"
-              onclick="switchResetTab('wipe')"
-              class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-rose-500"
-            >
-              Reset Lokal
+              Verifikasi Email
             </button>
           </div>
         </div>
@@ -456,62 +448,62 @@
             </button>
           </form>
 
-          <!-- Panel 2: Verifikasi Google + Kode OTP 6-Digit / Link Reset -->
-          <div id="reset-panel-google" class="hidden space-y-3">
+          <!-- Panel 2: Verifikasi Link via Email (Firebase Email Link) -->
+          <div id="reset-panel-email" class="hidden space-y-3">
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              Verifikasi kepemilikan akun melalui <strong>Google Auth</strong> untuk mendapatkan <strong>kode verifikasi 6-digit</strong> &amp; <strong>tautan reset</strong> (berlaku 5 menit).
+              Masukkan alamat email Anda. Kami akan mengirimkan <strong>link verifikasi resmi</strong> langsung ke inbox email Anda untuk memulihkan Cloud atau mereset brankas.
             </p>
-            <button
-              type="button"
-              id="reset-google-send-btn"
-              onclick="requestGoogleResetVerification()"
-              class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 cursor-pointer transition-colors"
-            >
-              <i data-lucide="shield-check" class="w-4 h-4 text-blue-500"></i>
-              <span>Kirim Kode Verifikasi via Google</span>
-            </button>
-
-            <div id="reset-google-otp-box" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="font-semibold text-emerald-600 dark:text-emerald-400">Terverifikasi: <span id="reset-verified-email"></span></span>
-                  <span id="reset-otp-countdown" class="font-mono text-emerald-600 dark:text-emerald-400">05:00</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] text-slate-600 dark:text-slate-300">Kode Verifikasi: <strong id="reset-otp-preview" class="font-mono text-sm tracking-widest text-slate-900 dark:text-white">------</strong></span>
-                  <button
-                    type="button"
-                    onclick="copyResetLinkToClipboard()"
-                    class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 cursor-pointer"
-                  >
-                    Salin Link Reset
-                  </button>
-                </div>
-              </div>
-
+            <form id="reset-email-send-form" onsubmit="sendFirebaseResetEmailLink(event)" class="space-y-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Masukkan Kode Verifikasi 6-Digit</label>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat Email</label>
                 <input
-                  type="text"
-                  id="reset-otp-input"
-                  maxlength="6"
-                  inputmode="numeric"
-                  placeholder="000000"
-                  class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-sm font-mono tracking-[0.35em] text-center text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  type="email"
+                  id="reset-email-input"
+                  required
+                  placeholder="nama@gmail.com"
+                  class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
+              <button
+                type="submit"
+                id="reset-email-send-btn"
+                class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>Kirim Link Verifikasi ke Email</span>
+              </button>
+            </form>
 
+            <div id="reset-email-sent-box" class="hidden p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-1.5">
+              <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                <i data-lucide="mail-check" class="w-4 h-4"></i>
+                Link Verifikasi Terkirim!
+              </p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                Silakan buka inbox (atau folder Spam) pada <strong id="reset-email-sent-target"></strong> dan klik tautan verifikasi untuk melanjutkan pemulihan.
+              </p>
+            </div>
+
+            <div id="reset-email-verified-box" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  Email Terverifikasi: <span id="reset-verified-email"></span>
+                </p>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                  Pilih tindakan untuk melanjutkan akses ke VaultAkun:
+                </p>
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onclick="verifyOtpAndRestoreCloud()"
+                  onclick="restoreCloudAfterEmailVerify()"
                   class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Pulihkan Cloud
                 </button>
                 <button
                   type="button"
-                  onclick="verifyOtpAndResetLocal()"
+                  onclick="performLocalVaultWipe()"
                   class="py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Reset Brankas
@@ -519,29 +511,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Panel 3: Reset Brankas Lokal (Hapus Data) -->
-          <form id="reset-panel-wipe" onsubmit="confirmWipeLocalVault(event)" class="hidden space-y-3">
-            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-600 dark:text-rose-400 leading-relaxed">
-              <strong>Peringatan:</strong> Data lokal terenkripsi AES-256-GCM tidak dapat dibuka tanpa Master Password atau Recovery Key. Opsi ini menghapus brankas lokal di perangkat ini agar Anda bisa membuat ulang.
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Ketik <span class="font-mono text-rose-500">RESET</span> untuk konfirmasi</label>
-              <input
-                type="text"
-                id="reset-wipe-confirm-input"
-                required
-                placeholder="Ketik RESET"
-                class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
-              />
-            </div>
-            <button
-              type="submit"
-              class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition-colors"
-            >
-              Hapus Brankas Lokal &amp; Mulai Ulang
-            </button>
-          </form>
         </div>
       </div>
     </div>
@@ -3099,14 +3068,13 @@
       }
 
       const RECOVERY_STORAGE_KEY = "vaultakun_recovery_key_v1";
-      const RESET_SESSION_KEY = "vaultakun_reset_session_v1";
-      let resetOtpCountdownTimer = null;
+      const EMAIL_RESET_PENDING_KEY = "vaultakun_email_reset_pending_v1";
 
       function openResetPasswordModal(defaultTab = "recovery") {
         const modal = document.getElementById("reset-vault-modal");
         if (!modal) return;
         const hasRecovery = Boolean(localStorage.getItem(RECOVERY_STORAGE_KEY));
-        switchResetTab(hasRecovery ? defaultTab : "google");
+        switchResetTab(hasRecovery ? defaultTab : "email");
         const errEl = document.getElementById("reset-modal-error");
         if (errEl) errEl.classList.add("hidden");
         modal.classList.remove("hidden");
@@ -3119,10 +3087,6 @@
         if (modal) {
           modal.classList.add("hidden");
           modal.classList.remove("flex");
-        }
-        if (resetOtpCountdownTimer) {
-          clearInterval(resetOtpCountdownTimer);
-          resetOtpCountdownTimer = null;
         }
       }
 
@@ -3140,11 +3104,12 @@
 
       function switchResetTab(tab) {
         showResetModalError("");
-        ["recovery", "google", "wipe"].forEach((t) => {
+        const activeTab = tab === "recovery" ? "recovery" : "email";
+        ["recovery", "email"].forEach((t) => {
           const btn = document.getElementById(`reset-tab-${t}`);
           const panel = document.getElementById(`reset-panel-${t}`);
           if (btn) {
-            if (t === tab) {
+            if (t === activeTab) {
               btn.className =
                 "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm";
             } else {
@@ -3152,7 +3117,7 @@
                 "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
             }
           }
-          if (panel) panel.classList.toggle("hidden", t !== tab);
+          if (panel) panel.classList.toggle("hidden", t !== activeTab);
         });
       }
 
@@ -3246,148 +3211,88 @@
         }
       }
 
-      async function requestGoogleResetVerification() {
+      async function sendFirebaseResetEmailLink(e) {
+        e.preventDefault();
         showResetModalError("");
+        const email = (document.getElementById("reset-email-input")?.value || "").trim();
+        if (!email) return;
+
         if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
           showResetModalError("Firebase Config belum siap atau koneksi internet bermasalah.");
           return;
         }
+
+        const btn = document.getElementById("reset-email-send-btn");
+        if (btn) btn.disabled = true;
+
         try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: "select_account" });
-          const result = await firebase.auth().signInWithPopup(provider);
+          const actionCodeSettings = {
+            url: `${window.location.origin}${window.location.pathname}?email_reset=1`,
+            handleCodeInApp: true,
+          };
+          await firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings);
+          localStorage.setItem(EMAIL_RESET_PENDING_KEY, email);
+
+          const sentBox = document.getElementById("reset-email-sent-box");
+          const sentTarget = document.getElementById("reset-email-sent-target");
+          if (sentTarget) sentTarget.textContent = email;
+          if (sentBox) sentBox.classList.remove("hidden");
+          showToast(`Link verifikasi dikirim ke ${email}`);
+        } catch (err) {
+          console.error("Firebase sendSignInLinkToEmail error:", err);
+          if (err && err.code === "auth/operation-not-allowed") {
+            showResetModalError(
+              "Fitur Email Link belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password → Email link).",
+            );
+          } else {
+            showResetModalError(
+              `Gagal mengirim email verifikasi (${err?.code || "periksa konfigurasi Firebase Auth"}).`,
+            );
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function handleIncomingFirebaseEmailLink() {
+        if (typeof firebase === "undefined" || !isFirebaseReady) return;
+        try {
+          if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+          let email = localStorage.getItem(EMAIL_RESET_PENDING_KEY) || "";
+          if (!email) {
+            openResetPasswordModal("email");
+            showResetModalError("Masukkan email Anda kembali untuk menyelesaikan verifikasi link.");
+            return;
+          }
+          const result = await firebase.auth().signInWithEmailLink(email, window.location.href);
+          localStorage.removeItem(EMAIL_RESET_PENDING_KEY);
           firebaseUser = result.user;
           updateFirebaseUI();
+          window.history.replaceState({}, document.title, window.location.pathname);
 
-          const rand = new Uint32Array(2);
-          crypto.getRandomValues(rand);
-          const otp = String(100000 + (rand[0] % 900000));
-          const token = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
-            b.toString(16).padStart(2, "0"),
-          ).join("");
-          const expiresAt = Date.now() + 5 * 60 * 1000;
-
-          sessionStorage.setItem(
-            RESET_SESSION_KEY,
-            JSON.stringify({
-              otp,
-              token,
-              email: firebaseUser.email || firebaseUser.displayName || "Akun Google",
-              expiresAt,
-              attempts: 0,
-            }),
-          );
-
-          renderGoogleOtpBox();
-          showToast("Kode verifikasi 6-digit & link reset dibuat (berlaku 5 menit)");
+          openResetPasswordModal("email");
+          document.getElementById("reset-email-send-form")?.classList.add("hidden");
+          document.getElementById("reset-email-sent-box")?.classList.add("hidden");
+          const verifiedBox = document.getElementById("reset-email-verified-box");
+          const verifiedEmailEl = document.getElementById("reset-verified-email");
+          if (verifiedEmailEl) verifiedEmailEl.textContent = firebaseUser.email || email;
+          if (verifiedBox) verifiedBox.classList.remove("hidden");
+          showToast("Email berhasil diverifikasi!");
         } catch (err) {
-          showResetModalError(
-            err && err.code === "auth/popup-closed-by-user"
-              ? "Verifikasi Google dibatalkan."
-              : `Gagal verifikasi Google (${err?.code || "periksa koneksi/domain"}).`,
-          );
+          console.error("Email link verification error:", err);
+          openResetPasswordModal("email");
+          showResetModalError(`Link verifikasi tidak valid atau sudah kedaluwarsa (${err?.code || "error"}).`);
         }
       }
 
-      function renderGoogleOtpBox() {
-        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (Date.now() > data.expiresAt) {
-          sessionStorage.removeItem(RESET_SESSION_KEY);
-          showResetModalError("Kode verifikasi sudah kedaluwarsa. Silakan kirim ulang.");
-          return;
-        }
-        const box = document.getElementById("reset-google-otp-box");
-        const emailEl = document.getElementById("reset-verified-email");
-        const otpEl = document.getElementById("reset-otp-preview");
-        const cdEl = document.getElementById("reset-otp-countdown");
-        if (box) box.classList.remove("hidden");
-        if (emailEl) emailEl.textContent = data.email;
-        if (otpEl) otpEl.textContent = data.otp;
-
-        if (resetOtpCountdownTimer) clearInterval(resetOtpCountdownTimer);
-        const updateTimer = () => {
-          const leftSec = Math.max(0, Math.floor((data.expiresAt - Date.now()) / 1000));
-          const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
-          const ss = String(leftSec % 60).padStart(2, "0");
-          if (cdEl) cdEl.textContent = `${mm}:${ss}`;
-          if (leftSec <= 0) {
-            clearInterval(resetOtpCountdownTimer);
-            sessionStorage.removeItem(RESET_SESSION_KEY);
-            if (box) box.classList.add("hidden");
-            showResetModalError("Kode verifikasi kedaluwarsa. Silakan kirim ulang.");
-          }
-        };
-        updateTimer();
-        resetOtpCountdownTimer = setInterval(updateTimer, 1000);
-      }
-
-      function copyResetLinkToClipboard() {
-        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        const url = `${window.location.origin}${window.location.pathname}?reset_token=${encodeURIComponent(data.token)}`;
-        copyText(url, "Link reset password disalin!", true);
-      }
-
-      function validateResetOtpInput() {
-        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
-        if (!raw) {
-          showResetModalError("Silakan verifikasi via Google terlebih dahulu.");
-          return false;
-        }
-        const data = JSON.parse(raw);
-        if (Date.now() > data.expiresAt) {
-          sessionStorage.removeItem(RESET_SESSION_KEY);
-          showResetModalError("Kode verifikasi kedaluwarsa. Silakan kirim ulang.");
-          return false;
-        }
-        const entered = (document.getElementById("reset-otp-input")?.value || "").trim();
-        if (entered !== data.otp) {
-          data.attempts = (data.attempts || 0) + 1;
-          if (data.attempts >= 3) {
-            sessionStorage.removeItem(RESET_SESSION_KEY);
-            document.getElementById("reset-google-otp-box")?.classList.add("hidden");
-            showResetModalError("Terlalu banyak percobaan salah (3x). Silakan verifikasi ulang.");
-          } else {
-            sessionStorage.setItem(RESET_SESSION_KEY, JSON.stringify(data));
-            showResetModalError(`Kode verifikasi salah (percobaan ${data.attempts}/3).`);
-          }
-          return false;
-        }
-        sessionStorage.removeItem(RESET_SESSION_KEY);
-        return true;
-      }
-
-      async function verifyOtpAndRestoreCloud() {
+      async function restoreCloudAfterEmailVerify() {
         showResetModalError("");
-        if (!validateResetOtpInput()) return;
         if (!firebaseUser) {
-          showResetModalError("Sesi Google tidak ditemukan.");
+          showResetModalError("Sesi verifikasi tidak ditemukan.");
           return;
         }
         closeResetPasswordModal();
         await unlockWithGoogleCloudOrInit(firebaseUser);
-      }
-
-      function verifyOtpAndResetLocal() {
-        showResetModalError("");
-        if (!validateResetOtpInput()) return;
-        performLocalVaultWipe();
-      }
-
-      function confirmWipeLocalVault(e) {
-        e.preventDefault();
-        showResetModalError("");
-        const val = (document.getElementById("reset-wipe-confirm-input")?.value || "")
-          .trim()
-          .toUpperCase();
-        if (val !== "RESET") {
-          showResetModalError('Ketik "RESET" dengan benar untuk melanjutkan.');
-          return;
-        }
-        performLocalVaultWipe();
       }
 
       function performLocalVaultWipe() {
@@ -7244,20 +7149,7 @@
         loadSavedCategories();
         initFirebaseIfConfigured();
         initAuthGate();
-        const urlParams = new URLSearchParams(window.location.search);
-        const resetToken = urlParams.get("reset_token");
-        if (resetToken) {
-          try {
-            const raw = sessionStorage.getItem(RESET_SESSION_KEY);
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              if (parsed.token === resetToken && Date.now() <= parsed.expiresAt) {
-                openResetPasswordModal("google");
-                renderGoogleOtpBox();
-              }
-            }
-          } catch {}
-        }
+        handleIncomingFirebaseEmailLink();
         lucide.createIcons();
       };
     </script>
