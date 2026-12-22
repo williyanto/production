@@ -3172,6 +3172,9 @@
         document.getElementById("stat-total-socials").textContent =
           totalSocials;
         document.getElementById("stat-need-update").textContent = needUpdate;
+        if (typeof updateSecurityHealthBadge === "function") {
+          updateSecurityHealthBadge();
+        }
       }
 
       // Badge Kategori
