@@ -422,17 +422,6 @@
             </span>
             <span>Ekspor Excel</span>
           </button>
-
-          <button
-            type="button"
-            onclick="closeMobileNav(); openResetConfirm()"
-            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
-          >
-            <span class="w-7 h-7 rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-400 flex items-center justify-center">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            </span>
-            <span>Reset Dummy</span>
-          </button>
         </div>
 
         <div class="space-y-1">
@@ -603,16 +592,6 @@
             >
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Ekspor Excel</span>
-            </button>
-            <button
-              onclick="openResetConfirm()"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer shadow-sm dark:shadow-none"
-            >
-              <i
-                data-lucide="rotate-ccw"
-                class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"
-              ></i>
-              <span class="hidden sm:inline">Reset Dummy</span>
             </button>
             <button
               id="header-google-sync-btn"
@@ -3221,8 +3200,8 @@
             return;
           }
 
-          // Migrasi data lama jika ada, atau pakai dummy awal
-          let initialAccounts = JSON.parse(JSON.stringify(DUMMY_ACCOUNTS));
+          // Migrasi data lama jika ada, atau mulai dengan vault kosong
+          let initialAccounts = [];
           const legacyRaw = localStorage.getItem(STORAGE_KEY);
           if (legacyRaw) {
             try {
@@ -5072,22 +5051,6 @@
         showToast(`Kategori diperbarui ke "${newCategory}" (${count} akun)`);
       }
 
-      function openResetConfirm() {
-        document.getElementById("confirm-title").textContent =
-          "Reset Data Dummy?";
-        document.getElementById("confirm-desc").textContent =
-          `Semua perubahan Anda akan diganti kembali dengan ${DUMMY_ACCOUNTS.length} data dummy akun dengan beragam kategori.`;
-        confirmCallback = () => {
-          accounts = JSON.parse(JSON.stringify(DUMMY_ACCOUNTS));
-          saveAccounts();
-          closeDetailDrawer();
-          closeConfirmModal();
-          showToast("Data dikembalikan ke awal!");
-        };
-        document.getElementById("confirm-modal").classList.remove("hidden");
-        document.getElementById("confirm-modal").classList.add("flex");
-      }
-
       function closeConfirmModal() {
         document.getElementById("confirm-modal").classList.add("hidden");
         document.getElementById("confirm-modal").classList.remove("flex");
@@ -6644,7 +6607,7 @@
           const hasLocal = Boolean(localStorage.getItem(ENCRYPTED_STORAGE_KEY));
           if (!hasLocal) {
             // Pengguna baru: buat vault terenkripsi dengan akun Google & langsung masuk
-            let initialAccounts = JSON.parse(JSON.stringify(DUMMY_ACCOUNTS));
+            let initialAccounts = [];
             const legacyRaw = localStorage.getItem(STORAGE_KEY);
             if (legacyRaw) {
               try {
