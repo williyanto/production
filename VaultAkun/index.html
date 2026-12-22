@@ -3346,7 +3346,7 @@
         if (!acc || !acc.socials[idx]) return;
         const s = normalizeSocialItem(acc.socials[idx]);
         if (!s.password) return;
-        copyText(s.password, `Password ${s.name} disalin!`);
+        copyText(s.password, `Password ${s.name} disalin!`, true);
       }
 
       let editingSocialPwIdx = null;
@@ -3465,7 +3465,7 @@
       function copyBackupCodeByIndex(idx) {
         const acc = accounts.find((a) => a.id === activeAccountId);
         if (!acc || !acc.backupCodes || !acc.backupCodes[idx]) return;
-        copyText(acc.backupCodes[idx], "Kode cadangan disalin!");
+        copyText(acc.backupCodes[idx], "Kode cadangan disalin!", true);
       }
 
       function toggleBackupCodes() {
@@ -5305,6 +5305,10 @@
         renderSettingsCategories();
         const autoLockEl = document.getElementById("setting-autolock-minutes");
         if (autoLockEl) autoLockEl.value = String(getAutoLockMinutes());
+        const clipEl = document.getElementById("setting-clipboard-clear-sec");
+        if (clipEl) clipEl.value = String(getClipboardClearSeconds());
+        const autoSyncEl = document.getElementById("setting-autosync-toggle");
+        if (autoSyncEl) autoSyncEl.checked = isAutoSyncEnabled();
         updateFirebaseUI();
         ["socials", "export", "categories", "security", "danger"].forEach((key) => {
           const body = document.getElementById(`settings-body-${key}`);
@@ -6124,17 +6128,49 @@
         syncToFirebaseCloud();
       }
 
-      async function syncToFirebaseCloud(authModeOverride = null) {
+      const AUTO_SYNC_KEY = "vaultakun_auto_sync_v1";
+      let autoSyncTimer = null;
+
+      function isAutoSyncEnabled() {
+        return localStorage.getItem(AUTO_SYNC_KEY) !== "false";
+      }
+
+      function saveAutoSyncSetting(enabled) {
+        localStorage.setItem(AUTO_SYNC_KEY, enabled ? "true" : "false");
+        showToast(
+          enabled
+            ? "Auto-Sync ke Cloud diaktifkan"
+            : "Auto-Sync ke Cloud dinonaktifkan",
+        );
+        if (enabled && firebaseUser && isVaultUnlocked) {
+          scheduleAutoSyncToFirebase();
+        }
+      }
+
+      function scheduleAutoSyncToFirebase() {
+        if (!isAutoSyncEnabled() || !firebaseUser || !isFirebaseReady || !isVaultUnlocked || !activeMasterPassword) {
+          return;
+        }
+        if (autoSyncTimer) clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          autoSyncTimer = null;
+          syncToFirebaseCloud(null, { silent: true });
+        }, 1200);
+      }
+
+      async function syncToFirebaseCloud(authModeOverride = null, options = {}) {
+        const silent = Boolean(options && options.silent);
         if (!firebaseUser) {
+          if (silent) return;
           await signInWithFirebaseGoogle();
           if (!firebaseUser) return;
         }
         if (!isVaultUnlocked || !activeMasterPassword) {
-          showToast("Buka vault terlebih dahulu sebelum sinkronisasi");
+          if (!silent) showToast("Buka vault terlebih dahulu sebelum sinkronisasi");
           return;
         }
         try {
-          showToast("Mengenkripsi & mencadangkan ke Firebase Firestore...");
+          if (!silent) showToast("Mengenkripsi & mencadangkan ke Firebase Firestore...");
           const envelope = await encryptVaultPayload(
             { accounts, savedCategories },
             activeMasterPassword,
@@ -6155,9 +6191,18 @@
               authMode: inferredMode,
               ownerEmail: firebaseUser.email || "",
             });
-          showToast("Data terenkripsi berhasil dicadangkan ke Firebase!");
-        } catch {
-          showToast("Gagal mencadangkan ke Firestore (periksa Rules Firestore)");
+          if (silent) {
+            const headerLabel = document.getElementById("header-google-sync-label");
+            if (headerLabel && firebaseUser) {
+              headerLabel.textContent = "Tersinkron ✓";
+              setTimeout(() => updateFirebaseUI(), 2000);
+            }
+          } else {
+            showToast("Data terenkripsi berhasil dicadangkan ke Firebase!");
+          }
+        } catch (err) {
+          console.error("Sync Firestore error:", err);
+          if (!silent) showToast("Gagal mencadangkan ke Firestore (periksa Rules Firestore)");
         }
       }
 
