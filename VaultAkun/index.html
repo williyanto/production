@@ -678,10 +678,10 @@
 
         <!-- Bar Pencarian, Filter & Tambah Akun -->
         <section
-          class="glass rounded-xl px-4 sm:px-5 py-2.5 flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between"
+          class="glass rounded-xl px-3.5 sm:px-5 py-2 sm:py-2.5 flex flex-col lg:flex-row gap-2 sm:gap-2.5 lg:items-center justify-between"
         >
-          <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center flex-1 min-w-0">
-            <div class="relative w-full sm:w-48 md:w-56 shrink-0">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <div class="relative flex-1 sm:flex-initial sm:w-48 md:w-56 shrink-0">
               <i
                 data-lucide="search"
                 class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -694,7 +694,20 @@
               />
             </div>
 
-            <div class="flex items-center gap-1 flex-1 min-w-0">
+            <!-- Tombol Ikon Filter Khusus Mobile -->
+            <button
+              type="button"
+              id="mobile-filter-toggle-btn"
+              onclick="toggleMobileFilterPanel()"
+              title="Filter Kategori & Urutan"
+              aria-label="Filter Kategori & Urutan"
+              class="sm:hidden relative w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100/80 dark:bg-slate-950/60 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shrink-0"
+            >
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i>
+              <span id="mobile-filter-active-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500"></span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-1 flex-1 min-w-0">
               <button
                 type="button"
                 id="cat-scroll-left"
@@ -746,7 +759,33 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0 w-full lg:w-auto">
+          <!-- Panel Filter & Urutan Tersembunyi untuk Mobile -->
+          <div id="mobile-filter-panel" class="hidden sm:hidden pt-1 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2">
+            <div id="mobile-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <div class="relative">
+              <i
+                data-lucide="arrow-up-down"
+                class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              ></i>
+              <select
+                id="mobile-sort-select"
+                onchange="document.getElementById('sort-select').value = this.value; handleSortChange(this.value)"
+                title="Urutkan daftar akun"
+                class="w-full bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500/60 cursor-pointer"
+              >
+                <option value="default">Urutan Default</option>
+                <option value="name-asc">Nama (A - Z)</option>
+                <option value="name-desc">Nama (Z - A)</option>
+                <option value="email-asc">Email / Domain (A - Z)</option>
+                <option value="category-asc">Kategori (A - Z)</option>
+                <option value="pw-oldest">Password Terlama</option>
+                <option value="pw-newest">Password Terbaru</option>
+                <option value="socials-desc">Layanan Terbanyak</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2 shrink-0 w-full lg:w-auto">
             <div class="relative flex-1 sm:flex-initial">
               <i
                 data-lucide="arrow-up-down"
@@ -4775,7 +4814,7 @@
         const allTabs = [...baseCategories, ...customCategories];
         if (!allTabs.includes(currentCategory)) currentCategory = "Semua";
 
-        container.innerHTML = allTabs
+        const tabsHtml = allTabs
           .map((cat) => {
             const isActive = cat === currentCategory;
             const cls = isActive
@@ -4784,7 +4823,27 @@
             return `<button data-category="${escapeHtml(cat)}" onclick="selectCategoryFilter('${escapeJsArg(cat)}')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${cls}">${escapeHtml(cat)}</button>`;
           })
           .join("");
+        container.innerHTML = tabsHtml;
+        const mobileTabs = document.getElementById("mobile-filter-tabs");
+        if (mobileTabs) mobileTabs.innerHTML = tabsHtml;
+        updateMobileFilterDot();
         requestAnimationFrame(updateFilterScrollArrows);
+      }
+
+      function toggleMobileFilterPanel() {
+        const panel = document.getElementById("mobile-filter-panel");
+        if (!panel) return;
+        panel.classList.toggle("hidden");
+        const mSort = document.getElementById("mobile-sort-select");
+        const dSort = document.getElementById("sort-select");
+        if (mSort && dSort) mSort.value = dSort.value;
+      }
+
+      function updateMobileFilterDot() {
+        const dot = document.getElementById("mobile-filter-active-dot");
+        if (!dot) return;
+        const isFiltered = currentCategory !== "Semua" || currentSort !== "default";
+        dot.classList.toggle("hidden", !isFiltered);
       }
 
       function updateFilterScrollArrows() {
