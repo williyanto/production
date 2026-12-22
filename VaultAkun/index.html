@@ -3595,7 +3595,13 @@
         } catch {
           showToast("Gagal memperbarui tampilan");
         } finally {
-          if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 350);
+          if (btnEl) {
+            setTimeout(() => {
+              btnEl.querySelectorAll("svg, i").forEach((el) => {
+                el.classList.remove("animate-spin");
+              });
+            }, 350);
+          }
         }
       }
 
