@@ -5775,6 +5775,22 @@
             firebaseUser = user || null;
             updateFirebaseUI();
           });
+          firebase
+            .auth()
+            .getRedirectResult()
+            .then(async (result) => {
+              if (result && result.user) {
+                firebaseUser = result.user;
+                updateFirebaseUI();
+                await unlockWithGoogleCloudOrInit(firebaseUser);
+              }
+            })
+            .catch((err) => {
+              if (err && err.code) {
+                console.error("Firebase redirect login error:", err);
+                showToast(`Gagal login Google (${err.code})`);
+              }
+            });
           return true;
         } catch {
           isFirebaseReady = false;
@@ -5919,10 +5935,34 @@
           updateFirebaseUI();
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
+          console.error("Firebase Google login error:", err);
+          if (err && err.code === "auth/popup-closed-by-user") {
+            showToast("Login Google dibatalkan");
+            return;
+          }
+          if (
+            err &&
+            (err.code === "auth/popup-blocked" ||
+              err.code === "auth/operation-not-supported-in-this-environment")
+          ) {
+            try {
+              const redirectProvider = new firebase.auth.GoogleAuthProvider();
+              redirectProvider.setCustomParameters({ prompt: "select_account" });
+              await firebase.auth().signInWithRedirect(redirectProvider);
+              return;
+            } catch (redirectErr) {
+              console.error("Firebase redirect fallback error:", redirectErr);
+              showToast(`Gagal login Google (${redirectErr?.code || "redirect gagal"})`);
+              return;
+            }
+          }
+          if (err && err.code === "auth/unauthorized-domain") {
+            const host = window.location.hostname || "domain ini";
+            showToast(`Domain "${host}" belum diizinkan di Firebase Auth (Authorized domains)`);
+            return;
+          }
           showToast(
-            err && err.code === "auth/popup-closed-by-user"
-              ? "Login Google dibatalkan"
-              : "Gagal login Google via Firebase (pastikan domain diizinkan di Firebase Auth)",
+            `Gagal login Google via Firebase (${err && err.code ? err.code : "periksa Firebase Auth"})`,
           );
         }
       }
