@@ -312,14 +312,194 @@
 
     <!-- App Shell (Terkunci / Tersembunyi sebelum Login) -->
     <div id="app-shell" class="hidden flex-col flex-1 min-h-0">
+    <!-- Modern Mobile Slide-In Navbar (Kiri, Tersembunyi di Mobile) -->
+    <div
+      id="mobile-nav-backdrop"
+      onclick="closeMobileNav()"
+      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden sm:hidden transition-opacity duration-300 opacity-0"
+    ></div>
+    <aside
+      id="mobile-nav-drawer"
+      aria-label="Menu Navigasi Mobile"
+      class="fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] sm:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out flex flex-col"
+    >
+      <!-- Drawer Header -->
+      <div class="px-4 py-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
+            <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white leading-tight">VaultAkun</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Brankas Kredensial</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeMobileNav()"
+          aria-label="Tutup Menu"
+          class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Status Akun Google / Mode -->
+      <div class="px-4 pt-3 pb-1">
+        <div id="mobile-nav-user-card" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500 shrink-0 overflow-hidden">
+            <img id="mobile-nav-avatar" src="" alt="" class="hidden w-full h-full object-cover" />
+            <i id="mobile-nav-avatar-icon" data-lucide="user" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="mobile-nav-user-name" class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">Vault Lokal</p>
+            <p id="mobile-nav-user-sub" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Enkripsi AES-256-GCM</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Items -->
+      <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <div class="space-y-1">
+          <p class="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Keamanan &amp; Cloud</p>
+          <button
+            type="button"
+            onclick="closeMobileNav(); openSecurityHealthModal()"
+            class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Audit Keamanan</span>
+            </span>
+            <span id="mobile-security-health-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeMobileNav(); handleHeaderGoogleSyncClick()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            </span>
+            <span id="mobile-google-sync-label">Sync Google</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeMobileNav(); openSettingsModal()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-400 flex items-center justify-center">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            </span>
+            <span>Pengaturan</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <p class="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Data &amp; Ekspor</p>
+          <button
+            type="button"
+            onclick="closeMobileNav(); exportToPDF()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            </span>
+            <span>Ekspor PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeMobileNav(); exportToExcel()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            </span>
+            <span>Ekspor Excel</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeMobileNav(); openResetConfirm()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-400 flex items-center justify-center">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </span>
+            <span>Reset Dummy</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <p class="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lainnya</p>
+          <button
+            type="button"
+            onclick="toggleTheme()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+              <i id="mobile-theme-icon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+            </span>
+            <span id="mobile-theme-label">Mode Terang</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeMobileNav(); openAboutModal()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+          >
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            </span>
+            <span>Tentang Aplikasi</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Drawer Footer -->
+      <div class="p-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
+        <button
+          id="mobile-nav-logout-btn"
+          type="button"
+          onclick="closeMobileNav(); logoutGoogleAndLock()"
+          class="hidden w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Logout Akun Google</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeMobileNav(); lockVault()"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 shadow-sm transition-all cursor-pointer"
+        >
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Kunci VaultAkun</span>
+        </button>
+      </div>
+    </aside>
+
     <!-- Bagian Atas Tetap (Transparan, Tanpa Kotak Latar) -->
     <div class="shrink-0">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-3">
         <!-- Header -->
         <header
-          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5"
+          class="flex items-center justify-between gap-2.5 mb-2.5"
         >
           <div class="flex items-center gap-2.5">
+            <button
+              id="mobile-nav-open-btn"
+              type="button"
+              onclick="openMobileNav()"
+              aria-label="Buka Menu Navigasi"
+              class="sm:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none transition-all cursor-pointer"
+            >
+              <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
             <div
               class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shadow-indigo-500/20"
             >
@@ -339,8 +519,29 @@
             </div>
           </div>
 
+          <!-- Tombol Cepat Mobile (Kanan) -->
+          <div class="flex sm:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onclick="openSecurityHealthModal()"
+              aria-label="Audit Keamanan"
+              class="relative w-9 h-9 flex items-center justify-center rounded-xl text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+            >
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span id="mobile-header-health-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+            </button>
+            <button
+              type="button"
+              onclick="lockVault()"
+              aria-label="Kunci VaultAkun"
+              class="w-9 h-9 flex items-center justify-center rounded-xl text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+            >
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </button>
+          </div>
+
           <div
-            class="flex flex-wrap items-center gap-1.5 self-start sm:self-auto"
+            class="hidden sm:flex flex-wrap items-center gap-1.5 self-start sm:self-auto"
           >
             <button
               id="theme-toggle-btn"
@@ -3099,6 +3300,7 @@
         closeAccountModal();
         closeSettingsModal();
         closeBulkImportModal();
+        closeMobileNav();
 
         document.getElementById("app-shell").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("flex");
@@ -3504,15 +3706,52 @@
         };
       }
 
+      function openMobileNav() {
+        const backdrop = document.getElementById("mobile-nav-backdrop");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (!backdrop || !drawer) return;
+        backdrop.classList.remove("hidden");
+        requestAnimationFrame(() => {
+          backdrop.classList.remove("opacity-0");
+          drawer.classList.remove("-translate-x-full");
+        });
+        lucide.createIcons();
+      }
+
+      function closeMobileNav() {
+        const backdrop = document.getElementById("mobile-nav-backdrop");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (!backdrop || !drawer) return;
+        backdrop.classList.add("opacity-0");
+        drawer.classList.add("-translate-x-full");
+        setTimeout(() => {
+          backdrop.classList.add("hidden");
+        }, 300);
+      }
+
       function updateSecurityHealthBadge() {
         const badge = document.getElementById("security-health-badge");
-        if (!badge) return;
+        const mobileBadge = document.getElementById("mobile-security-health-badge");
+        const mobileDot = document.getElementById("mobile-header-health-dot");
         const health = computeSecurityHealth();
-        if (health.issueCount > 0) {
-          badge.textContent = String(health.issueCount);
-          badge.classList.remove("hidden");
-        } else {
-          badge.classList.add("hidden");
+        if (badge) {
+          if (health.issueCount > 0) {
+            badge.textContent = String(health.issueCount);
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        }
+        if (mobileBadge) {
+          if (health.issueCount > 0) {
+            mobileBadge.textContent = String(health.issueCount);
+            mobileBadge.classList.remove("hidden");
+          } else {
+            mobileBadge.classList.add("hidden");
+          }
+        }
+        if (mobileDot) {
+          mobileDot.classList.toggle("hidden", health.issueCount === 0);
         }
       }
 
@@ -4974,6 +5213,10 @@
             isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap",
           );
         }
+        const mIcon = document.getElementById("mobile-theme-icon");
+        const mLabel = document.getElementById("mobile-theme-label");
+        if (mIcon) mIcon.setAttribute("data-lucide", isDark ? "sun" : "moon");
+        if (mLabel) mLabel.textContent = isDark ? "Mode Terang" : "Mode Gelap";
         lucide.createIcons();
       }
 
@@ -6541,6 +6784,38 @@
         const logoutBtn = document.getElementById("setting-firebase-logout-btn");
         if (logoutBtn) {
           logoutBtn.classList.toggle("hidden", !firebaseUser);
+        }
+
+        const mSyncLabel = document.getElementById("mobile-google-sync-label");
+        if (mSyncLabel) {
+          mSyncLabel.textContent = firebaseUser ? "Cadangkan ke Cloud" : "Sync Google";
+        }
+        const mUserName = document.getElementById("mobile-nav-user-name");
+        const mUserSub = document.getElementById("mobile-nav-user-sub");
+        const mAvatar = document.getElementById("mobile-nav-avatar");
+        const mAvatarIcon = document.getElementById("mobile-nav-avatar-icon");
+        const mLogoutBtn = document.getElementById("mobile-nav-logout-btn");
+        if (mUserName && mUserSub) {
+          if (firebaseUser) {
+            mUserName.textContent = firebaseUser.displayName || "Akun Google";
+            mUserSub.textContent = firebaseUser.email || "Terhubung ke Cloud";
+          } else {
+            mUserName.textContent = "Vault Lokal";
+            mUserSub.textContent = "Enkripsi AES-256-GCM";
+          }
+        }
+        if (mAvatar && mAvatarIcon) {
+          if (firebaseUser && firebaseUser.photoURL) {
+            mAvatar.src = firebaseUser.photoURL;
+            mAvatar.classList.remove("hidden");
+            mAvatarIcon.classList.add("hidden");
+          } else {
+            mAvatar.classList.add("hidden");
+            mAvatarIcon.classList.remove("hidden");
+          }
+        }
+        if (mLogoutBtn) {
+          mLogoutBtn.classList.toggle("hidden", !firebaseUser);
         }
       }
 
