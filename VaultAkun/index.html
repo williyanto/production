@@ -2452,6 +2452,20 @@
                     class="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0"
                   />
                 </label>
+                <div class="flex items-center justify-between gap-3 pt-0.5">
+                  <div>
+                    <p class="text-xs font-medium text-slate-700 dark:text-slate-200">Masa Simpan 3 Cadangan Cloud</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Menyimpan 3 versi terbaru agar aman jika data terhapus</p>
+                  </div>
+                  <select
+                    id="setting-backup-retention"
+                    onchange="saveBackupRetentionSetting(this.value)"
+                    class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 shrink-0"
+                  >
+                    <option value="7">1 Minggu</option>
+                    <option value="30">1 Bulan</option>
+                  </select>
+                </div>
                 <p id="setting-firebase-status" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   Belum terhubung ke Firebase. Klik <strong>Atur Firebase Config</strong> lalu masuk dengan Google.
                 </p>
@@ -2711,6 +2725,35 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal Pilih 3 Cadangan Cloud Firebase -->
+    <div
+      id="cloud-backups-modal"
+      onclick="if (event.target === this) closeCloudBackupsModal();"
+      class="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4"
+    >
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-in">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Pulihkan Cadangan Cloud</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Maksimal 3 versi cadangan terbaru tersimpan</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeCloudBackupsModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="cloud-backups-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto"></div>
       </div>
     </div>
 
@@ -6199,6 +6242,8 @@
         if (clipEl) clipEl.value = String(getClipboardClearSeconds());
         const autoSyncEl = document.getElementById("setting-autosync-toggle");
         if (autoSyncEl) autoSyncEl.checked = isAutoSyncEnabled();
+        const retentionEl = document.getElementById("setting-backup-retention");
+        if (retentionEl) retentionEl.value = String(getBackupRetentionDays());
         updateFirebaseUI();
         ["socials", "export", "categories", "security", "danger"].forEach((key) => {
           const body = document.getElementById(`settings-body-${key}`);
@@ -7080,6 +7125,24 @@
         }, 1200);
       }
 
+      const BACKUP_RETENTION_KEY = "vaultakun_backup_retention_days_v1";
+      let cachedCloudSnapshots = [];
+
+      function getBackupRetentionDays() {
+        const val = parseInt(localStorage.getItem(BACKUP_RETENTION_KEY) || "7", 10);
+        return val === 30 ? 30 : 7;
+      }
+
+      function saveBackupRetentionSetting(val) {
+        const days = parseInt(val, 10) === 30 ? 30 : 7;
+        localStorage.setItem(BACKUP_RETENTION_KEY, String(days));
+        showToast(
+          days === 30
+            ? "Masa simpan 3 cadangan Cloud diatur ke 1 Bulan (30 hari)"
+            : "Masa simpan 3 cadangan Cloud diatur ke 1 Minggu (7 hari)",
+        );
+      }
+
       async function syncToFirebaseCloud(authModeOverride = null, options = {}) {
         const silent = Boolean(options && options.silent);
         if (!firebaseUser) {
@@ -7089,6 +7152,10 @@
         }
         if (!isVaultUnlocked || !activeMasterPassword) {
           if (!silent) showToast("Buka vault terlebih dahulu sebelum sinkronisasi");
+          return;
+        }
+        // Jangan timpa cadangan Cloud jika vault kosong saat auto-sync (melindungi dari penghapusan massal)
+        if (silent && accounts.length === 0) {
           return;
         }
         try {
@@ -7102,17 +7169,57 @@
             (activeMasterPassword === getGoogleDerivedPassphrase(firebaseUser)
               ? "google"
               : "master");
-          await firebase
+          const vaultRef = firebase
             .firestore()
             .collection("users")
             .doc(firebaseUser.uid)
-            .collection("vault")
-            .doc("backup")
-            .set({
+            .collection("vault");
+
+          if (accounts.length > 0) {
+            await vaultRef.doc("backup").set({
               ...envelope,
               authMode: inferredMode,
               ownerEmail: firebaseUser.email || "",
             });
+
+            // Simpan ke riwayat 3 cadangan terbaru dengan masa simpan (7 hari / 30 hari)
+            const nowMs = Date.now();
+            const retentionDays = getBackupRetentionDays();
+            const newSnapshot = {
+              id: `snap-${nowMs}`,
+              createdAt: new Date(nowMs).toISOString(),
+              expiresAt: nowMs + retentionDays * 86400000,
+              retentionDays,
+              accountCount: accounts.length,
+              authMode: inferredMode,
+              ownerEmail: firebaseUser.email || "",
+              ...envelope,
+            };
+
+            let existingSnapshots = [];
+            try {
+              const histSnap = await vaultRef.doc("backup_history").get();
+              if (histSnap.exists && Array.isArray(histSnap.data()?.snapshots)) {
+                existingSnapshots = histSnap
+                  .data()
+                  .snapshots.filter((s) => s && (!s.expiresAt || s.expiresAt > nowMs));
+              }
+            } catch {}
+
+            const nextSnapshots = [newSnapshot, ...existingSnapshots].slice(0, 3);
+            await vaultRef.doc("backup_history").set({
+              snapshots: nextSnapshots,
+              updatedAt: new Date(nowMs).toISOString(),
+            });
+          } else {
+            // Jika user memaksa backup manual saat kosong, update hanya doc backup utama tanpa menghapus backup_history
+            await vaultRef.doc("backup").set({
+              ...envelope,
+              authMode: inferredMode,
+              ownerEmail: firebaseUser.email || "",
+            });
+          }
+
           if (silent) {
             const headerLabel = document.getElementById("header-google-sync-label");
             if (headerLabel && firebaseUser) {
@@ -7120,11 +7227,19 @@
               setTimeout(() => updateFirebaseUI(), 2000);
             }
           } else {
-            showToast("Data terenkripsi berhasil dicadangkan ke Firebase!");
+            showToast("Data terenkripsi & 3 riwayat cadangan diperbarui di Firebase!");
           }
         } catch (err) {
           console.error("Sync Firestore error:", err);
           if (!silent) showToast("Gagal mencadangkan ke Firestore (periksa Rules Firestore)");
+        }
+      }
+
+      function closeCloudBackupsModal() {
+        const modal = document.getElementById("cloud-backups-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
         }
       }
 
@@ -7138,34 +7253,112 @@
           return;
         }
         try {
-          const snap = await firebase
+          const vaultRef = firebase
             .firestore()
             .collection("users")
             .doc(firebaseUser.uid)
-            .collection("vault")
-            .doc("backup")
-            .get();
-          if (!snap.exists) {
-            showToast("Belum ada cadangan VaultAkun di Firebase Firestore");
-            return;
+            .collection("vault");
+
+          const nowMs = Date.now();
+          let snapshots = [];
+
+          const histSnap = await vaultRef.doc("backup_history").get();
+          if (histSnap.exists && Array.isArray(histSnap.data()?.snapshots)) {
+            snapshots = histSnap
+              .data()
+              .snapshots.filter((s) => s && (!s.expiresAt || s.expiresAt > nowMs))
+              .slice(0, 3);
           }
-          const envelope = snap.data();
-          const decrypted = await decryptVaultPayload(
-            envelope,
-            activeMasterPassword,
-          );
+
+          if (snapshots.length === 0) {
+            const snap = await vaultRef.doc("backup").get();
+            if (!snap.exists) {
+              showToast("Belum ada cadangan VaultAkun di Firebase Firestore");
+              return;
+            }
+            const d = snap.data();
+            snapshots = [
+              {
+                id: "backup-latest",
+                createdAt: d.updatedAt || new Date().toISOString(),
+                expiresAt: nowMs + getBackupRetentionDays() * 86400000,
+                retentionDays: getBackupRetentionDays(),
+                accountCount: null,
+                ...d,
+              },
+            ];
+          }
+
+          cachedCloudSnapshots = snapshots;
+          renderCloudBackupsModal(snapshots);
+        } catch (err) {
+          console.error("Restore cloud list error:", err);
+          showToast("Gagal memuat daftar cadangan Firebase");
+        }
+      }
+
+      function renderCloudBackupsModal(snapshots) {
+        const modal = document.getElementById("cloud-backups-modal");
+        const listEl = document.getElementById("cloud-backups-list");
+        if (!modal || !listEl) return;
+
+        listEl.innerHTML = snapshots
+          .map((snap, idx) => {
+            const dt = snap.createdAt ? new Date(snap.createdAt) : new Date();
+            const dateStr = dt.toLocaleString("id-ID", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const expDays = snap.retentionDays === 30 ? "1 Bulan" : "1 Minggu";
+            const accLabel =
+              typeof snap.accountCount === "number" ? `${snap.accountCount} akun` : "Cadangan Utama";
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-900 dark:text-white">Cadangan #${idx + 1}${idx === 0 ? " (Terbaru)" : ""}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${escapeHtml(accLabel)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(dateStr)} • Masa simpan ${expDays}</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="restoreCloudSnapshotByIndex(${idx})"
+                  class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+                >
+                  Pulihkan
+                </button>
+              </div>
+            `;
+          })
+          .join("");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      }
+
+      async function restoreCloudSnapshotByIndex(idx) {
+        const envelope = cachedCloudSnapshots[idx];
+        if (!envelope) return;
+        try {
+          const decrypted = await decryptVaultPayload(envelope, activeMasterPassword);
           accounts = Array.isArray(decrypted.accounts) ? decrypted.accounts : [];
           if (Array.isArray(decrypted.savedCategories)) {
             savedCategories = decrypted.savedCategories;
             saveSavedCategories();
           }
           await persistEncryptedVault();
+          closeCloudBackupsModal();
           renderStats();
           renderFilterTabs();
           renderList();
-          showToast("Data berhasil dipulihkan dari Firebase Cloud!");
+          showToast(`Cadangan #${idx + 1} (${accounts.length} akun) berhasil dipulihkan!`);
         } catch {
-          showToast("Gagal mendekripsi cadangan Firebase (pastikan Master Password sama)");
+          showToast("Gagal mendekripsi cadangan (pastikan Master Password sama)");
         }
       }
 
