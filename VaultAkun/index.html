@@ -3403,7 +3403,7 @@
 
         emptyState.classList.add("hidden");
         container.innerHTML = filtered
-          .map((acc) => {
+          .map((acc, idx) => {
             const days = getDaysSince(acc.lastPwUpdate);
             const isOld = days > 90;
             const isSelected = selectedAccountIds.has(acc.id);
@@ -3438,6 +3438,7 @@
                         />`
                             : ""
                         }
+                        <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-md text-[10px] font-bold font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/70 shrink-0">#${idx + 1}</span>
                         <div class="w-9 h-9 md:w-8 md:h-8 rounded-full ${avatarSrc ? "bg-transparent" : `bg-gradient-to-br ${getAvatarColor(acc.name)} shadow-sm`} flex items-center justify-center text-white font-bold text-[11px] shrink-0 overflow-hidden">
                             ${avatarSrc ? `<img src="${avatarSrc}" alt="${safeName}" class="w-full h-full object-cover" />` : escapeHtml(getInitials(acc.name))}
                         </div>
