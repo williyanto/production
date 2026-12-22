@@ -94,6 +94,41 @@
         box-shadow: none;
       }
 
+      /* Optimasi Performa & Responsivitas Mobile/Desktop */
+      button,
+      a,
+      select,
+      input,
+      label {
+        touch-action: manipulation;
+      }
+      #account-list > div {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 68px;
+      }
+      @media (max-width: 767px) {
+        .glass,
+        .glass-card,
+        .backdrop-blur-sm,
+        .backdrop-blur-md,
+        .backdrop-blur-xl {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        .glass {
+          background: rgba(255, 255, 255, 0.96);
+        }
+        .dark .glass {
+          background: rgba(15, 23, 42, 0.94);
+        }
+        .glass-card {
+          background: rgba(255, 255, 255, 0.98);
+        }
+        .dark .glass-card {
+          background: rgba(30, 41, 59, 0.85);
+        }
+      }
+
       /* Animasi masuk halus */
       @keyframes slideInRight {
         from {
@@ -316,12 +351,12 @@
     <div
       id="mobile-nav-backdrop"
       onclick="closeMobileNav()"
-      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden sm:hidden transition-opacity duration-300 opacity-0"
+      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden sm:hidden transition-opacity duration-200 opacity-0"
     ></div>
     <aside
       id="mobile-nav-drawer"
       aria-label="Menu Navigasi Mobile"
-      class="fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] sm:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out flex flex-col"
+      class="fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] sm:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out will-change-transform flex flex-col"
     >
       <!-- Drawer Header -->
       <div class="px-4 py-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
@@ -3435,7 +3470,7 @@
         drawer.classList.add("-translate-x-full");
         setTimeout(() => {
           backdrop.classList.add("hidden");
-        }, 300);
+        }, 200);
       }
 
       function updateSecurityHealthBadge() {
@@ -4793,10 +4828,15 @@
           if (typeof confirmCallback === "function") confirmCallback();
         });
 
-      // Event Pencarian & Filter
+      // Event Pencarian & Filter (Debounce 90ms agar ringan di mobile & desktop)
+      let searchDebounceTimer = null;
       document.getElementById("search-input").addEventListener("input", (e) => {
-        currentSearch = e.target.value;
-        renderList();
+        const val = e.target.value;
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          currentSearch = val;
+          renderList();
+        }, 90);
       });
 
       function renderFilterTabs() {
@@ -6663,6 +6703,19 @@
       async function pullEncryptedFromFirebaseOnLogin() {
         if (!firebaseUser) return;
         await unlockWithGoogleCloudOrInit(firebaseUser);
+      }
+
+      // Optimasi: batching lucide.createIcons agar tidak memindai DOM berulang dalam 1 frame
+      if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+        const _origCreateIcons = lucide.createIcons.bind(lucide);
+        let _lucideRaf = null;
+        lucide.createIcons = function () {
+          if (_lucideRaf) return;
+          _lucideRaf = requestAnimationFrame(() => {
+            _lucideRaf = null;
+            _origCreateIcons();
+          });
+        };
       }
 
       // Inisialisasi
