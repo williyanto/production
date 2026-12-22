@@ -334,13 +334,211 @@
             <div id="auth-reset-wrap" class="hidden pt-2 text-center border-t border-slate-100 dark:border-slate-800/80">
               <button
                 type="button"
-                onclick="promptResetLocalVault()"
-                class="text-[11px] font-medium text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                onclick="openResetPasswordModal()"
+                class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline transition-colors cursor-pointer"
               >
-                Lupa Master Password? Reset Brankas Lokal
+                Lupa Master Password? Pulihkan atau Reset
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Pemulihan & Reset Master Password (Profesional & Aman) -->
+    <div
+      id="reset-vault-modal"
+      onclick="if (event.target === this) closeResetPasswordModal();"
+      class="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-in"
+      >
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Pemulihan &amp; Reset Password</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Verifikasi aman untuk akses kembali</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeResetPasswordModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Tabs Metode Pemulihan -->
+        <div class="px-5 pt-3">
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              id="reset-tab-recovery"
+              onclick="switchResetTab('recovery')"
+              class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+            >
+              Recovery Key
+            </button>
+            <button
+              type="button"
+              id="reset-tab-google"
+              onclick="switchResetTab('google')"
+              class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+            >
+              Kode / Google
+            </button>
+            <button
+              type="button"
+              id="reset-tab-wipe"
+              onclick="switchResetTab('wipe')"
+              class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-rose-500"
+            >
+              Reset Lokal
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div id="reset-modal-error" class="hidden px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-500 font-medium"></div>
+
+          <!-- Panel 1: Recovery Key (Data Tetap Aman) -->
+          <form id="reset-panel-recovery" onsubmit="recoverVaultWithKey(event)" class="space-y-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Masukkan <strong>Recovery Key</strong> yang Anda simpan sebelumnya untuk mengganti Master Password <strong>tanpa menghapus data</strong>.
+            </p>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Recovery Key</label>
+              <input
+                type="text"
+                id="reset-recovery-key-input"
+                required
+                placeholder="VAULT-XXXX-XXXX-XXXX"
+                class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono uppercase text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Baru</label>
+                <input
+                  type="password"
+                  id="reset-new-pw-input"
+                  required
+                  minlength="8"
+                  placeholder="Min. 8 karakter"
+                  class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi</label>
+                <input
+                  type="password"
+                  id="reset-confirm-pw-input"
+                  required
+                  minlength="8"
+                  placeholder="Ulangi password"
+                  class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+            >
+              Verifikasi &amp; Ganti Master Password
+            </button>
+          </form>
+
+          <!-- Panel 2: Verifikasi Google + Kode OTP 6-Digit / Link Reset -->
+          <div id="reset-panel-google" class="hidden space-y-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Verifikasi kepemilikan akun melalui <strong>Google Auth</strong> untuk mendapatkan <strong>kode verifikasi 6-digit</strong> &amp; <strong>tautan reset</strong> (berlaku 5 menit).
+            </p>
+            <button
+              type="button"
+              id="reset-google-send-btn"
+              onclick="requestGoogleResetVerification()"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <i data-lucide="shield-check" class="w-4 h-4 text-blue-500"></i>
+              <span>Kirim Kode Verifikasi via Google</span>
+            </button>
+
+            <div id="reset-google-otp-box" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-emerald-600 dark:text-emerald-400">Terverifikasi: <span id="reset-verified-email"></span></span>
+                  <span id="reset-otp-countdown" class="font-mono text-emerald-600 dark:text-emerald-400">05:00</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-600 dark:text-slate-300">Kode Verifikasi: <strong id="reset-otp-preview" class="font-mono text-sm tracking-widest text-slate-900 dark:text-white">------</strong></span>
+                  <button
+                    type="button"
+                    onclick="copyResetLinkToClipboard()"
+                    class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 cursor-pointer"
+                  >
+                    Salin Link Reset
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Masukkan Kode Verifikasi 6-Digit</label>
+                <input
+                  type="text"
+                  id="reset-otp-input"
+                  maxlength="6"
+                  inputmode="numeric"
+                  placeholder="000000"
+                  class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-sm font-mono tracking-[0.35em] text-center text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onclick="verifyOtpAndRestoreCloud()"
+                  class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Pulihkan Cloud
+                </button>
+                <button
+                  type="button"
+                  onclick="verifyOtpAndResetLocal()"
+                  class="py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Reset Brankas
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Reset Brankas Lokal (Hapus Data) -->
+          <form id="reset-panel-wipe" onsubmit="confirmWipeLocalVault(event)" class="hidden space-y-3">
+            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-600 dark:text-rose-400 leading-relaxed">
+              <strong>Peringatan:</strong> Data lokal terenkripsi AES-256-GCM tidak dapat dibuka tanpa Master Password atau Recovery Key. Opsi ini menghapus brankas lokal di perangkat ini agar Anda bisa membuat ulang.
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Ketik <span class="font-mono text-rose-500">RESET</span> untuk konfirmasi</label>
+              <input
+                type="text"
+                id="reset-wipe-confirm-input"
+                required
+                placeholder="Ketik RESET"
+                class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+            >
+              Hapus Brankas Lokal &amp; Mulai Ulang
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -2207,6 +2405,33 @@
                 </button>
               </form>
 
+              <!-- Kode Pemulihan Darurat (Recovery Key) -->
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Recovery Key (Pemulihan Darurat)</p>
+                    <p id="setting-recovery-status" class="text-[11px] text-slate-500 dark:text-slate-400">Simpan kode pemulihan agar bisa reset Master Password tanpa kehilangan data.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="generateAndShowRecoveryKey()"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer shrink-0"
+                  >
+                    Buat Kode
+                  </button>
+                </div>
+                <div id="setting-recovery-box" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-2">
+                  <code id="setting-recovery-value" class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 select-all"></code>
+                  <button
+                    type="button"
+                    onclick="copyText(document.getElementById('setting-recovery-value').textContent, 'Recovery Key disalin!', true)"
+                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-500/30 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer shrink-0"
+                  >
+                    Salin
+                  </button>
+                </div>
+              </div>
+
               <!-- Firebase Auth (Google) & Firestore E2EE Sync -->
               <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
@@ -2867,17 +3092,304 @@
         lucide.createIcons();
       }
 
-      function promptResetLocalVault() {
-        const confirmText = prompt(
-          'PERINGATAN: Data brankas lokal yang terkunci AES-256-GCM tidak dapat didekripsi tanpa Master Password.\n\nJika Anda ingin menghapus brankas lokal dan mulai ulang (atau login langsung dengan Google), ketik: RESET',
-        );
-        if (!confirmText || confirmText.trim().toUpperCase() !== "RESET") {
-          showToast("Reset dibatalkan");
+      const RECOVERY_STORAGE_KEY = "vaultakun_recovery_key_v1";
+      const RESET_SESSION_KEY = "vaultakun_reset_session_v1";
+      let resetOtpCountdownTimer = null;
+
+      function openResetPasswordModal(defaultTab = "recovery") {
+        const modal = document.getElementById("reset-vault-modal");
+        if (!modal) return;
+        const hasRecovery = Boolean(localStorage.getItem(RECOVERY_STORAGE_KEY));
+        switchResetTab(hasRecovery ? defaultTab : "google");
+        const errEl = document.getElementById("reset-modal-error");
+        if (errEl) errEl.classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      }
+
+      function closeResetPasswordModal() {
+        const modal = document.getElementById("reset-vault-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+        if (resetOtpCountdownTimer) {
+          clearInterval(resetOtpCountdownTimer);
+          resetOtpCountdownTimer = null;
+        }
+      }
+
+      function showResetModalError(msg) {
+        const errEl = document.getElementById("reset-modal-error");
+        if (!errEl) return;
+        if (!msg) {
+          errEl.classList.add("hidden");
+          errEl.textContent = "";
           return;
         }
+        errEl.textContent = msg;
+        errEl.classList.remove("hidden");
+      }
+
+      function switchResetTab(tab) {
+        showResetModalError("");
+        ["recovery", "google", "wipe"].forEach((t) => {
+          const btn = document.getElementById(`reset-tab-${t}`);
+          const panel = document.getElementById(`reset-panel-${t}`);
+          if (btn) {
+            if (t === tab) {
+              btn.className =
+                "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm";
+            } else {
+              btn.className =
+                "py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+            }
+          }
+          if (panel) panel.classList.toggle("hidden", t !== tab);
+        });
+      }
+
+      async function generateAndShowRecoveryKey() {
+        if (!isVaultUnlocked || !activeMasterPassword) {
+          showToast("Buka vault terlebih dahulu");
+          return;
+        }
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const randBlock = () => {
+          const arr = new Uint32Array(4);
+          crypto.getRandomValues(arr);
+          return Array.from(arr, (n) => alphabet[n % alphabet.length]).join("");
+        };
+        const recoveryKey = `VAULT-${randBlock()}-${randBlock()}-${randBlock()}`;
+        const envelope = await encryptVaultPayload(
+          { masterPassword: activeMasterPassword, createdAt: new Date().toISOString() },
+          recoveryKey,
+        );
+        localStorage.setItem(RECOVERY_STORAGE_KEY, JSON.stringify(envelope));
+        const box = document.getElementById("setting-recovery-box");
+        const valEl = document.getElementById("setting-recovery-value");
+        const statusEl = document.getElementById("setting-recovery-status");
+        if (valEl) valEl.textContent = recoveryKey;
+        if (box) box.classList.remove("hidden");
+        if (statusEl) {
+          statusEl.textContent = "Recovery Key aktif! Simpan di tempat aman (tidak bisa dilihat ulang setelah ditutup).";
+        }
+        showToast("Recovery Key dibuat! Segera salin & simpan di tempat aman.");
+      }
+
+      async function recoverVaultWithKey(e) {
+        e.preventDefault();
+        showResetModalError("");
+        const keyInput = (document.getElementById("reset-recovery-key-input")?.value || "")
+          .trim()
+          .toUpperCase();
+        const newPw = document.getElementById("reset-new-pw-input")?.value || "";
+        const confirmPw = document.getElementById("reset-confirm-pw-input")?.value || "";
+
+        if (newPw.length < 8) {
+          showResetModalError("Master Password baru minimal 8 karakter.");
+          return;
+        }
+        if (newPw !== confirmPw) {
+          showResetModalError("Konfirmasi Master Password tidak cocok.");
+          return;
+        }
+
+        const recRaw = localStorage.getItem(RECOVERY_STORAGE_KEY);
+        if (!recRaw) {
+          showResetModalError("Belum ada Recovery Key yang dibuat untuk brankas ini.");
+          return;
+        }
+
+        try {
+          const recEnv = JSON.parse(recRaw);
+          const recPayload = await decryptVaultPayload(recEnv, keyInput);
+          if (!recPayload || !recPayload.masterPassword) {
+            throw new Error("Invalid recovery payload");
+          }
+
+          const vaultRaw = localStorage.getItem(ENCRYPTED_STORAGE_KEY);
+          if (!vaultRaw) {
+            showResetModalError("Data brankas lokal tidak ditemukan.");
+            return;
+          }
+          const vaultData = await decryptVaultPayload(JSON.parse(vaultRaw), recPayload.masterPassword);
+          accounts = Array.isArray(vaultData.accounts) ? vaultData.accounts : [];
+          savedCategories = Array.isArray(vaultData.savedCategories)
+            ? vaultData.savedCategories
+            : DEFAULT_CATEGORIES;
+
+          activeMasterPassword = newPw;
+          isVaultUnlocked = true;
+          await persistEncryptedVault();
+
+          // Perbarui enkripsi Recovery Key dengan Master Password baru
+          const nextRecEnv = await encryptVaultPayload(
+            { masterPassword: newPw, createdAt: new Date().toISOString() },
+            keyInput,
+          );
+          localStorage.setItem(RECOVERY_STORAGE_KEY, JSON.stringify(nextRecEnv));
+
+          localStorage.removeItem(AUTH_FAIL_KEY);
+          closeResetPasswordModal();
+          enterUnlockedApp();
+          showToast("Master Password berhasil direset tanpa kehilangan data!");
+        } catch {
+          showResetModalError("Recovery Key tidak valid atau tidak cocok dengan brankas ini.");
+        }
+      }
+
+      async function requestGoogleResetVerification() {
+        showResetModalError("");
+        if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
+          showResetModalError("Firebase Config belum siap atau koneksi internet bermasalah.");
+          return;
+        }
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          const result = await firebase.auth().signInWithPopup(provider);
+          firebaseUser = result.user;
+          updateFirebaseUI();
+
+          const rand = new Uint32Array(2);
+          crypto.getRandomValues(rand);
+          const otp = String(100000 + (rand[0] % 900000));
+          const token = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+            b.toString(16).padStart(2, "0"),
+          ).join("");
+          const expiresAt = Date.now() + 5 * 60 * 1000;
+
+          sessionStorage.setItem(
+            RESET_SESSION_KEY,
+            JSON.stringify({
+              otp,
+              token,
+              email: firebaseUser.email || firebaseUser.displayName || "Akun Google",
+              expiresAt,
+              attempts: 0,
+            }),
+          );
+
+          renderGoogleOtpBox();
+          showToast("Kode verifikasi 6-digit & link reset dibuat (berlaku 5 menit)");
+        } catch (err) {
+          showResetModalError(
+            err && err.code === "auth/popup-closed-by-user"
+              ? "Verifikasi Google dibatalkan."
+              : `Gagal verifikasi Google (${err?.code || "periksa koneksi/domain"}).`,
+          );
+        }
+      }
+
+      function renderGoogleOtpBox() {
+        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Date.now() > data.expiresAt) {
+          sessionStorage.removeItem(RESET_SESSION_KEY);
+          showResetModalError("Kode verifikasi sudah kedaluwarsa. Silakan kirim ulang.");
+          return;
+        }
+        const box = document.getElementById("reset-google-otp-box");
+        const emailEl = document.getElementById("reset-verified-email");
+        const otpEl = document.getElementById("reset-otp-preview");
+        const cdEl = document.getElementById("reset-otp-countdown");
+        if (box) box.classList.remove("hidden");
+        if (emailEl) emailEl.textContent = data.email;
+        if (otpEl) otpEl.textContent = data.otp;
+
+        if (resetOtpCountdownTimer) clearInterval(resetOtpCountdownTimer);
+        const updateTimer = () => {
+          const leftSec = Math.max(0, Math.floor((data.expiresAt - Date.now()) / 1000));
+          const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
+          const ss = String(leftSec % 60).padStart(2, "0");
+          if (cdEl) cdEl.textContent = `${mm}:${ss}`;
+          if (leftSec <= 0) {
+            clearInterval(resetOtpCountdownTimer);
+            sessionStorage.removeItem(RESET_SESSION_KEY);
+            if (box) box.classList.add("hidden");
+            showResetModalError("Kode verifikasi kedaluwarsa. Silakan kirim ulang.");
+          }
+        };
+        updateTimer();
+        resetOtpCountdownTimer = setInterval(updateTimer, 1000);
+      }
+
+      function copyResetLinkToClipboard() {
+        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        const url = `${window.location.origin}${window.location.pathname}?reset_token=${encodeURIComponent(data.token)}`;
+        copyText(url, "Link reset password disalin!", true);
+      }
+
+      function validateResetOtpInput() {
+        const raw = sessionStorage.getItem(RESET_SESSION_KEY);
+        if (!raw) {
+          showResetModalError("Silakan verifikasi via Google terlebih dahulu.");
+          return false;
+        }
+        const data = JSON.parse(raw);
+        if (Date.now() > data.expiresAt) {
+          sessionStorage.removeItem(RESET_SESSION_KEY);
+          showResetModalError("Kode verifikasi kedaluwarsa. Silakan kirim ulang.");
+          return false;
+        }
+        const entered = (document.getElementById("reset-otp-input")?.value || "").trim();
+        if (entered !== data.otp) {
+          data.attempts = (data.attempts || 0) + 1;
+          if (data.attempts >= 3) {
+            sessionStorage.removeItem(RESET_SESSION_KEY);
+            document.getElementById("reset-google-otp-box")?.classList.add("hidden");
+            showResetModalError("Terlalu banyak percobaan salah (3x). Silakan verifikasi ulang.");
+          } else {
+            sessionStorage.setItem(RESET_SESSION_KEY, JSON.stringify(data));
+            showResetModalError(`Kode verifikasi salah (percobaan ${data.attempts}/3).`);
+          }
+          return false;
+        }
+        sessionStorage.removeItem(RESET_SESSION_KEY);
+        return true;
+      }
+
+      async function verifyOtpAndRestoreCloud() {
+        showResetModalError("");
+        if (!validateResetOtpInput()) return;
+        if (!firebaseUser) {
+          showResetModalError("Sesi Google tidak ditemukan.");
+          return;
+        }
+        closeResetPasswordModal();
+        await unlockWithGoogleCloudOrInit(firebaseUser);
+      }
+
+      function verifyOtpAndResetLocal() {
+        showResetModalError("");
+        if (!validateResetOtpInput()) return;
+        performLocalVaultWipe();
+      }
+
+      function confirmWipeLocalVault(e) {
+        e.preventDefault();
+        showResetModalError("");
+        const val = (document.getElementById("reset-wipe-confirm-input")?.value || "")
+          .trim()
+          .toUpperCase();
+        if (val !== "RESET") {
+          showResetModalError('Ketik "RESET" dengan benar untuk melanjutkan.');
+          return;
+        }
+        performLocalVaultWipe();
+      }
+
+      function performLocalVaultWipe() {
         localStorage.removeItem(ENCRYPTED_STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(RECOVERY_STORAGE_KEY);
         localStorage.removeItem(AUTH_FAIL_KEY);
+        closeResetPasswordModal();
         initAuthGate();
         showToast("Brankas lokal direset! Silakan buat Master Password baru atau Masuk dengan Google.");
       }
@@ -6726,6 +7238,20 @@
         loadSavedCategories();
         initFirebaseIfConfigured();
         initAuthGate();
+        const urlParams = new URLSearchParams(window.location.search);
+        const resetToken = urlParams.get("reset_token");
+        if (resetToken) {
+          try {
+            const raw = sessionStorage.getItem(RESET_SESSION_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed.token === resetToken && Date.now() <= parsed.expiresAt) {
+                openResetPasswordModal("google");
+                renderGoogleOtpBox();
+              }
+            }
+          } catch {}
+        }
         lucide.createIcons();
       };
     </script>
