@@ -367,6 +367,16 @@
               ></i>
             </button>
             <button
+              id="header-security-health-btn"
+              onclick="openSecurityHealthModal()"
+              title="Audit Keamanan Password (Security Health)"
+              class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-900/80 hover:bg-amber-50 dark:hover:bg-amber-500/10 border border-slate-200 dark:border-slate-800 hover:border-amber-200 dark:hover:border-amber-500/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
+            >
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Audit</span>
+              <span id="security-health-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
+            </button>
+            <button
               onclick="openAboutModal()"
               title="Tentang Aplikasi (About)"
               aria-label="Tentang Aplikasi"
@@ -2229,6 +2239,51 @@
       </div>
     </div>
 
+    <!-- Modal Audit Keamanan (Security Health) -->
+    <div
+      id="security-health-modal"
+      onclick="if (event.target === this) closeSecurityHealthModal();"
+      class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in"
+      >
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Audit Keamanan (Security Health)</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Analisis kekuatan, duplikasi, dan usia password</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeSecurityHealthModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Skor Kesehatan Vault</span>
+              <span id="security-health-score" class="text-sm font-bold text-emerald-500">100%</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="security-health-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <p id="security-health-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          </div>
+
+          <div id="security-health-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Konfirmasi Hapus Semua Akun (Ketik "Ya Hapus") -->
     <div
       id="delete-all-modal"
@@ -3334,6 +3389,234 @@
         if (!acc) return;
         isPasswordVisible = !isPasswordVisible;
         updatePasswordDisplay(acc.password);
+      }
+
+      let visibleHistoryPwIndices = new Set();
+
+      function renderDrawerPasswordHistory(acc) {
+        const wrap = document.getElementById("drawer-pw-history-wrap");
+        const countEl = document.getElementById("drawer-pw-history-count");
+        const listEl = document.getElementById("drawer-pw-history-list");
+        const chevron = document.getElementById("drawer-pw-history-chevron");
+        if (!wrap || !countEl || !listEl) return;
+
+        const history = Array.isArray(acc.passwordHistory) ? acc.passwordHistory : [];
+        countEl.textContent = String(history.length);
+        listEl.classList.add("hidden");
+        if (chevron) chevron.classList.remove("rotate-90");
+        visibleHistoryPwIndices.clear();
+
+        if (history.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">Belum ada riwayat perubahan password.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = history
+          .map((item, idx) => {
+            const shown = visibleHistoryPwIndices.has(idx);
+            const displayPw = shown ? escapeHtml(item.password || "") : "••••••••••••";
+            return `
+              <div class="flex items-center justify-between gap-2 py-1.5 border-b last:border-b-0 border-slate-200/70 dark:border-slate-800/70">
+                <div class="min-w-0 flex-1">
+                  <p id="history-pw-val-${idx}" class="text-xs font-mono text-slate-800 dark:text-slate-200 truncate">${displayPw}</p>
+                  <p class="text-[10px] text-slate-500">Diganti ${escapeHtml(formatIndoDate(item.changedAt))}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="toggleHistoryPwItem(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer" title="Tampilkan/Sembunyikan">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="copyHistoryPwItem(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer" title="Salin Password Lama">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function toggleDrawerPasswordHistory() {
+        const listEl = document.getElementById("drawer-pw-history-list");
+        const chevron = document.getElementById("drawer-pw-history-chevron");
+        if (!listEl) return;
+        const isHidden = listEl.classList.toggle("hidden");
+        if (chevron) chevron.classList.toggle("rotate-90", !isHidden);
+      }
+
+      function toggleHistoryPwItem(idx) {
+        const acc = accounts.find((a) => a.id === activeAccountId);
+        if (!acc || !Array.isArray(acc.passwordHistory) || !acc.passwordHistory[idx]) return;
+        const el = document.getElementById(`history-pw-val-${idx}`);
+        if (!el) return;
+        if (visibleHistoryPwIndices.has(idx)) {
+          visibleHistoryPwIndices.delete(idx);
+          el.textContent = "••••••••••••";
+        } else {
+          visibleHistoryPwIndices.add(idx);
+          el.textContent = acc.passwordHistory[idx].password || "";
+        }
+      }
+
+      function copyHistoryPwItem(idx) {
+        const acc = accounts.find((a) => a.id === activeAccountId);
+        if (!acc || !Array.isArray(acc.passwordHistory) || !acc.passwordHistory[idx]) return;
+        copyText(acc.passwordHistory[idx].password || "", "Password lama disalin!", true);
+      }
+
+      // Audit Keamanan (Security Health)
+      function computeSecurityHealth() {
+        const pwCountMap = {};
+        accounts.forEach((a) => {
+          if (a.password) {
+            pwCountMap[a.password] = (pwCountMap[a.password] || 0) + 1;
+          }
+        });
+
+        const weakAccounts = [];
+        const reusedAccounts = [];
+        const oldAccounts = [];
+
+        accounts.forEach((a) => {
+          const strength = evaluatePasswordStrength(a.password || "");
+          if (strength.score <= 1) weakAccounts.push(a);
+          if (a.password && pwCountMap[a.password] > 1) reusedAccounts.push(a);
+          if (getDaysSince(a.lastPwUpdate) > 90) oldAccounts.push(a);
+        });
+
+        const total = accounts.length;
+        const issueIds = new Set([
+          ...weakAccounts.map((a) => a.id),
+          ...reusedAccounts.map((a) => a.id),
+          ...oldAccounts.map((a) => a.id),
+        ]);
+        const score = total === 0 ? 100 : Math.max(0, Math.round(((total - issueIds.size) / total) * 100));
+
+        return {
+          total,
+          score,
+          issueCount: issueIds.size,
+          weakAccounts,
+          reusedAccounts,
+          oldAccounts,
+        };
+      }
+
+      function updateSecurityHealthBadge() {
+        const badge = document.getElementById("security-health-badge");
+        if (!badge) return;
+        const health = computeSecurityHealth();
+        if (health.issueCount > 0) {
+          badge.textContent = String(health.issueCount);
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function openSecurityHealthModal() {
+        const health = computeSecurityHealth();
+        const scoreEl = document.getElementById("security-health-score");
+        const barEl = document.getElementById("security-health-bar");
+        const summaryEl = document.getElementById("security-health-summary");
+        const listEl = document.getElementById("security-health-list");
+
+        if (scoreEl && barEl && summaryEl && listEl) {
+          scoreEl.textContent = `${health.score}%`;
+          barEl.style.width = `${health.score}%`;
+          const colorCls =
+            health.score >= 80
+              ? "bg-emerald-500"
+              : health.score >= 50
+                ? "bg-amber-500"
+                : "bg-rose-500";
+          const textCls =
+            health.score >= 80
+              ? "text-emerald-500"
+              : health.score >= 50
+                ? "text-amber-500"
+                : "text-rose-500";
+          barEl.className = `h-full rounded-full transition-all duration-300 ${colorCls}`;
+          scoreEl.className = `text-sm font-bold ${textCls}`;
+
+          summaryEl.textContent =
+            health.total === 0
+              ? "Belum ada akun di vault."
+              : health.issueCount === 0
+                ? `Semua ${health.total} akun dalam kondisi aman!`
+                : `${health.issueCount} dari ${health.total} akun perlu perhatian keamanan.`;
+
+          const renderGroup = (title, badgeCls, items, reasonText) => {
+            if (items.length === 0) return "";
+            return `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">${title}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${items.length}</span>
+                </div>
+                <div class="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+                  ${items
+                    .map(
+                      (acc) => `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(acc.name)}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(acc.email)} • ${escapeHtml(reasonText(acc))}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onclick="closeSecurityHealthModal(); editAccountById('${acc.id}')"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer shrink-0"
+                      >
+                        Perbaiki
+                      </button>
+                    </div>
+                  `,
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `;
+          };
+
+          const html =
+            renderGroup(
+              "Password Lemah",
+              "bg-rose-500/15 text-rose-500",
+              health.weakAccounts,
+              () => "Kurang panjang atau kombinasi karakter",
+            ) +
+            renderGroup(
+              "Password Duplikat (Dipakai Ulang)",
+              "bg-amber-500/15 text-amber-500",
+              health.reusedAccounts,
+              () => "Digunakan di lebih dari 1 akun",
+            ) +
+            renderGroup(
+              "Password Perlu Diperbarui (> 90 Hari)",
+              "bg-blue-500/15 text-blue-500",
+              health.oldAccounts,
+              (acc) => `${getDaysSince(acc.lastPwUpdate)} hari lalu`,
+            );
+
+          listEl.innerHTML =
+            html ||
+            `<div class="text-center py-6 text-xs text-emerald-500 font-medium">Tidak ada masalah keamanan ditemukan!</div>`;
+        }
+
+        const modal = document.getElementById("security-health-modal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          lucide.createIcons();
+        }
+      }
+
+      function closeSecurityHealthModal() {
+        const modal = document.getElementById("security-health-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
       }
 
       let visibleSocialPwIdx = new Set();
