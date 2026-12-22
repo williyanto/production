@@ -28,8 +28,8 @@
   const ACTIVE_ACC_KEY = 'servis_in_active_account_id';
   const NOTIF_DATE_KEY = 'servis_in_last_notif_date';
 
-  const APP_VERSION = '2.0.3';
-  const APP_UPDATED_DATE = '19 Desember 2026';
+  const APP_VERSION = '2.0.4';
+  const APP_UPDATED_DATE = '22 Desember 2026';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/williyanto/Servis.In/releases/latest';
   const GITHUB_RELEASES_WEB = 'https://github.com/williyanto/Servis.In/releases';
 
@@ -833,6 +833,38 @@
   function getActive() { return store.vehicles.find((v) => v.id === store.activeId) || store.vehicles[0]; }
 
   let syncFileHandle = null;
+  let fbAutoBackupTimer = null;
+  let isRestoringFromFirebase = false;
+
+  function maybeRunScheduledFirebaseBackup(showNotice) {
+    if (isRestoringFromFirebase || !window.ServisInFirebase) return;
+    if (!window.ServisInFirebase.isScheduledBackupDue()) return;
+    clearTimeout(fbAutoBackupTimer);
+    fbAutoBackupTimer = setTimeout(() => {
+      if (!window.ServisInFirebase.isScheduledBackupDue()) return;
+      window.ServisInFirebase.backupStore(store)
+        .then(() => {
+          if (showNotice) toast('Backup terjadwal ke Firebase selesai');
+        })
+        .catch(() => {});
+    }, 1500);
+  }
+
+  let autoSyncTimer = null;
+
+  function scheduleAutoCloudSync() {
+    if (isRestoringFromFirebase || !window.ServisInFirebase) return;
+    const fb = window.ServisInFirebase;
+    const st = fb.getState ? fb.getState() : null;
+    if (!st || !st.user || !st.autoSync) return;
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => {
+      const cur = fb.getState ? fb.getState() : null;
+      if (cur && cur.user && cur.autoSync && !isRestoringFromFirebase) {
+        fb.backupStore(store).catch(() => {});
+      }
+    }, 2500);
+  }
 
   function save() {
     store.updatedAt = new Date().toISOString();
@@ -861,6 +893,9 @@
     if (syncFileHandle) {
       writeToSyncFile().catch(() => {});
     }
+
+    scheduleAutoCloudSync();
+    maybeRunScheduledFirebaseBackup(false);
     updateSyncStatusUI();
     updateNotifUI();
   }
@@ -1080,6 +1115,8 @@
     return t.replace(/\s*\([^)]*\)/g, '').split('/')[0].trim() || t;
   }
 
+  const dismissedPlateReminderIds = new Set();
+
   function renderHeader() {
     const p = state.profile;
     document.title = `${p.name} — Servis.In`;
@@ -1087,6 +1124,12 @@
     $('header-vehicle-name').textContent = p.name;
     $('header-vehicle-meta').textContent = `${p.plateNumber} · ${shortVehicleType(p.type)} · ${p.year}`;
     $('header-vehicle-count').textContent = store.vehicles.length > 1 ? `${store.vehicles.length} kendaraan` : '';
+
+    const plateBanner = $('dash-plate-reminder');
+    if (plateBanner) {
+      const needsPlate = !p.plateNumber || p.plateNumber === '-';
+      plateBanner.hidden = !needsPlate || dismissedPlateReminderIds.has(state.id);
+    }
   }
 
   // Ultra-Compact Reminder Row (Fits 6-8 items per screen!)
@@ -2129,7 +2172,7 @@
     $('btn-sync-pick').hidden = !hasFS || !!syncFileHandle;
     $('btn-sync-now').hidden = !syncFileHandle;
     $('btn-sync-off').hidden = !syncFileHandle;
-    $('btn-share-backup').hidden = !(navigator.canShare && navigator.share);
+    if ($('btn-share-backup')) $('btn-share-backup').hidden = !(navigator.canShare && navigator.share);
 
     if (syncFileHandle) {
       $('sync-status-short').textContent = `Terhubung: ${syncFileHandle.name}`;
@@ -2422,7 +2465,7 @@
       if (splashEl) splashEl.classList.add('is-done');
       try {
         if (isBrandNewUser || isLoggedOut) {
-          renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
+          renderWelcomeScreen('login');
           openModal('modal-welcome');
         }
       } catch (err) {
@@ -2446,17 +2489,18 @@
 
     // ---------------- Layar Awal (Onboarding: Template / Kosongan / Restore JSON) ----------------
 
+    function hashPassword(pw) {
+      const str = String(pw || '');
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i += 1) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'h1:' + (h >>> 0).toString(16);
+    }
+
     function updateWlPlatePicker() {
-      renderPlatePickerUI(
-        'wl-plate-picker',
-        wlPlateStyle,
-        $('wl-plate') ? $('wl-plate').value : '',
-        $('wl-year') ? $('wl-year').value : '',
-        (nextStyle) => {
-          wlPlateStyle = nextStyle;
-          updateWlPlatePicker();
-        }
-      );
+      // Plat nomor & mode plat nomor diatur setelah daftar melalui menu Profil -> Pengaturan
     }
 
     function switchWelcomeMode(mode) {
@@ -2469,13 +2513,12 @@
       const tplGroup = $('wl-template-group');
       const blankNote = $('wl-blank-note');
       const submitBtn = $('btn-wl-submit');
-      const accs = loadAccounts();
       const restoreBack = $('btn-wl-restore-back');
 
       if (mode === 'restore') {
         if (formEl) formEl.hidden = true;
         if (restoreEl) restoreEl.hidden = false;
-        if (restoreBack) restoreBack.style.display = accs.length > 0 ? 'inline-flex' : 'none';
+        if (restoreBack) restoreBack.style.display = 'inline-flex';
         return;
       }
 
@@ -2485,7 +2528,7 @@
       if (tplGroup) tplGroup.hidden = isBlank;
       if (blankNote) blankNote.hidden = !isBlank;
       if (submitBtn) {
-        submitBtn.textContent = isBlank ? 'Mulai dengan Data Kosong' : 'Mulai Gunakan Servis.In';
+        submitBtn.textContent = isBlank ? 'Daftar dengan Data Kosong' : 'Daftar & Mulai Gunakan Servis.In';
       }
       if (isBlank) {
         const tpl = getTemplateById($('wl-template').value);
@@ -2497,28 +2540,92 @@
       }
     }
 
-    function switchWelcomeTab(tab) {
-      const isSaved = tab === 'saved';
-      const panelSaved = $('wpanel-saved');
-      const panelNew = $('wpanel-new');
-      const tabSaved = $('wtab-btn-saved');
-      const tabNew = $('wtab-btn-new');
-      const backBtn = $('btn-welcome-back-saved');
-      const accs = loadAccounts();
+    function setWelcomeAuthStatus(elId, msg, tone) {
+      const el = $(elId);
+      if (!el) return;
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = '';
+        el.classList.remove('is-error', 'is-success');
+        return;
+      }
+      el.hidden = false;
+      el.textContent = msg;
+      el.classList.toggle('is-error', tone === 'error');
+      el.classList.toggle('is-success', tone === 'success');
+    }
 
-      if (panelSaved) panelSaved.style.display = isSaved ? 'block' : 'none';
-      if (panelNew) panelNew.style.display = isSaved ? 'none' : 'block';
-      if (tabSaved) tabSaved.classList.toggle('active', isSaved);
-      if (tabNew) tabNew.classList.toggle('active', !isSaved);
-      if (backBtn) backBtn.style.display = (!isSaved && accs.length > 0) ? 'inline-flex' : 'none';
+    let wlGoogleLinkedInReg = false;
+
+    function syncWelcomeGoogleState() {
+      const fb = window.ServisInFirebase;
+      const fbState = fb ? fb.getState() : null;
+      const user = (wlGoogleLinkedInReg && fbState) ? fbState.user : null;
+      const regOut = $('wl-reg-google-out');
+      const regIn = $('wl-reg-google-in');
+
+      if (user) {
+        if (regOut) regOut.hidden = true;
+        if (regIn) regIn.hidden = false;
+        if ($('wl-reg-name')) $('wl-reg-name').textContent = user.displayName || 'Pengguna Google';
+        if ($('wl-reg-email')) $('wl-reg-email').textContent = user.email || '-';
+        if ($('wl-reg-avatar') && $('wl-reg-avatar-fallback')) {
+          if (user.photoURL) {
+            $('wl-reg-avatar').src = user.photoURL;
+            $('wl-reg-avatar').hidden = false;
+            $('wl-reg-avatar-fallback').hidden = true;
+          } else {
+            $('wl-reg-avatar').hidden = true;
+            $('wl-reg-avatar-fallback').hidden = false;
+          }
+        }
+        if ($('wl-acc-name') && !$('wl-acc-name').value.trim()) {
+          $('wl-acc-name').value = user.displayName || '';
+        }
+      } else {
+        if (regOut) regOut.hidden = false;
+        if (regIn) regIn.hidden = true;
+      }
+    }
+
+    function switchWelcomeTab(tab) {
+      const isLogin = tab === 'login' || tab === 'saved';
+      const panelLogin = $('wpanel-login');
+      const panelNew = $('wpanel-new');
+      const tabLogin = $('wtab-btn-login');
+      const tabNew = $('wtab-btn-new');
+      const titleText = $('welcome-title-text');
+      const subText = $('welcome-sub-text');
+      const greetingEl = $('welcome-greeting');
+      const backBtn = $('btn-welcome-back-saved');
+      const hasUsedBefore = loadAccounts().length > 0 || isLoggedOut || localStorage.getItem('servis_in_has_used') === '1';
+
+      const sheetEl = document.querySelector('#modal-welcome .welcome-sheet');
+      if (sheetEl) sheetEl.classList.toggle('is-register', !isLogin);
+      if (panelLogin) panelLogin.style.display = isLogin ? 'block' : 'none';
+      if (panelNew) panelNew.style.display = isLogin ? 'none' : 'block';
+      if (tabLogin) tabLogin.classList.toggle('active', isLogin);
+      if (tabNew) tabNew.classList.toggle('active', !isLogin);
+      if (backBtn) backBtn.style.display = isLogin ? 'none' : 'inline-flex';
+      if (greetingEl) {
+        greetingEl.hidden = !isLogin;
+        greetingEl.textContent = hasUsedBefore ? 'Selamat datang kembali!' : 'Selamat datang di Servis.In';
+      }
+      if (titleText) titleText.textContent = isLogin ? 'Login' : 'Daftar';
+      if (subText) {
+        subText.textContent = isLogin
+          ? 'Aplikasi pintar pengingat ganti oli, servis berkala, cek komponen, dan proyeksi biaya kendaraan Anda.'
+          : 'Buat akun baru dan tambahkan kendaraan pertama Anda.';
+      }
+      setWelcomeAuthStatus('wl-login-status', '');
+      setWelcomeAuthStatus('wl-reg-status', '');
+      syncWelcomeGoogleState();
     }
 
     function renderWelcomeScreen(preferTab) {
       const accs = loadAccounts();
       const hasAccounts = accs.length > 0;
-      const tabsNav = $('welcome-tabs-nav');
-      const subText = $('welcome-sub-text');
-      const backBtn = $('btn-welcome-back-saved');
+      const savedSection = $('wl-saved-section');
       const countEl = $('welcome-saved-count');
       const closeBtn = $('btn-close-welcome');
 
@@ -2531,7 +2638,6 @@
       populateTemplateSelects($('wl-type').value, $('wl-template'), null, false);
       const tpl = getTemplateById($('wl-template').value);
       if (tpl && wlSetupMode === 'template') $('wl-name').value = tpl.defaultName;
-      if (!$('wl-year').value) $('wl-year').value = new Date().getFullYear();
       if (!getNumInput('wl-odo')) setNumInput('wl-odo', 0);
       syncCustomTypeVisibility('wl-type', 'wl-type-custom');
       wlOdoLimit = defaultOdoLimitForVehicle(getSelectedVehicleType('wl-type', 'wl-type-custom'), $('wl-template').value);
@@ -2541,14 +2647,14 @@
       setRolloverTabs('mini-tab-wl-rollover', 0);
       updateRolloverPreviewHint('wl-odo', wlRollover, 'wl-rollover-hint', 'Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.', wlOdoLimit);
       wlPlateStyle = defaultPlateStyleForType($('wl-type').value);
-      updateWlPlatePicker();
       switchWelcomeMode(wlSetupMode);
 
-      // Render daftar akun yang pernah tersimpan
+      // Render daftar akun yang pernah tersimpan di perangkat
       const listEl = $('saved-accounts-list');
+      if (savedSection) savedSection.hidden = !hasAccounts;
       if (listEl) {
         if (!accs.length) {
-          listEl.innerHTML = '<div style="padding:16px;text-align:center;font-size:12px;color:var(--text-3);">Belum ada akun yang tersimpan.</div>';
+          listEl.innerHTML = '';
         } else {
           listEl.innerHTML = accs.map((a) => {
             const firstV = (a.store && a.store.vehicles && a.store.vehicles[0]) ? a.store.vehicles[0] : null;
@@ -2558,13 +2664,14 @@
             const vYear = firstV ? firstV.profile.year : '';
             const vOdo = firstV ? `${formatOdoDisplay(firstV.profile.currentOdo, firstV.profile)} km${odoRolloverBadgeHtml(firstV.profile.currentOdo, firstV.profile)}` : '-';
             const vMeta = [vName, vPlate, vYear ? `(${vYear})` : ''].filter(Boolean).join(' · ');
+            const gBadge = a.googleEmail ? ` · ${esc(a.googleEmail)}` : '';
             return `
               <div class="saved-acc-card">
                 <div class="saved-acc-avatar">${vehicleIcon(vType)}</div>
                 <div class="saved-acc-main">
                   <div class="saved-acc-name">${esc(a.name || vName)}</div>
                   <div class="saved-acc-meta">${esc(vMeta)}</div>
-                  <div class="saved-acc-sub">Odometer: <b>${vOdo}</b></div>
+                  <div class="saved-acc-sub">Odometer: <b>${vOdo}</b>${gBadge}</div>
                 </div>
                 <div class="saved-acc-actions">
                   <button type="button" class="btn-acc-enter" data-enter-acc="${esc(a.id)}">Masuk</button>
@@ -2576,17 +2683,8 @@
         }
       }
 
-      if (hasAccounts) {
-        if (tabsNav) tabsNav.style.display = 'flex';
-        if (backBtn) backBtn.style.display = 'inline-flex';
-        if (subText) subText.textContent = 'Pilih akun tersimpan, buat baru, atau pulihkan backup JSON.';
-        switchWelcomeTab(preferTab || 'saved');
-      } else {
-        if (tabsNav) tabsNav.style.display = 'none';
-        if (backBtn) backBtn.style.display = 'none';
-        if (subText) subText.textContent = 'Pilih cara memulai: pakai template bawaan, mulai dari data kosong, atau pulihkan backup JSON.';
-        switchWelcomeTab('new');
-      }
+      syncWelcomeGoogleState();
+      switchWelcomeTab(preferTab || 'login');
     }
 
     function handleLogout() {
@@ -2600,9 +2698,17 @@
         'Keluar',
         () => {
           save();
+          try { localStorage.setItem('servis_in_has_used', '1'); } catch (e) { /* ignore */ }
           setActiveAccountId(null);
+          wlGoogleLinkedInReg = false;
+          if ($('wl-acc-name')) $('wl-acc-name').value = '';
+          if ($('wl-reg-username')) $('wl-reg-username').value = '';
+          if ($('wl-reg-password')) $('wl-reg-password').value = '';
+          if (window.ServisInFirebase) {
+            window.ServisInFirebase.signOut().catch(() => {});
+          }
           isLoggedOut = true;
-          renderWelcomeScreen('saved');
+          renderWelcomeScreen('login');
           openModal('modal-welcome');
           toast('Berhasil keluar dari akun');
         }
@@ -2689,22 +2795,70 @@
       });
     });
 
-    $('form-welcome').addEventListener('submit', (e) => {
+    $('form-welcome').addEventListener('submit', async (e) => {
       e.preventDefault();
       const isBlank = wlSetupMode === 'blank';
       const rawOdo = getNumInput('wl-odo');
       const tplId = isBlank ? 'none' : $('wl-template').value;
       const type = getSelectedVehicleType('wl-type', 'wl-type-custom');
       const odo = resolveOdoInput(rawOdo, wlRollover, { odoDisplayMode: 'reset', odoRolloverLimit: wlOdoLimit });
+      const username = ($('wl-reg-username') ? $('wl-reg-username').value : '').trim();
+      const password = $('wl-reg-password') ? $('wl-reg-password').value : '';
       const vehName = $('wl-name').value.trim();
       const accName = ($('wl-acc-name') && $('wl-acc-name').value.trim()) ? $('wl-acc-name').value.trim() : vehName;
-      const rawPlate = $('wl-plate').value.trim().toUpperCase();
-      const plate = formatPlateNumber(rawPlate, false) || rawPlate;
-      const year = Number($('wl-year').value) || new Date().getFullYear();
 
-      if (!vehName || !plate) {
-        toast('Isi nama kendaraan dan plat nomor terlebih dahulu');
+      if (!username || username.length < 3) {
+        setWelcomeAuthStatus('wl-reg-status', 'Username minimal 3 karakter.', 'error');
         return;
+      }
+      if (!password || password.length < 6) {
+        setWelcomeAuthStatus('wl-reg-status', 'Password minimal 6 karakter.', 'error');
+        return;
+      }
+      if (!vehName) {
+        setWelcomeAuthStatus('wl-reg-status', 'Isi nama kendaraan terlebih dahulu.', 'error');
+        return;
+      }
+
+      const existingAccs = loadAccounts();
+      const duplicateUser = existingAccs.some((a) => a.username && a.username.toLowerCase() === username.toLowerCase());
+      if (duplicateUser) {
+        setWelcomeAuthStatus('wl-reg-status', `Username "${username}" sudah digunakan di perangkat ini.`, 'error');
+        return;
+      }
+
+      const submitBtn = $('btn-wl-submit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mendaftarkan akun...';
+      }
+      setWelcomeAuthStatus('wl-reg-status', '');
+
+      const fb = window.ServisInFirebase;
+      let fbUser = fb && fb.getState ? fb.getState().user : null;
+      let syncedToFirebase = false;
+
+      if (fb && fb.isConfigured() && !fbUser) {
+        try {
+          const created = await fb.signUpWithUsername(username, password, accName);
+          if (created) {
+            fbUser = {
+              uid: created.uid,
+              displayName: accName,
+              email: created.email || ''
+            };
+          }
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : 'Gagal mendaftarkan akun ke Firebase.';
+          if (msg.indexOf('sudah terdaftar') !== -1 || msg.indexOf('belum diaktifkan') !== -1) {
+            setWelcomeAuthStatus('wl-reg-status', msg, 'error');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = isBlank ? 'Daftar dengan Data Kosong' : 'Daftar & Mulai Gunakan Servis.In';
+            }
+            return;
+          }
+        }
       }
 
       const v = normalizeVehicle({
@@ -2712,9 +2866,9 @@
         profile: {
           type: type,
           name: vehName,
-          plateNumber: plate,
+          plateNumber: '-',
           plateStyle: wlPlateStyle,
-          year: year,
+          year: new Date().getFullYear(),
           currentOdo: odo,
           odoRolloverLimit: wlOdoLimit,
           odoDisplayMode: 'reset',
@@ -2744,15 +2898,18 @@
       const newAcc = {
         id: 'acc_' + Date.now().toString(36),
         name: accName,
+        username: username,
+        passwordHash: hashPassword(password),
+        googleUid: fbUser ? fbUser.uid : undefined,
+        googleEmail: fbUser ? fbUser.email : undefined,
         createdAt: new Date().toISOString(),
         lastLogin: new Date().toISOString(),
-        vehicleSummary: `${v.profile.name} · ${v.profile.plateNumber}`,
+        vehicleSummary: v.profile.name,
         store: newStore
       };
 
-      const accs = loadAccounts();
-      accs.push(newAcc);
-      saveAccounts(accs);
+      existingAccs.push(newAcc);
+      saveAccounts(existingAccs);
       setActiveAccountId(newAcc.id);
 
       store = newStore;
@@ -2760,9 +2917,26 @@
       isLoggedOut = false;
       isBrandNewUser = false;
       save();
+
+      if (fb && fbUser) {
+        try {
+          await fb.backupStore(store);
+          syncedToFirebase = true;
+        } catch (err) { /* fallback local */ }
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isBlank ? 'Daftar dengan Data Kosong' : 'Daftar & Mulai Gunakan Servis.In';
+      }
+
       renderAll();
       closeModal('modal-welcome');
-      toast(isBlank ? `${v.profile.name} dibuat (kosongan). Silakan input manual.` : `Selamat datang! ${v.profile.name} siap dipantau.`);
+      if (syncedToFirebase) {
+        toast(`Akun @${username} terdaftar & tersimpan di Firebase!`);
+      } else {
+        toast(`Selamat datang, ${accName}! Atur plat nomor & tahun di menu Profil.`);
+      }
     });
 
     // Restore JSON / SI1: pada Welcome Screen
@@ -2807,9 +2981,13 @@
           importedStore.theme = importedStore.theme === 'dark' ? 'dark' : 'light';
           const firstV = importedStore.vehicles.find((v) => v.id === importedStore.activeId) || importedStore.vehicles[0];
           const customAccName = ($('wl-restore-acc') && $('wl-restore-acc').value.trim()) ? $('wl-restore-acc').value.trim() : (firstV.profile.name || 'Akun Dipulihkan');
+          const fb = window.ServisInFirebase;
+          const fbUser = fb && fb.getState ? fb.getState().user : null;
           const restoredAcc = {
             id: 'acc_' + Date.now().toString(36),
             name: customAccName,
+            googleUid: fbUser ? fbUser.uid : undefined,
+            googleEmail: fbUser ? fbUser.email : undefined,
             createdAt: new Date().toISOString(),
             lastLogin: new Date().toISOString(),
             vehicleSummary: `${firstV.profile.name} · ${firstV.profile.plateNumber}`,
@@ -2827,19 +3005,318 @@
           applyTheme();
           renderAll();
           closeModal('modal-welcome');
+          if (fb && fbUser) {
+            fb.backupStore(store).catch(() => {});
+          }
           toast(`Data dipulihkan (${store.vehicles.length} kendaraan)`);
         } catch (err) {
           toast('File atau kode backup tidak valid');
         }
       });
     }
-    if ($('btn-wl-restore-back')) $('btn-wl-restore-back').addEventListener('click', () => switchWelcomeTab('saved'));
+    if ($('btn-wl-restore-back')) $('btn-wl-restore-back').addEventListener('click', () => switchWelcomeTab('login'));
 
     // Welcome Screen Navigation Buttons
-    if ($('wtab-btn-saved')) $('wtab-btn-saved').addEventListener('click', () => switchWelcomeTab('saved'));
+    if ($('wtab-btn-login')) $('wtab-btn-login').addEventListener('click', () => switchWelcomeTab('login'));
     if ($('wtab-btn-new')) $('wtab-btn-new').addEventListener('click', () => switchWelcomeTab('new'));
     if ($('btn-welcome-goto-new')) $('btn-welcome-goto-new').addEventListener('click', () => switchWelcomeTab('new'));
-    if ($('btn-welcome-back-saved')) $('btn-welcome-back-saved').addEventListener('click', () => switchWelcomeTab('saved'));
+    if ($('btn-welcome-back-saved')) $('btn-welcome-back-saved').addEventListener('click', () => switchWelcomeTab('login'));
+
+    // Toggle tampilkan password & lupa password pada Login
+    if ($('btn-wl-login-eye') && $('wl-login-pass')) {
+      $('btn-wl-login-eye').addEventListener('click', () => {
+        const inp = $('wl-login-pass');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        const useEl = $('wl-login-eye-ic') ? $('wl-login-eye-ic').querySelector('use') : null;
+        if (useEl) useEl.setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+      });
+    }
+    if ($('btn-wl-forgot-pass')) {
+      $('btn-wl-forgot-pass').addEventListener('click', () => {
+        if ($('forgot-status-msg')) {
+          $('forgot-status-msg').hidden = true;
+          $('forgot-status-msg').textContent = '';
+        }
+        if ($('forgot-email-input')) $('forgot-email-input').value = '';
+        openModal('modal-forgot-pass');
+      });
+    }
+
+    if ($('form-forgot-pass')) {
+      $('form-forgot-pass').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.ServisInFirebase;
+        const statusEl = $('forgot-status-msg');
+        const btn = $('btn-forgot-submit');
+        const email = ($('forgot-email-input') ? $('forgot-email-input').value : '').trim();
+        if (!fb || !fb.isConfigured()) {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = 'Firebase belum dikonfigurasi.';
+          }
+          return;
+        }
+        if (btn) btn.disabled = true;
+        try {
+          await fb.sendPasswordReset(email);
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = `Tautan reset password telah dikirim ke ${email}. Periksa kotak masuk atau folder spam.`;
+          }
+          toast('Email reset password dikirim');
+        } catch (err) {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = (err && err.message) ? err.message : 'Gagal mengirim email reset.';
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
+    if ($('btn-dash-fill-plate')) {
+      $('btn-dash-fill-plate').addEventListener('click', () => {
+        switchTab('tab-profil');
+        setTimeout(() => {
+          if ($('input-plate-number')) {
+            $('input-plate-number').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            $('input-plate-number').focus();
+          }
+        }, 120);
+      });
+    }
+
+    if ($('btn-dash-dismiss-plate')) {
+      $('btn-dash-dismiss-plate').addEventListener('click', () => {
+        if (state && state.id) dismissedPlateReminderIds.add(state.id);
+        if ($('dash-plate-reminder')) $('dash-plate-reminder').hidden = true;
+      });
+    }
+
+    // Login menggunakan Username & Password (Firebase + Fallback Lokal)
+    if ($('form-wl-login')) {
+      $('form-wl-login').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uInput = ($('wl-login-user') ? $('wl-login-user').value : '').trim().toLowerCase();
+        const pInput = $('wl-login-pass') ? $('wl-login-pass').value : '';
+        if (!uInput || !pInput) {
+          setWelcomeAuthStatus('wl-login-status', 'Masukkan username dan password.', 'error');
+          return;
+        }
+
+        const loginBtn = $('btn-wl-cred-login');
+        if (loginBtn) {
+          loginBtn.disabled = true;
+          loginBtn.textContent = 'Memeriksa...';
+        }
+        setWelcomeAuthStatus('wl-login-status', '');
+
+        const fb = window.ServisInFirebase;
+        if (fb && fb.isConfigured()) {
+          try {
+            const fbUser = await fb.signInWithUsername(uInput, pInput);
+            const meta = await fb.fetchCloudMeta();
+            if (meta && meta.exists) {
+              const parsed = await fb.restoreStore();
+              const s = parsed.store;
+              s.vehicles.forEach(normalizeVehicle);
+              if (!s.vehicles.some((v) => v.id === s.activeId)) s.activeId = s.vehicles[0].id;
+              s.theme = s.theme === 'dark' ? 'dark' : 'light';
+              const firstV = s.vehicles.find((v) => v.id === s.activeId) || s.vehicles[0];
+
+              const accs = loadAccounts();
+              let targetAcc = accs.find((a) => a.googleUid === fbUser.uid || (a.username && a.username.toLowerCase() === uInput));
+              if (!targetAcc) {
+                targetAcc = {
+                  id: 'acc_' + Date.now().toString(36),
+                  name: fbUser.displayName || firstV.profile.name || uInput,
+                  username: uInput,
+                  passwordHash: hashPassword(pInput),
+                  googleUid: fbUser.uid,
+                  googleEmail: fbUser.email || '',
+                  createdAt: new Date().toISOString(),
+                  lastLogin: new Date().toISOString(),
+                  vehicleSummary: firstV.profile.name,
+                  store: s
+                };
+                accs.push(targetAcc);
+              } else {
+                targetAcc.lastLogin = new Date().toISOString();
+                targetAcc.googleUid = fbUser.uid;
+                targetAcc.store = s;
+              }
+              saveAccounts(accs);
+              setActiveAccountId(targetAcc.id);
+              isRestoringFromFirebase = true;
+              store = s;
+              state = getActive();
+              isLoggedOut = false;
+              isBrandNewUser = false;
+              save();
+              isRestoringFromFirebase = false;
+              applyTheme();
+              renderAll();
+              closeModal('modal-welcome');
+              if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Login'; }
+              toast(`Selamat datang kembali, ${targetAcc.name}!`);
+              return;
+            }
+          } catch (fbErr) {
+            // Lanjut cek akun lokal di bawah jika belum ada / offline
+          }
+        }
+
+        const accs = loadAccounts();
+        const matched = accs.find((a) => (
+          (a.username && a.username.toLowerCase() === uInput) ||
+          (a.googleEmail && a.googleEmail.toLowerCase() === uInput)
+        ));
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Login';
+        }
+        if (!matched) {
+          setWelcomeAuthStatus('wl-login-status', 'Username tidak ditemukan atau password salah.', 'error');
+          return;
+        }
+        if (matched.passwordHash && matched.passwordHash !== hashPassword(pInput)) {
+          setWelcomeAuthStatus('wl-login-status', 'Password salah. Periksa kembali password Anda.', 'error');
+          return;
+        }
+        matched.lastLogin = new Date().toISOString();
+        saveAccounts(accs);
+        setActiveAccountId(matched.id);
+        store = matched.store;
+        store.vehicles.forEach(normalizeVehicle);
+        state = getActive();
+        isLoggedOut = false;
+        isBrandNewUser = false;
+        closeModal('modal-welcome');
+        renderAll();
+        toast(`Selamat datang, ${matched.name}!`);
+      });
+    }
+
+    // Firebase Google Login pada Halaman Awal (Tab Masuk)
+    if ($('btn-wl-google-login')) {
+      $('btn-wl-google-login').addEventListener('click', async () => {
+        const fb = window.ServisInFirebase;
+        if (!fb || !fb.isConfigured()) {
+          setWelcomeAuthStatus('wl-login-status', 'Firebase belum dikonfigurasi. Lengkapi js/firebase-config.js terlebih dahulu.', 'error');
+          return;
+        }
+        const btn = $('btn-wl-google-login');
+        const lbl = $('btn-wl-google-login-label');
+        btn.disabled = true;
+        if (lbl) lbl.textContent = 'Menghubungkan Google...';
+        setWelcomeAuthStatus('wl-login-status', '');
+
+        try {
+          const user = await fb.signInWithGoogle();
+          if (lbl) lbl.textContent = 'Memeriksa data cloud...';
+
+          const meta = await fb.fetchCloudMeta();
+          if (meta && meta.exists) {
+            const parsed = await fb.restoreStore();
+            const s = parsed.store;
+            s.vehicles.forEach(normalizeVehicle);
+            if (!s.vehicles.some((v) => v.id === s.activeId)) s.activeId = s.vehicles[0].id;
+            s.theme = s.theme === 'dark' ? 'dark' : 'light';
+            const firstV = s.vehicles.find((v) => v.id === s.activeId) || s.vehicles[0];
+
+            const accs = loadAccounts();
+            let targetAcc = accs.find((a) => a.googleUid === user.uid || (user.email && a.googleEmail === user.email));
+            if (!targetAcc) {
+              targetAcc = {
+                id: 'acc_' + Date.now().toString(36),
+                name: user.displayName || firstV.profile.name || 'Akun Google',
+                googleUid: user.uid,
+                googleEmail: user.email || '',
+                createdAt: new Date().toISOString(),
+                lastLogin: new Date().toISOString(),
+                vehicleSummary: `${firstV.profile.name} · ${firstV.profile.plateNumber}`,
+                store: s
+              };
+              accs.push(targetAcc);
+            } else {
+              targetAcc.name = user.displayName || targetAcc.name;
+              targetAcc.googleUid = user.uid;
+              targetAcc.googleEmail = user.email || targetAcc.googleEmail;
+              targetAcc.lastLogin = new Date().toISOString();
+              targetAcc.vehicleSummary = `${firstV.profile.name} · ${firstV.profile.plateNumber}`;
+              targetAcc.store = s;
+            }
+            saveAccounts(accs);
+            setActiveAccountId(targetAcc.id);
+            isRestoringFromFirebase = true;
+            store = s;
+            state = getActive();
+            isLoggedOut = false;
+            isBrandNewUser = false;
+            save();
+            isRestoringFromFirebase = false;
+            applyTheme();
+            renderAll();
+            closeModal('modal-welcome');
+            toast(`Selamat datang kembali, ${user.displayName || 'Pengguna'}! Data cloud dipulihkan.`);
+          } else {
+            // Belum ada backup di cloud: cek akun lokal yang cocok, atau arahkan ke tab Daftar
+            const accs = loadAccounts();
+            const localMatch = accs.find((a) => a.googleUid === user.uid || (user.email && a.googleEmail === user.email));
+            if (localMatch) {
+              setActiveAccountId(localMatch.id);
+              store = localMatch.store;
+              store.vehicles.forEach(normalizeVehicle);
+              state = getActive();
+              isLoggedOut = false;
+              isBrandNewUser = false;
+              closeModal('modal-welcome');
+              renderAll();
+              toast(`Masuk sebagai ${localMatch.name}`);
+            } else {
+              switchWelcomeTab('new');
+              syncWelcomeGoogleState();
+              setWelcomeAuthStatus('wl-reg-status', `Akun ${user.email || 'Google'} terhubung, namun belum ada data kendaraan di cloud. Lengkapi data kendaraan pertama di bawah.`, 'success');
+            }
+          }
+        } catch (err) {
+          setWelcomeAuthStatus('wl-login-status', (err && err.message) ? err.message : 'Gagal masuk dengan Google.', 'error');
+        } finally {
+          btn.disabled = false;
+          if (lbl) lbl.textContent = 'Lanjutkan dengan Google';
+        }
+      });
+    }
+
+    // Firebase Google Daftar / Hubungkan Akun pada Tab Daftar
+    async function handleWelcomeGoogleRegister() {
+      const fb = window.ServisInFirebase;
+      if (!fb || !fb.isConfigured()) {
+        setWelcomeAuthStatus('wl-reg-status', 'Firebase belum dikonfigurasi. Lengkapi js/firebase-config.js terlebih dahulu.', 'error');
+        return;
+      }
+      const btn = $('btn-wl-google-register');
+      const lbl = $('btn-wl-google-register-label');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Menghubungkan Google...';
+      setWelcomeAuthStatus('wl-reg-status', '');
+
+      try {
+        const user = await fb.signInWithGoogle();
+        wlGoogleLinkedInReg = true;
+        syncWelcomeGoogleState();
+        setWelcomeAuthStatus('wl-reg-status', `Akun Google ${user.email || ''} berhasil terhubung! Lanjutkan isi data kendaraan di bawah.`, 'success');
+      } catch (err) {
+        setWelcomeAuthStatus('wl-reg-status', (err && err.message) ? err.message : 'Gagal menghubungkan akun Google.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = 'Daftar dengan Google';
+      }
+    }
+    if ($('btn-wl-google-register')) $('btn-wl-google-register').addEventListener('click', handleWelcomeGoogleRegister);
+    if ($('btn-wl-google-switch')) $('btn-wl-google-switch').addEventListener('click', handleWelcomeGoogleRegister);
 
     // Delegasi Aksi Akun Tersimpan (Masuk / Hapus)
     const savedListEl = $('saved-accounts-list');
@@ -2880,7 +3357,7 @@
                 setActiveAccountId(null);
                 isLoggedOut = true;
               }
-              renderWelcomeScreen('saved');
+              renderWelcomeScreen('login');
               toast(`Akun "${targetAcc.name}" telah dihapus.`);
             }
           );
@@ -2890,7 +3367,7 @@
     }
 
     if (!splashEl && (isBrandNewUser || isLoggedOut)) {
-      renderWelcomeScreen(isLoggedOut ? 'saved' : 'new');
+      renderWelcomeScreen('login');
       openModal('modal-welcome');
     }
 
@@ -3788,13 +4265,15 @@
         toast('Kode sinkron tidak valid');
       }
     });
-    $('btn-share-backup').addEventListener('click', async () => {
-      try {
-        const json = JSON.stringify({ app: 'servis.in', version: 4, exportedAt: new Date().toISOString(), store }, null, 2);
-        const file = new File([json], `servis-in-backup-${today()}.json`, { type: 'application/json' });
-        await navigator.share({ title: 'Backup Servis.In', files: [file] });
-      } catch (e) { /* dibatalkan */ }
-    });
+    if ($('btn-share-backup')) {
+      $('btn-share-backup').addEventListener('click', async () => {
+        try {
+          const json = JSON.stringify({ app: 'servis.in', version: 4, exportedAt: new Date().toISOString(), store }, null, 2);
+          const file = new File([json], `servis-in-backup-${today()}.json`, { type: 'application/json' });
+          await navigator.share({ title: 'Backup Servis.In', files: [file] });
+        } catch (e) { /* dibatalkan */ }
+      });
+    }
 
     // ---- Backup, Restore & Reset ----
     $('btn-export-json').addEventListener('click', () => {
@@ -3857,17 +4336,19 @@
           toast('Notifikasi tes dikirim');
         });
       }
-      $('btn-export-csv').addEventListener('click', () => {
-      const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-      const rows = [['Kendaraan', 'Tanggal', 'Kategori', 'Perawatan', 'Biaya', 'Odometer', 'Catatan'].map(q).join(',')];
-      store.vehicles.forEach((v) => {
-        v.expenses.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => {
-          rows.push([v.profile.name, x.date, (CAT[x.category] || CAT.lainnya).label, x.title, x.cost, x.odo || '', x.note || ''].map(q).join(','));
+      if ($('btn-export-csv')) {
+        $('btn-export-csv').addEventListener('click', () => {
+          const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+          const rows = [['Kendaraan', 'Tanggal', 'Kategori', 'Perawatan', 'Biaya', 'Odometer', 'Catatan'].map(q).join(',')];
+          store.vehicles.forEach((v) => {
+            v.expenses.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => {
+              rows.push([v.profile.name, x.date, (CAT[x.category] || CAT.lainnya).label, x.title, x.cost, x.odo || '', x.note || ''].map(q).join(','));
+            });
+          });
+          download(`servis-in-riwayat-${today()}.csv`, '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+          toast('Riwayat diekspor (CSV)');
         });
-      });
-      download(`servis-in-riwayat-${today()}.csv`, '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
-      toast('Riwayat diekspor (CSV)');
-    });
+      }
 
     $('btn-reset-data').addEventListener('click', () => {
       askConfirm('Hapus Semua Data', 'Hapus seluruh akun, kendaraan, dan riwayat di perangkat ini lalu kembali ke layar awal?', 'Hapus Semua', () => {
@@ -3889,6 +4370,265 @@
         openModal('modal-welcome');
         toast('Semua data telah dihapus');
       });
+    });
+
+    initFirebaseUI();
+  }
+
+  function parseFirebaseConfigInput(raw) {
+    const text = (raw || '').trim();
+    if (!text) return null;
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const out = {};
+      keys.forEach((k) => {
+        const m = text.match(new RegExp(`${k}\\s*:\\s*['"\`]([^'"\`]+)['"\`]`));
+        if (m) out[k] = m[1];
+      });
+      return Object.keys(out).length ? out : null;
+    }
+  }
+
+  function renderFirebaseUI(fbState) {
+    if (!fbState) return;
+    const configured = fbState.configured;
+    const user = fbState.user;
+
+    $('fb-not-configured').hidden = configured;
+    $('fb-signed-out').hidden = !configured || !!user;
+    $('fb-signed-in').hidden = !configured || !user;
+
+    const statusEl = $('backup-status-short');
+    if (statusEl) {
+      if (!configured) {
+        statusEl.textContent = 'Offline Backup • Cloud belum diatur';
+      } else if (user) {
+        statusEl.textContent = `Online (${user.email || user.displayName}) & Offline`;
+      } else {
+        statusEl.textContent = 'Online Firebase & Offline Backup';
+      }
+    }
+
+    if (user) {
+      $('fb-user-name').textContent = user.displayName || 'Pengguna Google';
+      $('fb-user-email').textContent = user.email || '-';
+      if (user.photoURL) {
+        $('fb-user-avatar').src = user.photoURL;
+        $('fb-user-avatar').hidden = false;
+        $('fb-user-avatar-fallback').hidden = true;
+      } else {
+        $('fb-user-avatar').hidden = true;
+        $('fb-user-avatar-fallback').hidden = false;
+      }
+
+      const meta = fbState.cloudMeta;
+      if (!meta) {
+        $('fb-cloud-meta').textContent = 'Memeriksa data cloud...';
+        $('btn-fb-restore').disabled = true;
+      } else if (!meta.exists) {
+        $('fb-cloud-meta').textContent = 'Belum ada backup di Firebase untuk akun ini.';
+        $('btn-fb-restore').disabled = true;
+      } else {
+        const dt = meta.exportedAt ? new Date(meta.exportedAt) : null;
+        const timeText = dt && !isNaN(dt)
+          ? dt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+          : '-';
+        const kb = meta.bytes ? (meta.bytes / 1024).toFixed(1) : '0';
+        $('fb-cloud-meta').textContent = `Terakhir: ${timeText} • ${meta.vehicleCount} kendaraan (${kb} KB)`;
+        $('btn-fb-restore').disabled = false;
+      }
+
+      if ($('fb-auto-sync-toggle')) {
+        $('fb-auto-sync-toggle').checked = fbState.autoSync !== false;
+      }
+
+      const sched = fbState.backupSchedule || 'off';
+      document.querySelectorAll('#fb-schedule-control .seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.schedule === sched);
+      });
+
+      const schedStatus = $('fb-schedule-status');
+      if (sched === 'off') {
+        schedStatus.textContent = 'Manual';
+      } else if (fbState.nextBackupAt && fbState.nextBackupAt <= Date.now()) {
+        schedStatus.textContent = 'Siap dijalankan';
+      } else if (fbState.nextBackupAt) {
+        const nextDt = new Date(fbState.nextBackupAt);
+        schedStatus.textContent = 'Berikutnya: ' + nextDt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      }
+    }
+
+    if (fbState.error) {
+      $('fb-error-msg').textContent = fbState.error;
+      $('fb-error-msg').hidden = false;
+    } else {
+      $('fb-error-msg').hidden = true;
+    }
+  }
+
+  function openFirebaseConfigModal() {
+    const fb = window.ServisInFirebase;
+    if (!fb) return;
+    const cfg = fb.getEffectiveConfig() || {};
+    $('fb-cfg-json').value = '';
+    $('fb-cfg-apiKey').value = cfg.apiKey || '';
+    $('fb-cfg-authDomain').value = cfg.authDomain || '';
+    $('fb-cfg-projectId').value = cfg.projectId || '';
+    $('fb-cfg-appId').value = cfg.appId || '';
+    $('fb-cfg-storageBucket').value = cfg.storageBucket || '';
+    $('fb-cfg-messagingSenderId').value = cfg.messagingSenderId || '';
+    $('btn-fb-clear-config').hidden = !fb.getState().hasCustomStoredConfig;
+    openModal('modal-firebase-config');
+  }
+
+  function initFirebaseUI() {
+    const fb = window.ServisInFirebase;
+    if (!fb) return;
+
+    fb.onChange((fbState) => {
+      renderFirebaseUI(fbState);
+      if (fbState.user) maybeRunScheduledFirebaseBackup(true);
+    });
+    fb.init();
+    renderFirebaseUI(fb.getState());
+
+    $('btn-fb-open-config').addEventListener('click', openFirebaseConfigModal);
+    $('btn-fb-edit-config').addEventListener('click', openFirebaseConfigModal);
+
+    $('fb-cfg-json').addEventListener('input', (e) => {
+      const parsed = parseFirebaseConfigInput(e.target.value);
+      if (!parsed) return;
+      if (parsed.apiKey) $('fb-cfg-apiKey').value = parsed.apiKey;
+      if (parsed.authDomain) $('fb-cfg-authDomain').value = parsed.authDomain;
+      if (parsed.projectId) $('fb-cfg-projectId').value = parsed.projectId;
+      if (parsed.appId) $('fb-cfg-appId').value = parsed.appId;
+      if (parsed.storageBucket) $('fb-cfg-storageBucket').value = parsed.storageBucket;
+      if (parsed.messagingSenderId) $('fb-cfg-messagingSenderId').value = parsed.messagingSenderId;
+    });
+
+    $('form-firebase-config').addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        fb.saveCustomConfig({
+          apiKey: $('fb-cfg-apiKey').value,
+          authDomain: $('fb-cfg-authDomain').value,
+          projectId: $('fb-cfg-projectId').value,
+          appId: $('fb-cfg-appId').value,
+          storageBucket: $('fb-cfg-storageBucket').value,
+          messagingSenderId: $('fb-cfg-messagingSenderId').value
+        });
+        closeModal('modal-firebase-config');
+        toast('Konfigurasi Firebase disimpan');
+      } catch (err) {
+        toast(err.message || 'Konfigurasi tidak valid');
+      }
+    });
+
+    $('btn-fb-clear-config').addEventListener('click', () => {
+      fb.clearCustomConfig();
+      closeModal('modal-firebase-config');
+      toast('Konfigurasi Firebase lokal dihapus');
+    });
+
+    $('btn-google-signin').addEventListener('click', async () => {
+      const btn = $('btn-google-signin');
+      btn.disabled = true;
+      try {
+        await fb.signInWithGoogle();
+        toast('Berhasil masuk dengan akun Google');
+      } catch (err) {
+        toast(err.message || 'Gagal masuk dengan Google');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-google-signout').addEventListener('click', async () => {
+      await fb.signOut();
+      toast('Anda telah keluar dari akun Google');
+    });
+
+    if ($('fb-auto-sync-toggle')) {
+      $('fb-auto-sync-toggle').addEventListener('change', (e) => {
+        fb.setAutoSync(Boolean(e.target.checked));
+        toast(e.target.checked ? 'Auto-sync perubahan diaktifkan' : 'Auto-sync perubahan dimatikan');
+      });
+    }
+
+    $('btn-fb-refresh').addEventListener('click', async () => {
+      $('fb-cloud-meta').textContent = 'Memeriksa data cloud...';
+      await fb.fetchCloudMeta();
+      toast('Status backup diperbarui');
+    });
+
+    $('btn-fb-backup').addEventListener('click', async () => {
+      const btn = $('btn-fb-backup');
+      btn.disabled = true;
+      try {
+        await fb.backupStore(store);
+        toast('Data JSON berhasil dibackup ke Firebase');
+      } catch (err) {
+        toast(err.message || 'Gagal backup ke Firebase');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-fb-restore').addEventListener('click', async () => {
+      const btn = $('btn-fb-restore');
+      btn.disabled = true;
+      try {
+        const parsed = await fb.restoreStore();
+        const s = parsed.store;
+        const dt = parsed.exportedAt ? new Date(parsed.exportedAt) : null;
+        const timeText = dt && !isNaN(dt)
+          ? dt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+          : '-';
+        askConfirm(
+          'Restore dari Firebase',
+          `Pulihkan ${s.vehicles.length} kendaraan dari backup Firebase (${timeText})? Data lokal saat ini akan diganti.`,
+          'Pulihkan',
+          () => {
+            s.vehicles.forEach(normalizeVehicle);
+            if (!s.vehicles.some((v) => v.id === s.activeId)) s.activeId = s.vehicles[0].id;
+            s.theme = s.theme === 'dark' ? 'dark' : 'light';
+            isRestoringFromFirebase = true;
+            store = s;
+            state = getActive();
+            save();
+            isRestoringFromFirebase = false;
+            renderAll();
+            toast('Data berhasil dipulihkan dari Firebase');
+          }
+        );
+      } catch (err) {
+        toast(err.message || 'Gagal restore dari Firebase');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('#fb-schedule-control .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const freq = btn.dataset.schedule || 'off';
+        fb.setBackupSchedule(freq);
+        const labels = {
+          off: 'Backup otomatis dimatikan (Manual)',
+          daily: 'Jadwal backup Harian diaktifkan',
+          weekly: 'Jadwal backup Mingguan diaktifkan',
+          monthly: 'Jadwal backup Bulanan diaktifkan'
+        };
+        toast(labels[freq] || 'Jadwal backup diperbarui');
+        if (freq !== 'off') maybeRunScheduledFirebaseBackup(true);
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        maybeRunScheduledFirebaseBackup(true);
+      }
     });
   }
 

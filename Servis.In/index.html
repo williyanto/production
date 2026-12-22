@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=2.0.3">
+  <link rel="stylesheet" href="css/styles.css?v=2.0.4">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,6 +27,8 @@
       <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
       <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.5 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></symbol>
       <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
       <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
@@ -70,10 +72,10 @@
         <h2 class="splash-title">Servis.In</h2>
         <p class="splash-tagline">Asisten perawatan kendaraan berbasis odometer &amp; waktu</p>
         <p class="splash-desc">Catat ganti oli, servis berkala, suku cadang, serta pengingat dokumen penting dalam satu aplikasi praktis.</p>
-        <span class="splash-ver" id="splash-ver-text">Versi 2.0.2</span>
+        <span class="splash-ver" id="splash-ver-text">Versi 2.0.4</span>
         <div class="splash-bar"><span></span></div>
       </div>
-      <div class="splash-footer" id="splash-footer-text">Williyanto Adi 2026 · v2.0.2</div>
+      <div class="splash-footer" id="splash-footer-text">Williyanto Adi 2026 · v2.0.4</div>
     </div>
 
     <header class="app-header">
@@ -93,6 +95,18 @@
 
       <!-- ===== RINGKASAN ===== -->
       <section class="tab-pane active" id="tab-ringkasan" aria-label="Ringkasan">
+        <div class="plate-reminder-banner" id="dash-plate-reminder" hidden>
+          <div class="plate-rem-text">
+            <strong>Lengkapi Plat Nomor &amp; Tahun</strong>
+            <small>Atur identitas kendaraan Anda di menu Profil.</small>
+          </div>
+          <div class="plate-rem-actions">
+            <button type="button" class="btn-soft-sm" id="btn-dash-fill-plate">Lengkapi</button>
+            <button type="button" class="plate-rem-close" id="btn-dash-dismiss-plate" aria-label="Tutup pengingat">
+              <svg class="ic"><use href="#i-x"/></svg>
+            </button>
+          </div>
+        </div>
         <div class="odo-card">
           <div class="odo-info">
             <div class="odo-label-row">
@@ -563,55 +577,135 @@
             </div>
           </details>
 
-          <details class="acc" id="acc-sync">
+          <details class="acc" id="acc-backup" open>
             <summary>
               <span class="acc-ic"><svg class="ic"><use href="#i-cloud"/></svg></span>
-              <span class="acc-title">Sinkronisasi Antar Perangkat<small id="sync-status-short">Belum terhubung</small></span>
+              <span class="acc-title">Backup &amp; Sinkronisasi<small id="backup-status-short">Online Firebase &amp; Offline Backup</small></span>
               <svg class="ic acc-chev"><use href="#i-chevron-down"/></svg>
             </summary>
             <div class="acc-body">
-              <p class="hint">Aplikasi ini tanpa server. Sinkron dilakukan lewat <b>file di folder cloud</b> (Google Drive, OneDrive, Dropbox) atau lewat <b>kode sinkron</b> yang disalin ke perangkat lain.</p>
+              <div class="backup-section">
+                <!-- 1. Online Firebase -->
+                <div class="backup-sub">
+                  <div class="backup-section-head">
+                    <span class="backup-title"><span class="backup-dot online"></span>Online Firebase</span>
+                    <button type="button" class="link-btn" id="btn-fb-edit-config">Pengaturan</button>
+                  </div>
 
-              <div class="sync-box" id="sync-file-box">
-                <strong>Sinkron otomatis via file</strong>
-                <span class="sub" id="sync-file-status">Belum terhubung</span>
-                <div class="btn-stack" id="sync-file-actions">
-                  <button type="button" class="btn-outline" id="btn-sync-new"><svg class="ic"><use href="#i-plus"/></svg>Buat file sinkron baru</button>
-                  <button type="button" class="btn-outline" id="btn-sync-pick"><svg class="ic"><use href="#i-file"/></svg>Pilih file sinkron yang ada</button>
-                  <button type="button" class="btn-outline" id="btn-sync-now" hidden><svg class="ic"><use href="#i-refresh"/></svg>Sinkronkan sekarang</button>
-                  <button type="button" class="btn-danger-text" id="btn-sync-off" hidden>Putuskan file sinkron</button>
+                  <div id="fb-not-configured" class="fb-notice" hidden>
+                    <strong>Firebase belum dikonfigurasi</strong>
+                    <p class="hint">Isi <code>js/firebase-config.js</code> atau atur di sini untuk mengaktifkan login Google &amp; backup cloud.</p>
+                    <button type="button" class="btn-outline" id="btn-fb-open-config"><svg class="ic"><use href="#i-sliders"/></svg>Atur Konfigurasi Firebase</button>
+                  </div>
+
+                  <div id="fb-signed-out">
+                    <p class="hint">Masuk dengan akun Google untuk backup dan restore data JSON secara online di Firebase.</p>
+                    <button type="button" class="btn-google" id="btn-google-signin">
+                      <svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                      </svg>
+                      <span>Masuk dengan Google</span>
+                    </button>
+                  </div>
+
+                  <div id="fb-signed-in" hidden>
+                    <div class="fb-user-card">
+                      <img id="fb-user-avatar" class="fb-avatar" src="" alt="Foto profil" hidden>
+                      <span id="fb-user-avatar-fallback" class="fb-avatar-fallback"><svg class="ic"><use href="#i-user"/></svg></span>
+                      <div class="fb-user-info">
+                        <strong id="fb-user-name">Pengguna Google</strong>
+                        <small id="fb-user-email">-</small>
+                      </div>
+                      <button type="button" class="fb-signout-btn" id="btn-google-signout">Keluar</button>
+                    </div>
+
+                    <div class="fb-cloud-box">
+                      <div class="fb-cloud-head">
+                        <strong>Status Cloud</strong>
+                        <button type="button" class="link-btn" id="btn-fb-refresh">Cek status</button>
+                      </div>
+                      <span class="sub" id="fb-cloud-meta">Memeriksa data cloud...</span>
+                      <div class="fb-btn-grid">
+                        <button type="button" class="btn-primary-full" id="btn-fb-backup"><svg class="ic"><use href="#i-upload"/></svg><span>Backup</span></button>
+                        <button type="button" class="btn-outline" id="btn-fb-restore"><svg class="ic"><use href="#i-download"/></svg><span>Restore</span></button>
+                      </div>
+                    </div>
+
+                    <div class="backup-schedule-box">
+                      <div class="fb-autosync-row">
+                        <div>
+                          <strong>Auto-Sync Perubahan</strong>
+                          <small class="hint" style="display:block;margin:0;">Otomatis backup ke cloud saat data diubah</small>
+                        </div>
+                        <label class="switch" aria-label="Auto-Sync Perubahan">
+                          <input type="checkbox" id="fb-auto-sync-toggle" checked>
+                          <span class="switch-slider"></span>
+                        </label>
+                      </div>
+                      <div class="fb-cloud-head" style="margin-top:8px;">
+                        <strong>Jadwal Backup Otomatis</strong>
+                        <span class="schedule-next" id="fb-schedule-status">Manual</span>
+                      </div>
+                      <div class="seg-control" id="fb-schedule-control" role="group" aria-label="Jadwal backup otomatis">
+                        <button type="button" class="seg-btn active" data-schedule="off">Manual</button>
+                        <button type="button" class="seg-btn" data-schedule="daily">Harian</button>
+                        <button type="button" class="seg-btn" data-schedule="weekly">Mingguan</button>
+                        <button type="button" class="seg-btn" data-schedule="monthly">Bulanan</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="hint fb-error-text" id="fb-error-msg" hidden></p>
                 </div>
-                <p class="hint" id="sync-file-unsupported" hidden>Browser ini belum mendukung sinkron via file (butuh Chrome/Edge di desktop atau Android). Gunakan kode sinkron di bawah.</p>
-              </div>
 
-              <div class="sync-box">
-                <strong>Kode sinkron</strong>
-                <span class="sub">Salin kode, lalu tempel di perangkat lain.</span>
-                <div class="btn-stack">
-                  <button type="button" class="btn-outline" id="btn-code-copy"><svg class="ic"><use href="#i-copy"/></svg>Salin kode sinkron</button>
-                  <button type="button" class="btn-outline" id="btn-code-paste"><svg class="ic"><use href="#i-download"/></svg>Tempel kode dari perangkat lain</button>
-                  <button type="button" class="btn-outline" id="btn-share-backup" hidden><svg class="ic"><use href="#i-share"/></svg>Bagikan file backup</button>
+                <hr class="backup-divider">
+
+                <!-- 2. Offline Backup -->
+                <div class="backup-sub">
+                  <div class="backup-section-head">
+                    <span class="backup-title"><span class="backup-dot offline"></span>Offline Backup</span>
+                  </div>
+                  <p class="hint">Simpan atau pulihkan seluruh data ke file JSON di perangkat tanpa koneksi internet.</p>
+                  <div class="fb-btn-grid">
+                    <button type="button" class="btn-outline" id="btn-export-json"><svg class="ic"><use href="#i-download"/></svg><span>Backup JSON</span></button>
+                    <button type="button" class="btn-outline" id="btn-import-json"><svg class="ic"><use href="#i-upload"/></svg><span>Restore JSON</span></button>
+                  </div>
+                  <input type="file" id="input-import-file" accept="application/json,.json" hidden>
                 </div>
-              </div>
-              <p class="hint" id="sync-updated">-</p>
-            </div>
-          </details>
 
-          <details class="acc" id="acc-data">
-            <summary>
-              <span class="acc-ic"><svg class="ic"><use href="#i-database"/></svg></span>
-              <span class="acc-title">Data &amp; Cadangan<small>Backup, restore, CSV &amp; Kalender (.ics)</small></span>
-              <svg class="ic acc-chev"><use href="#i-chevron-down"/></svg>
-            </summary>
-            <div class="acc-body">
-              <p class="hint">Data tersimpan di perangkat ini. Buat cadangan berkala agar tidak hilang saat cache browser dibersihkan.</p>
-              <div class="btn-stack">
-                <button type="button" class="btn-outline" id="btn-export-json"><svg class="ic"><use href="#i-download"/></svg>Backup semua data (JSON)</button>
-                <button type="button" class="btn-outline" id="btn-import-json"><svg class="ic"><use href="#i-upload"/></svg>Restore dari file backup</button>
-                <button type="button" class="btn-outline" id="btn-export-csv"><svg class="ic"><use href="#i-file"/></svg>Ekspor riwayat (CSV)</button>
-                <button type="button" class="btn-outline" id="btn-export-ics"><svg class="ic"><use href="#i-calendar"/></svg>Ekspor jadwal ke Kalender (.ics)</button>
+                <details class="sub-acc" id="acc-sync">
+                  <summary>
+                    <span>Sinkronisasi File Lokal &amp; Kode</span>
+                    <small id="sync-status-short">Opsional</small>
+                  </summary>
+                  <div class="sub-acc-body">
+                    <div class="sync-box" id="sync-file-box">
+                      <strong>Sinkron otomatis via file</strong>
+                      <span class="sub" id="sync-file-status">Belum terhubung</span>
+                      <div class="btn-stack" id="sync-file-actions">
+                        <button type="button" class="btn-outline" id="btn-sync-new"><svg class="ic"><use href="#i-plus"/></svg>Buat file sinkron baru</button>
+                        <button type="button" class="btn-outline" id="btn-sync-pick"><svg class="ic"><use href="#i-file"/></svg>Pilih file sinkron yang ada</button>
+                        <button type="button" class="btn-outline" id="btn-sync-now" hidden><svg class="ic"><use href="#i-refresh"/></svg>Sinkronkan sekarang</button>
+                        <button type="button" class="btn-danger-text" id="btn-sync-off" hidden>Putuskan file sinkron</button>
+                      </div>
+                      <p class="hint" id="sync-file-unsupported" hidden>Browser ini belum mendukung sinkron via file (butuh Chrome/Edge di desktop atau Android).</p>
+                    </div>
+
+                    <div class="sync-box">
+                      <strong>Kode sinkron</strong>
+                      <span class="sub">Salin kode, lalu tempel di perangkat lain.</span>
+                      <div class="btn-stack">
+                        <button type="button" class="btn-outline" id="btn-code-copy"><svg class="ic"><use href="#i-copy"/></svg>Salin kode sinkron</button>
+                        <button type="button" class="btn-outline" id="btn-code-paste"><svg class="ic"><use href="#i-download"/></svg>Tempel kode dari perangkat lain</button>
+                      </div>
+                    </div>
+                    <p class="hint" id="sync-updated">-</p>
+                  </div>
+                </details>
               </div>
-              <input type="file" id="input-import-file" accept="application/json,.json" hidden>
             </div>
           </details>
 
@@ -626,9 +720,13 @@
                 <span class="row-label"><svg class="ic"><use href="#i-moon"/></svg>Mode gelap</span>
                 <label class="toggle"><input type="checkbox" id="input-dark-mode"><span class="slider"></span></label>
               </div>
+              <button type="button" class="list-btn" id="btn-export-ics">
+                <span class="row-label"><svg class="ic"><use href="#i-calendar"/></svg>Ekspor jadwal ke Kalender (.ics)</span>
+                <svg class="ic"><use href="#i-chevron-right"/></svg>
+              </button>
               <button type="button" class="list-btn" id="btn-about-profile">
                 <span class="row-label"><svg class="ic"><use href="#i-info"/></svg>Tentang aplikasi</span>
-                <span id="profile-about-ver" style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.2<svg class="ic"><use href="#i-chevron-right"/></svg></span>
+                <span id="profile-about-ver" style="display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:11.5px;">v2.0.4<svg class="ic"><use href="#i-chevron-right"/></svg></span>
               </button>
               <button type="button" class="list-btn danger" id="btn-reset-data">
                 <span class="row-label"><svg class="ic"><use href="#i-trash"/></svg>Reset / Hapus semua data</span>
@@ -644,7 +742,7 @@
         </div>
 
         <footer class="app-footer">
-          <span id="sidebar-ver-text">Williyanto Adi 2026 · v2.0.2</span>
+          <span id="sidebar-ver-text">Williyanto Adi 2026 · v2.0.4</span>
         </footer>
       </section>
     </main>
@@ -661,42 +759,103 @@
       <button type="button" class="nav-tab" data-target="tab-profile"><svg class="ic"><use href="#i-user"/></svg><span>Profil</span></button>
     </nav>
 
-    <!-- MODAL: Layar Awal / Masuk / Mulai Baru -->
-    <div class="modal-backdrop" id="modal-welcome" aria-hidden="true" data-static="true">
-      <div class="modal-sheet">
-        <button type="button" class="modal-close" id="btn-close-welcome" data-close-modal="modal-welcome" aria-label="Tutup" style="display:none;"><svg class="ic"><use href="#i-x"/></svg></button>
-        <div class="welcome-head">
-          <img src="assets/logo.png?v=2.0.2" alt="" class="about-logo">
-          <h3>Selamat datang di Servis.In</h3>
-          <p id="welcome-sub-text">Pilih akun yang sudah ada atau mulai baru dengan kendaraan Anda.</p>
-        </div>
-
-        <!-- Mini Tab: Pilihan Akun Tersimpan atau Mulai Baru -->
-        <div class="welcome-tabs" id="welcome-tabs-nav" style="display:none;">
-          <button type="button" class="welcome-tab-btn active" id="wtab-btn-saved" data-wtab="saved">
-            <svg class="ic"><use href="#i-user"/></svg>
-            <span>Akun Tersimpan <span class="badge" id="welcome-saved-count">0</span></span>
-          </button>
-          <button type="button" class="welcome-tab-btn" id="wtab-btn-new" data-wtab="new">
-            <svg class="ic"><use href="#i-plus"/></svg>
-            <span>Mulai Baru</span>
-          </button>
-        </div>
-
-        <!-- Panel 1: Daftar Akun yang Pernah Login / Tersimpan -->
-        <div class="welcome-panel" id="wpanel-saved" style="display:none;">
-          <div class="saved-accounts-list" id="saved-accounts-list">
-            <!-- Account cards injected here -->
+    <!-- MODAL: Layar Awal Full-Screen / Login & Daftar Modern -->
+    <div class="modal-backdrop auth-fullscreen" id="modal-welcome" aria-hidden="true" data-static="true">
+      <div class="modal-sheet welcome-sheet">
+        <header class="auth-page-header">
+          <div class="auth-header-left">
+            <div class="auth-brand-row">
+              <img src="assets/logo.png?v=2.0.2" alt="Servis.In" class="auth-brand-logo">
+              <span class="auth-brand-name">Servis.In</span>
+            </div>
           </div>
-          <div style="margin-top:12px;">
-            <button type="button" class="btn-outline" style="width:100%;justify-content:center;" id="btn-welcome-goto-new">
-              <svg class="ic"><use href="#i-plus"/></svg>Buat Akun / Pulihkan Data
+          <div class="auth-header-right">
+            <span class="auth-header-pill"><span class="auth-pill-dot"></span>Cloud Sync</span>
+            <button type="button" class="modal-close" id="btn-close-welcome" data-close-modal="modal-welcome" aria-label="Tutup" style="display:none;position:static;"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+        </header>
+
+        <div class="auth-card-head">
+          <p class="auth-greeting" id="welcome-greeting">Selamat datang di Servis.In</p>
+          <div class="auth-title-row">
+            <button type="button" class="auth-back-icon-btn" id="btn-welcome-back-saved" aria-label="Kembali ke Login" title="Kembali ke Login" style="display:none;">
+              <svg class="ic"><use href="#i-chevron-left"/></svg>
             </button>
+            <h3 id="welcome-title-text">Login</h3>
+          </div>
+          <p id="welcome-sub-text">Aplikasi pintar pengingat ganti oli, servis berkala, cek komponen, dan proyeksi biaya kendaraan Anda.</p>
+        </div>
+
+        <!-- Panel 1: FORM LOGIN -->
+        <div class="welcome-panel" id="wpanel-login">
+          <form id="form-wl-login" class="auth-pill-form" autocomplete="on">
+            <div class="auth-pill-field">
+              <input type="text" id="wl-login-user" class="auth-pill-input" placeholder="Username" autocomplete="username" required>
+              <span class="auth-pill-icon" aria-hidden="true">
+                <svg class="ic"><use href="#i-user"/></svg>
+              </span>
+            </div>
+            <div class="auth-pill-field">
+              <input type="password" id="wl-login-pass" class="auth-pill-input" placeholder="Password" autocomplete="current-password" required>
+              <button type="button" class="auth-pill-icon auth-eye-btn" id="btn-wl-login-eye" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                <svg class="ic" id="wl-login-eye-ic"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+            <div class="auth-forgot-row">
+              <button type="button" class="auth-forgot-link" id="btn-wl-forgot-pass">Forgot Password ?</button>
+            </div>
+            <div class="auth-submit-wrap">
+              <button type="submit" class="btn-auth-pill" id="btn-wl-cred-login">Login</button>
+            </div>
+          </form>
+
+          <div class="auth-divider"><span>atau</span></div>
+
+          <button type="button" class="btn-google btn-google-pill" id="btn-wl-google-login">
+            <svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span id="btn-wl-google-login-label">Lanjutkan dengan Google</span>
+          </button>
+
+          <div class="auth-status-msg" id="wl-login-status" hidden style="margin-top:10px;"></div>
+
+          <div class="auth-switch-hint">
+            Belum punya akun?
+            <button type="button" class="link-btn" id="btn-welcome-goto-new">Daftar di sini</button>
           </div>
         </div>
 
-        <!-- Panel 2: Mulai Baru (Template / Kosongan / Restore JSON) -->
-        <div class="welcome-panel" id="wpanel-new">
+        <!-- Panel 2: FORM DAFTAR -->
+        <div class="welcome-panel" id="wpanel-new" style="display:none;">
+          <!-- Opsi cepat: Hubungkan Google -->
+          <div class="auth-google-card compact" id="wl-reg-google-card" style="margin-bottom:10px;">
+            <div id="wl-reg-google-out">
+              <button type="button" class="btn-google btn-google-pill" id="btn-wl-google-register">
+                <svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span id="btn-wl-google-register-label">Hubungkan Akun Google</span>
+              </button>
+            </div>
+            <div id="wl-reg-google-in" class="auth-user-pill" hidden>
+              <img id="wl-reg-avatar" class="fb-avatar" src="" alt="Foto profil" hidden>
+              <span id="wl-reg-avatar-fallback" class="fb-avatar-fallback"><svg class="ic"><use href="#i-user"/></svg></span>
+              <div class="fb-user-info">
+                <strong id="wl-reg-name">Pengguna Google</strong>
+                <small id="wl-reg-email">-</small>
+              </div>
+              <button type="button" class="link-btn" id="btn-wl-google-switch">Ganti</button>
+            </div>
+            <div class="auth-status-msg" id="wl-reg-status" hidden></div>
+          </div>
+
           <div class="onboard-modes" id="wl-mode-selector">
             <button type="button" class="onboard-mode-btn active" data-wl-mode="template">
               <svg class="ic"><use href="#i-layers"/></svg>
@@ -720,100 +879,74 @@
               Mode kosongan: daftar pengingat, cek part, riwayat, dan dokumen dimulai 100% kosong agar Anda dapat mengisinya secara manual.
             </div>
             <div class="form-group">
-              <label for="wl-acc-name">Nama akun / pemilik</label>
-              <input type="text" id="wl-acc-name" class="form-control" placeholder="Nama Anda (contoh: Budi / Pribadi)" maxlength="40">
-            </div>
-            <div class="form-group">
-              <label for="wl-type">Jenis kendaraan</label>
-              <select id="wl-type" class="form-control" required>
-                <optgroup label="Motor">
-                  <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
-                  <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
-                  <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
-                  <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
-                  <option value="Cruiser">Cruiser</option>
-                  <option value="Adventure / Touring">Adventure / Touring</option>
-                  <option value="Retro / Classic">Retro / Classic</option>
-                  <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
-                </optgroup>
-                <optgroup label="Mobil">
-                  <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
-                  <option value="City Car / Hatchback">City Car / Hatchback</option>
-                  <option value="Sedan">Sedan</option>
-                  <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
-                  <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
-                  <option value="Crossover (CUV)">Crossover (CUV)</option>
-                  <option value="Station Wagon / Estate">Station Wagon / Estate</option>
-                  <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
-                  <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
-                </optgroup>
-                <optgroup label="Listrik &amp; Kustom">
-                  <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
-                  <option value="__custom__">Kustom (tulis sendiri)…</option>
-                </optgroup>
-              </select>
-              <input type="text" id="wl-type-custom" class="form-control" hidden style="margin-top:6px;" placeholder="Misal: Motor Trail / Mobil Diesel / Truk" maxlength="40">
-            </div>
-            <div class="form-group" id="wl-template-group">
-              <label for="wl-template">Model / template perawatan</label>
-              <select id="wl-template" class="form-control"></select>
-            </div>
-            <div class="form-group">
-              <label for="wl-name">Nama kendaraan</label>
-              <input type="text" id="wl-name" class="form-control" required maxlength="50" placeholder="Contoh: Honda Vario 160 / Toyota Avanza">
+              <label for="wl-odo">Odometer saat ini (km)</label>
+              <input type="text" id="wl-odo" class="form-control" required placeholder="Contoh: 12.500">
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label for="wl-plate">Plat nomor</label>
-                <input type="text" id="wl-plate" class="form-control upper" required maxlength="15" placeholder="B 1234 NI">
+                <label for="wl-reg-username">Username</label>
+                <input type="text" id="wl-reg-username" class="form-control" required maxlength="30" placeholder="Username" autocomplete="username">
               </div>
               <div class="form-group">
-                <label for="wl-year">Tahun</label>
-                <input type="number" id="wl-year" class="form-control" min="1970" max="2035" required placeholder="2026">
+                <label for="wl-reg-password">Password</label>
+                <input type="password" id="wl-reg-password" class="form-control" required minlength="6" maxlength="64" placeholder="Minimal 6 karakter" autocomplete="new-password">
               </div>
             </div>
-            <div class="form-group">
-              <label>Mode plat nomor</label>
-              <div id="wl-plate-picker" class="plate-picker-host"></div>
-            </div>
-            <div class="form-group">
-              <label for="wl-odo">Odometer saat ini (km)</label>
-              <input type="text" id="wl-odo" class="form-control" required placeholder="Contoh: 17.954,2">
-              <div class="odo-rollover-box" id="wl-rollover-box">
-                <div class="label-with-mini-tab" style="margin-top:8px;margin-bottom:4px;">
-                  <span class="rollover-q">Batas spidometer</span>
-                  <div class="mini-tab-group" id="mini-tab-wl-limit" role="tablist">
-                    <button type="button" class="mini-tab-btn active" data-odo-limit="100000">99.999,9</button>
-                    <button type="button" class="mini-tab-btn" data-odo-limit="1000000">999.999</button>
-                    <button type="button" class="mini-tab-btn" data-odo-limit="custom">Kustom</button>
-                  </div>
-                </div>
-                <div class="input-with-unit hidden" id="wl-limit-custom-wrap" style="margin-bottom:6px;">
-                  <input type="text" id="wl-odo-limit-custom" class="form-control" placeholder="Contoh: 200.000">
-                  <span class="input-unit-badge">km</span>
-                </div>
-                <div class="label-with-mini-tab" style="margin-top:6px;margin-bottom:4px;">
-                  <span class="rollover-q" id="wl-rollover-q">Lewat 99.999,9 km?</span>
-                  <div class="mini-tab-group" id="mini-tab-wl-rollover" role="tablist">
-                    <button type="button" class="mini-tab-btn active" data-rollover="0">Belum</button>
-                    <button type="button" class="mini-tab-btn" data-rollover="1">-1-</button>
-                    <button type="button" class="mini-tab-btn" data-rollover="2">-2-</button>
-                    <button type="button" class="mini-tab-btn" data-rollover="3">-3-</button>
-                  </div>
-                </div>
-                <small class="rate-hint" id="wl-rollover-hint">Bisa pakai koma (misal 17.954,2). Pilih -1- jika spidometer sudah reset ke 0.</small>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wl-acc-name">Nama / pemilik</label>
+                <input type="text" id="wl-acc-name" class="form-control" required placeholder="Nama lengkap" maxlength="40">
+              </div>
+              <div class="form-group">
+                <label for="wl-name">Nama kendaraan</label>
+                <input type="text" id="wl-name" class="form-control" required maxlength="50" placeholder="Contoh: Motor / Mobil saya">
               </div>
             </div>
-            <div class="btn-stack" style="margin-top:12px;">
-              <button type="submit" class="btn-primary-full" id="btn-wl-submit">Mulai Gunakan Servis.In</button>
-              <button type="button" class="btn-outline" id="btn-welcome-back-saved" style="display:none;justify-content:center;margin-top:4px;">
-                <svg class="ic"><use href="#i-chevron-left"/></svg>Kembali ke Akun Tersimpan
-              </button>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wl-type">Jenis kendaraan</label>
+                <select id="wl-type" class="form-control" required>
+                  <optgroup label="Motor">
+                    <option value="Skutik (Skuter Matik)">Skutik (Skuter Matik)</option>
+                    <option value="Bebek (Moped / Underbone)">Bebek (Moped / Underbone)</option>
+                    <option value="Sport (Naked & Fairing)">Sport (Naked &amp; Fairing)</option>
+                    <option value="Trail / Dual Purpose">Trail / Dual Purpose</option>
+                    <option value="Cruiser">Cruiser</option>
+                    <option value="Adventure / Touring">Adventure / Touring</option>
+                    <option value="Retro / Classic">Retro / Classic</option>
+                    <option value="Motor Listrik (EV)">Motor Listrik (EV)</option>
+                  </optgroup>
+                  <optgroup label="Mobil">
+                    <option value="LCGC (Low Cost Green Car)">LCGC (Low Cost Green Car)</option>
+                    <option value="City Car / Hatchback">City Car / Hatchback</option>
+                    <option value="Sedan">Sedan</option>
+                    <option value="MPV/LMPV (Multi/Low Purpose Vehicle)">MPV/LMPV (Multi/Low Purpose Vehicle)</option>
+                    <option value="SUV (Sport Utility Vehicle)">SUV (Sport Utility Vehicle)</option>
+                    <option value="Crossover (CUV)">Crossover (CUV)</option>
+                    <option value="Station Wagon / Estate">Station Wagon / Estate</option>
+                    <option value="Coupe & Convertible">Coupe &amp; Convertible</option>
+                    <option value="Pick-up & Niaga">Pick-up &amp; Niaga</option>
+                  </optgroup>
+                  <optgroup label="Listrik &amp; Kustom">
+                    <option value="Kendaraan Listrik (EV)">Kendaraan Listrik (EV)</option>
+                    <option value="__custom__">Kustom (tulis sendiri)…</option>
+                  </optgroup>
+                </select>
+                <input type="text" id="wl-type-custom" class="form-control" hidden style="margin-top:6px;" placeholder="Tulis jenis kendaraan" maxlength="40">
+              </div>
+              <div class="form-group" id="wl-template-group">
+                <label for="wl-template">Model / template</label>
+                <select id="wl-template" class="form-control"></select>
+              </div>
+            </div>
+            <p class="hint" style="margin:-2px 0 10px;">Plat nomor, tahun, &amp; batas spidometer dapat diatur di menu <strong>Profil → Pengaturan</strong>.</p>
+            <div class="btn-stack" style="margin-top:10px;">
+              <button type="submit" class="btn-primary-full" id="btn-wl-submit">Daftar &amp; Mulai Gunakan Servis.In</button>
             </div>
           </form>
 
           <div id="wl-restore-section" hidden>
-            <p class="hint">Pernah memakai Servis.In sebelumnya? Pilih file backup <code>.json</code> atau tempel isi JSON / kode sinkron <code>SI1:</code> Anda.</p>
+            <p class="hint">Pilih file backup <code>.json</code> atau tempel isi JSON / kode sinkron <code>SI1:</code> Anda.</p>
             <div class="form-group">
               <label for="wl-restore-acc">Nama akun / pemilik (opsional)</label>
               <input type="text" id="wl-restore-acc" class="form-control" placeholder="Otomatis memakai nama kendaraan jika kosong" maxlength="40">
@@ -824,16 +957,17 @@
             <input type="file" id="wl-restore-file" accept="application/json,.json" hidden>
             <div class="form-group">
               <label for="wl-restore-json">Isi backup JSON atau kode sinkron SI1:</label>
-              <textarea id="wl-restore-json" class="form-control code-area" rows="5" placeholder='{"app":"servis.in",...} atau SI1:...'></textarea>
+              <textarea id="wl-restore-json" class="form-control code-area" rows="3" placeholder='{"app":"servis.in",...} atau SI1:...'></textarea>
             </div>
             <div class="btn-stack">
               <button type="button" class="btn-primary-full" id="btn-wl-restore-apply">Pulihkan Data &amp; Masuk</button>
-              <button type="button" class="btn-outline" id="btn-wl-restore-back" style="display:none;justify-content:center;">
-                <svg class="ic"><use href="#i-chevron-left"/></svg>Kembali ke Akun Tersimpan
-              </button>
             </div>
           </div>
         </div>
+
+        <footer class="auth-page-footer">
+          <span>© 2026 <strong>Servis.In</strong> · Asisten Perawatan Kendaraan</span>
+        </footer>
       </div>
     </div>
 
@@ -846,6 +980,24 @@
           <button type="button" class="btn-ghost" id="confirm-cancel">Batal</button>
           <button type="button" class="btn-primary" id="confirm-ok">Ya</button>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Reset Password -->
+    <div class="modal-backdrop center" id="modal-forgot-pass" aria-hidden="true">
+      <div class="dialog" role="dialog" aria-labelledby="forgot-title">
+        <h3 id="forgot-title">Lupa Password</h3>
+        <p style="margin-bottom:10px;">Masukkan email pemulihan Anda untuk menerima tautan reset password dari Firebase, atau masuk langsung menggunakan Google.</p>
+        <form id="form-forgot-pass">
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="email" id="forgot-email-input" class="form-control" placeholder="nama@gmail.com" required>
+          </div>
+          <p class="hint" id="forgot-status-msg" hidden style="margin-bottom:10px;"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" data-close-modal="modal-forgot-pass">Tutup</button>
+            <button type="submit" class="btn-primary" id="btn-forgot-submit">Kirim Reset</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -1229,8 +1381,8 @@
         <div class="about">
           <img src="assets/logo.png?v=2.0.2" alt="Servis.In" class="about-logo">
           <h4>Servis.In</h4>
-          <small id="about-ver-text">Versi 2.0.2</small>
-          <small id="about-updated-date" style="display:block;margin-top:2px;color:var(--text-3);font-size:11px;">Pembaruan terbaru: 19 Desember 2026</small>
+          <small id="about-ver-text">Versi 2.0.4</small>
+          <small id="about-updated-date" style="display:block;margin-top:2px;color:var(--text-3);font-size:11px;">Pembaruan terbaru: 22 Desember 2026</small>
           <button type="button" class="btn-outline about-update-btn" id="btn-check-update">
             <svg class="ic"><use href="#i-refresh"/></svg>
             <span>Periksa Pembaruan</span>
@@ -1247,9 +1399,49 @@
       </div>
     </div>
 
+    <!-- MODAL: Konfigurasi Firebase -->
+    <div class="modal-backdrop" id="modal-firebase-config" aria-hidden="true">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Konfigurasi Firebase</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-firebase-config" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+        <form id="form-firebase-config">
+          <p class="hint">Tempel objek <code>firebaseConfig</code> JSON dari Firebase Console, atau isi kolom di bawah. Data ini hanya disimpan di browser Anda.</p>
+          <div class="form-group">
+            <label for="fb-cfg-json">Tempel JSON / Snippet (opsional)</label>
+            <textarea id="fb-cfg-json" class="form-control" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="fb-cfg-apiKey">apiKey</label><input type="text" id="fb-cfg-apiKey" class="form-control" required></div>
+            <div class="form-group"><label for="fb-cfg-authDomain">authDomain</label><input type="text" id="fb-cfg-authDomain" class="form-control" placeholder="project.firebaseapp.com" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="fb-cfg-projectId">projectId</label><input type="text" id="fb-cfg-projectId" class="form-control" required></div>
+            <div class="form-group"><label for="fb-cfg-appId">appId</label><input type="text" id="fb-cfg-appId" class="form-control" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="fb-cfg-storageBucket">storageBucket</label><input type="text" id="fb-cfg-storageBucket" class="form-control"></div>
+            <div class="form-group"><label for="fb-cfg-messagingSenderId">messagingSenderId</label><input type="text" id="fb-cfg-messagingSenderId" class="form-control"></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-danger-text" id="btn-fb-clear-config" hidden>Hapus</button>
+            <button type="button" class="btn-ghost" data-close-modal="modal-firebase-config">Batal</button>
+            <button type="submit" class="btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
   </div>
 
-  <script src="js/app.js?v=2.0.3"></script>
+  <!-- Firebase Compat SDK (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=2.0.4"></script>
+  <script src="js/firebase-sync.js?v=2.0.4"></script>
+  <script src="js/app.js?v=2.0.4"></script>
 </body>
 </html>
