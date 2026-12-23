@@ -4286,12 +4286,16 @@
       async function createSaltedOtpHash(otp) {
         const saltBytes = new Uint8Array(16);
         crypto.getRandomValues(saltBytes);
-        const salt = Array.from(saltBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        const salt = Array.from(saltBytes, (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         const buf = await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode(`${salt}:${otp}`),
         );
-        const hash = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+        const hash = Array.from(new Uint8Array(buf), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         return { salt, hash };
       }
 
@@ -4301,7 +4305,9 @@
           "SHA-256",
           new TextEncoder().encode(`${salt}:${otp}`),
         );
-        const hash = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+        const hash = Array.from(new Uint8Array(buf), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         return hash === expectedHash;
       }
 
@@ -4433,7 +4439,11 @@
         const entered = (
           document.getElementById("reset-email-otp-input")?.value || ""
         ).trim();
-        const isValidOtp = await verifySaltedOtpHash(entered, data.salt, data.codeHash);
+        const isValidOtp = await verifySaltedOtpHash(
+          entered,
+          data.salt,
+          data.codeHash,
+        );
         if (!isValidOtp) {
           data.attempts = (data.attempts || 0) + 1;
           if (data.attempts >= 3) {
@@ -4761,7 +4771,11 @@
         const entered = (
           document.getElementById("auth-reg-otp-input")?.value || ""
         ).trim();
-        const isValidRegOtp = await verifySaltedOtpHash(entered, data.salt, data.codeHash);
+        const isValidRegOtp = await verifySaltedOtpHash(
+          entered,
+          data.salt,
+          data.codeHash,
+        );
         if (!isValidRegOtp) {
           data.attempts = (data.attempts || 0) + 1;
           if (data.attempts >= 3) {
