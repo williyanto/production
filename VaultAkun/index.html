@@ -3654,14 +3654,6 @@
               </p>
               <button
                 type="button"
-                onclick="addDummyAccounts20()"
-                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors cursor-pointer"
-              >
-                <i data-lucide="database" class="w-4 h-4"></i>
-                <span>Tambahkan 20 Akun Dummy (Uji Coba)</span>
-              </button>
-              <button
-                type="button"
                 onclick="openDeleteAllModal()"
                 class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition-colors cursor-pointer"
               >
@@ -4109,77 +4101,6 @@
           codes.push(`${part1} ${part2}`);
         }
         return codes;
-      }
-
-      function generate20DummyAccounts() {
-        const categories = [
-          "Pribadi",
-          "Kerja",
-          "Belanja",
-          "Keuangan",
-          "Sosial",
-        ];
-        const services = [
-          "Google",
-          "GitHub",
-          "Instagram",
-          "Shopee",
-          "Tokopedia",
-          "BCA Mobile",
-          "Netflix",
-          "Spotify",
-          "LinkedIn",
-          "Discord",
-          "Twitter / X",
-          "TikTok",
-          "Facebook",
-          "Dropbox",
-          "Notion",
-          "Steam",
-          "Grab",
-          "Gojek",
-          "Traveloka",
-          "Canva",
-        ];
-        const devices = [
-          "Chrome · Android",
-          "Safari · iPhone",
-          "Chrome · Windows",
-          "Edge · Laptop",
-        ];
-        const now = Date.now();
-        return services.map((svc, idx) => {
-          const n = idx + 1;
-          const cat = categories[idx % categories.length];
-          const daysAgo = idx % 4 === 0 ? 120 + idx : 10 + idx * 2;
-          const pwDate = new Date(now - daysAgo * 86400000)
-            .toISOString()
-            .split("T")[0];
-          const slug = svc.toLowerCase().replace(/[^a-z0-9]/g, "");
-          return {
-            id: `acc-dummy-${now}-${n}`,
-            name: `Akun ${svc} #${n}`,
-            category: cat,
-            email: `user${n}.${slug}@example.com`,
-            password: idx % 5 === 0 ? `pass${n}` : `Vault#${n}Secure!2026`,
-            lastPwUpdate: pwDate,
-            lastLogin: "23 Des 2026, 14:00 WIB",
-            device: devices[idx % devices.length],
-            socials: [
-              { name: svc, password: "" },
-              ...(idx % 2 === 0 ? [{ name: "Gmail", password: "" }] : []),
-            ],
-            backupCodes: generateBackupCodes(),
-          };
-        });
-      }
-
-      function addDummyAccounts20() {
-        const dummyList = generate20DummyAccounts();
-        accounts = [...dummyList, ...accounts];
-        saveAccounts();
-        closeSettingsModal();
-        showToast("20 akun dummy berhasil ditambahkan!");
       }
 
       // State Aplikasi
@@ -8318,6 +8239,7 @@
 
         const tableBody = [];
         let groupIndex = 0;
+        let rowNumber = 0;
         groupedMap.forEach((groupAccounts, catName) => {
           groupIndex += 1;
           // Baris Sub-header Kategori
@@ -8336,8 +8258,8 @@
             },
           ]);
 
-          groupAccounts.forEach((acc, idx) => {
-            const subCode = `${groupIndex}${String.fromCharCode(97 + (idx % 26))}`;
+          groupAccounts.forEach((acc) => {
+            rowNumber += 1;
             const days = getDaysSince(acc.lastPwUpdate);
             const isOld = days > 90;
 
@@ -8378,7 +8300,7 @@
               },
             };
 
-            tableBody.push([subCode, ...rowCells, statusCell]);
+            tableBody.push([String(rowNumber), ...rowCells, statusCell]);
           });
         });
 
