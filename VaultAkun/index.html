@@ -4836,6 +4836,8 @@
         }
 
         sessionStorage.removeItem(RESET_OTP_SESSION_KEY);
+        localStorage.removeItem(PIN_FAIL_KEY);
+        sessionStorage.removeItem("vaultakun_pin_locked_v1");
         isEmailOtpResetSession = true;
         logAccountActivity("reset", `Masuk via kode 5-digit (${data.email})`);
         closeResetPasswordModal();
@@ -4996,6 +4998,8 @@
           updateFirebaseUI();
           logAccountActivity("login", `Login berhasil (${email})`);
           localStorage.removeItem(AUTH_FAIL_KEY);
+          localStorage.removeItem(PIN_FAIL_KEY);
+          sessionStorage.removeItem("vaultakun_pin_locked_v1");
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
           console.error("Email login error:", err);
