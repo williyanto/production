@@ -5148,6 +5148,12 @@
         renderFilterTabs();
         renderList();
         resetAutoLockTimer();
+        const pinLockedPending =
+          sessionStorage.getItem("vaultakun_pin_locked_v1") === "1" ||
+          (getPinFailState().lockedUntil || 0) > Date.now();
+        if (pinLockedPending && hasSecurityPin()) {
+          lockWithPinOverlay();
+        }
         lucide.createIcons();
       }
 
@@ -5219,6 +5225,7 @@
         isVaultUnlocked = false;
         activeMasterPassword = null;
         sessionStorage.removeItem(TAB_SESSION_KEY);
+        sessionStorage.removeItem("vaultakun_pin_locked_v1");
         accounts = [];
         selectedAccountIds.clear();
         isSelectMode = false;
@@ -5342,6 +5349,9 @@
       function lockWithPinOverlay() {
         if (!isVaultUnlocked || !hasSecurityPin()) return;
         isPinLocked = true;
+        try {
+          sessionStorage.setItem("vaultakun_pin_locked_v1", "1");
+        } catch {}
         if (autoLockTimer) clearTimeout(autoLockTimer);
         const overlay = document.getElementById("pin-lock-overlay");
         const inp = document.getElementById("pin-unlock-input");
@@ -5500,6 +5510,7 @@
           }
 
           localStorage.removeItem(PIN_FAIL_KEY);
+          sessionStorage.removeItem("vaultakun_pin_locked_v1");
           if (pinCooldownTimer) {
             clearInterval(pinCooldownTimer);
             pinCooldownTimer = null;
@@ -5518,6 +5529,7 @@
       }
 
       function logoutFromPinLock() {
+        sessionStorage.removeItem("vaultakun_pin_locked_v1");
         if (pinCooldownTimer) {
           clearInterval(pinCooldownTimer);
           pinCooldownTimer = null;
