@@ -3236,7 +3236,52 @@
             </div>
           </div>
 
-          <!-- Grup 5: Hapus Semua Akun (Zona Berbahaya) -->
+          <!-- Grup 5: Riwayat Login & Aktivitas Akun -->
+          <div
+            class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+          >
+            <button
+              type="button"
+              onclick="toggleSettingsGroup('activity')"
+              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/50 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center justify-between text-left transition-colors cursor-pointer"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="history" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                <div>
+                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    Riwayat Login &amp; Aktivitas
+                  </p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Pantau waktu login, perangkat, dan perubahan akun
+                  </p>
+                </div>
+              </div>
+              <i
+                id="settings-chevron-activity"
+                data-lucide="chevron-right"
+                class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"
+              ></i>
+            </button>
+
+            <div
+              id="settings-body-activity"
+              class="hidden p-4 space-y-2.5 border-t border-slate-200 dark:border-slate-800"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Maksimal 30 aktivitas terbaru</span>
+                <button
+                  type="button"
+                  onclick="clearActivityLog()"
+                  class="text-[11px] font-semibold text-rose-500 hover:underline cursor-pointer"
+                >
+                  Bersihkan Riwayat
+                </button>
+              </div>
+              <div id="settings-activity-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Grup 6: Hapus Semua Akun (Zona Berbahaya) -->
           <div
             class="rounded-xl border border-rose-200 dark:border-rose-500/30 overflow-hidden"
           >
@@ -4452,6 +4497,7 @@
 
         sessionStorage.removeItem(RESET_OTP_SESSION_KEY);
         isEmailOtpResetSession = true;
+        logAccountActivity("reset", `Masuk via kode 5-digit (${data.email})`);
         closeResetPasswordModal();
 
         if (firebaseUser) {
@@ -4608,6 +4654,7 @@
             .signInWithEmailAndPassword(email, pw);
           firebaseUser = cred.user;
           updateFirebaseUI();
+          logAccountActivity("login", `Login berhasil (${email})`);
           localStorage.removeItem(AUTH_FAIL_KEY);
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
@@ -4791,6 +4838,7 @@
           markEmailLocallyVerified(data.email);
           sessionStorage.removeItem(REG_OTP_SESSION_KEY);
           updateFirebaseUI();
+          logAccountActivity("register", `Daftar akun baru (${data.email})`);
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
           const code = err && err.code ? err.code : "";
@@ -4968,6 +5016,9 @@
       }
 
       function lockVault(reason = "") {
+        if (isVaultUnlocked) {
+          logAccountActivity("logout", reason || "Vault dikunci / Logout");
+        }
         isVaultUnlocked = false;
         activeMasterPassword = null;
         sessionStorage.removeItem(TAB_SESSION_KEY);
@@ -6378,6 +6429,7 @@
               avatar: modalAvatarDataUrl,
             };
             showToast("Akun berhasil diperbarui!");
+            logAccountActivity("edit", `Mengedit akun "${name}"`);
             saveAccounts();
             if (activeAccountId === id) openDetailDrawer(id);
           }
@@ -6397,6 +6449,7 @@
           };
           accounts.unshift(newAcc);
           showToast("Akun baru ditambahkan!");
+          logAccountActivity("add", `Menambah akun "${name}"`);
           saveAccounts();
         }
 
@@ -7872,10 +7925,109 @@
         }
       }
 
+      const ACTIVITY_LOG_KEY = "vaultakun_activity_log_v1";
+
+      function getDeviceSummary() {
+        const ua = navigator.userAgent || "";
+        const browser = /Edg/i.test(ua)
+          ? "Edge"
+          : /Chrome/i.test(ua)
+            ? "Chrome"
+            : /Firefox/i.test(ua)
+              ? "Firefox"
+              : /Safari/i.test(ua)
+                ? "Safari"
+                : "Browser";
+        const os = /Android/i.test(ua)
+          ? "Android"
+          : /iPhone|iPad|iPod/i.test(ua)
+            ? "iOS"
+            : /Windows/i.test(ua)
+              ? "Windows"
+              : /Mac OS/i.test(ua)
+                ? "macOS"
+                : /Linux/i.test(ua)
+                  ? "Linux"
+                  : "Perangkat";
+        return `${browser} · ${os}`;
+      }
+
+      function logAccountActivity(type, detail) {
+        try {
+          const logs = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || "[]");
+          const entry = {
+            time: new Date().toISOString(),
+            type: type || "info",
+            detail: String(detail || ""),
+            device: getDeviceSummary(),
+          };
+          const next = [entry, ...(Array.isArray(logs) ? logs : [])].slice(0, 30);
+          localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(next));
+        } catch {}
+      }
+
+      function clearActivityLog() {
+        localStorage.removeItem(ACTIVITY_LOG_KEY);
+        renderSettingsActivityLog();
+        showToast("Riwayat aktivitas dibersihkan");
+      }
+
+      function renderSettingsActivityLog() {
+        const listEl = document.getElementById("settings-activity-list");
+        if (!listEl) return;
+        let logs = [];
+        try {
+          logs = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || "[]");
+          if (!Array.isArray(logs)) logs = [];
+        } catch {
+          logs = [];
+        }
+        if (logs.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2 text-center">Belum ada riwayat login atau aktivitas tercatat.</p>`;
+          return;
+        }
+        const iconMap = {
+          login: { icon: "log-in", cls: "bg-emerald-500/10 text-emerald-500" },
+          register: { icon: "user-plus", cls: "bg-indigo-500/10 text-indigo-500" },
+          logout: { icon: "log-out", cls: "bg-rose-500/10 text-rose-500" },
+          add: { icon: "plus-circle", cls: "bg-blue-500/10 text-blue-500" },
+          edit: { icon: "edit-3", cls: "bg-amber-500/10 text-amber-500" },
+          delete: { icon: "trash-2", cls: "bg-rose-500/10 text-rose-500" },
+          sync: { icon: "cloud", cls: "bg-sky-500/10 text-sky-500" },
+          reset: { icon: "key-round", cls: "bg-purple-500/10 text-purple-500" },
+        };
+        listEl.innerHTML = logs
+          .map((item) => {
+            const meta = iconMap[item.type] || { icon: "activity", cls: "bg-slate-500/10 text-slate-500" };
+            const dt = item.time ? new Date(item.time) : new Date();
+            const timeStr = dt.toLocaleString("id-ID", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            return `
+              <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80">
+                <div class="w-7 h-7 rounded-lg ${meta.cls} flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium text-slate-800 dark:text-slate-100 break-words">${escapeHtml(item.detail)}</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(timeStr)} • ${escapeHtml(item.device || "")}</p>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+        lucide.createIcons();
+      }
+
       function openSettingsModal() {
         renderSettingsSocials();
         renderSettingsExportFields();
         renderSettingsCategories();
+        renderSettingsActivityLog();
         const autoLockEl = document.getElementById("setting-autolock-minutes");
         if (autoLockEl) autoLockEl.value = String(getAutoLockMinutes());
         const clipEl = document.getElementById("setting-clipboard-clear-sec");
@@ -7885,7 +8037,7 @@
         const retentionEl = document.getElementById("setting-backup-retention");
         if (retentionEl) retentionEl.value = String(getBackupRetentionDays());
         updateFirebaseUI();
-        ["socials", "export", "categories", "security", "danger"].forEach(
+        ["socials", "export", "categories", "security", "activity", "danger"].forEach(
           (key) => {
             const body = document.getElementById(`settings-body-${key}`);
             const chevron = document.getElementById(`settings-chevron-${key}`);
