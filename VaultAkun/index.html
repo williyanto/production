@@ -218,13 +218,25 @@
       class="fixed inset-0 z-[75] items-center justify-center bg-slate-50 dark:bg-slate-950 transition-opacity duration-200"
     >
       <div class="flex flex-col items-center gap-2.5 animate-fade-in">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
-          <svg class="w-6 h-6 text-white animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div
+          class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/25"
+        >
+          <svg
+            class="w-6 h-6 text-white animate-pulse"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <path d="m9 12 2 2 4-4"></path>
           </svg>
         </div>
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Memuat VaultAkun...</p>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Memuat VaultAkun...
+        </p>
       </div>
     </div>
 
@@ -243,13 +255,21 @@
       id="pin-lock-overlay"
       class="fixed inset-0 h-dvh z-[85] bg-slate-950/90 backdrop-blur-xl hidden items-center justify-center p-4"
     >
-      <div class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-6 shadow-2xl text-center space-y-4 animate-fade-in">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+      <div
+        class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-6 shadow-2xl text-center space-y-4 animate-fade-in"
+      >
+        <div
+          class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30"
+        >
           <i data-lucide="lock" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">VaultAkun Terkunci</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Masukkan PIN 6 angka untuk melanjutkan</p>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">
+            VaultAkun Terkunci
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Masukkan PIN 6 angka untuk melanjutkan
+          </p>
         </div>
         <form onsubmit="unlockWithPin(event)" class="space-y-3">
           <input
@@ -263,7 +283,10 @@
             placeholder="••••••"
             class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-center text-lg font-mono tracking-[0.5em] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
           />
-          <p id="pin-unlock-error" class="hidden text-[11px] font-medium text-rose-500"></p>
+          <p
+            id="pin-unlock-error"
+            class="hidden text-[11px] font-medium text-rose-500"
+          ></p>
           <button
             type="submit"
             class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition-colors"
@@ -1025,7 +1048,11 @@
                 </span>
                 <span>Ekspor</span>
               </span>
-              <i id="mobile-export-chevron" data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"></i>
+              <i
+                id="mobile-export-chevron"
+                data-lucide="chevron-right"
+                class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"
+              ></i>
             </button>
             <div id="mobile-export-submenu" class="hidden pl-4 space-y-1">
               <button
@@ -1128,7 +1155,9 @@
       <div class="shrink-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-3">
           <!-- Header -->
-          <header class="flex items-center justify-between gap-2 mb-2.5 min-w-0">
+          <header
+            class="flex items-center justify-between gap-2 mb-2.5 min-w-0"
+          >
             <div class="flex items-center gap-2 min-w-0">
               <button
                 id="mobile-nav-open-btn"
@@ -1168,7 +1197,11 @@
                 aria-label="Mode Privasi"
                 class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
               >
-                <i id="mobile-privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
+                <i
+                  id="mobile-privacy-icon"
+                  data-lucide="eye"
+                  class="w-4 h-4"
+                ></i>
               </button>
               <button
                 type="button"
@@ -1201,7 +1234,11 @@
                 aria-label="Mode Privasi"
                 class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer shadow-sm dark:shadow-none"
               >
-                <i id="header-privacy-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <i
+                  id="header-privacy-icon"
+                  data-lucide="eye"
+                  class="w-3.5 h-3.5"
+                ></i>
               </button>
               <button
                 id="header-refresh-btn"
@@ -1268,7 +1305,10 @@
                 >
                   <button
                     type="button"
-                    onclick="closeExportMenu(); exportToPDF()"
+                    onclick="
+                      closeExportMenu();
+                      exportToPDF();
+                    "
                     class="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer transition-colors"
                   >
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
@@ -1276,7 +1316,10 @@
                   </button>
                   <button
                     type="button"
-                    onclick="closeExportMenu(); exportToExcel()"
+                    onclick="
+                      closeExportMenu();
+                      exportToExcel();
+                    "
                     class="w-full px-3 py-2 text-left text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 flex items-center gap-2 cursor-pointer transition-colors"
                   >
                     <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -2560,52 +2603,109 @@
         <div class="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+              >
                 v2026.12
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+              >
                 AES-256-GCM
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+              >
                 Firebase Cloud Sync
               </span>
             </div>
-            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              <strong class="text-slate-900 dark:text-white">VaultAkun</strong> adalah pengelola akun dan kredensial modern dengan enkripsi ujung-ke-ujung (<span class="font-mono">AES-256-GCM</span>) di perangkat Anda serta pencadangan otomatis ke Cloud.
+            <p
+              class="text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+            >
+              <strong class="text-slate-900 dark:text-white">VaultAkun</strong>
+              adalah pengelola akun dan kredensial modern dengan enkripsi
+              ujung-ke-ujung (<span class="font-mono">AES-256-GCM</span>) di
+              perangkat Anda serta pencadangan otomatis ke Cloud.
             </p>
           </div>
 
           <div class="space-y-2">
-            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <p
+              class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+            >
               Fitur Unggulan
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+              <div
+                class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2"
+              >
+                <i
+                  data-lucide="shield-check"
+                  class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"
+                ></i>
                 <div>
-                  <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Enkripsi &amp; Audit</p>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400">AES-256-GCM, cek password lemah &amp; duplikat</p>
+                  <p
+                    class="text-[11px] font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    Enkripsi &amp; Audit
+                  </p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    AES-256-GCM, cek password lemah &amp; duplikat
+                  </p>
                 </div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
-                <i data-lucide="cloud" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+              <div
+                class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2"
+              >
+                <i
+                  data-lucide="cloud"
+                  class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"
+                ></i>
                 <div>
-                  <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Auto-Sync 3 Cadangan</p>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400">3 versi Cloud aman dengan masa simpan</p>
+                  <p
+                    class="text-[11px] font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    Auto-Sync 3 Cadangan
+                  </p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    3 versi Cloud aman dengan masa simpan
+                  </p>
                 </div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
-                <i data-lucide="key-round" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+              <div
+                class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2"
+              >
+                <i
+                  data-lucide="key-round"
+                  class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"
+                ></i>
                 <div>
-                  <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Generator &amp; Riwayat</p>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Pembuat password kuat &amp; riwayat 5 password</p>
+                  <p
+                    class="text-[11px] font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    Generator &amp; Riwayat
+                  </p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    Pembuat password kuat &amp; riwayat 5 password
+                  </p>
                 </div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+              <div
+                class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-start gap-2"
+              >
+                <i
+                  data-lucide="file-spreadsheet"
+                  class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"
+                ></i>
                 <div>
-                  <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Impor &amp; Ekspor</p>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Impor CSV/TXT &amp; ekspor PDF / Excel</p>
+                  <p
+                    class="text-[11px] font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    Impor &amp; Ekspor
+                  </p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    Impor CSV/TXT &amp; ekspor PDF / Excel
+                  </p>
                 </div>
               </div>
             </div>
@@ -2615,7 +2715,9 @@
             class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/25 p-3.5 flex items-center justify-between gap-3"
           >
             <div class="min-w-0">
-              <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">
+              <p
+                class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold"
+              >
                 Pengembang: Williyanto Adi
               </p>
               <a
@@ -2641,7 +2743,9 @@
           </div>
 
           <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+            <span
+              class="text-[11px] text-slate-400 dark:text-slate-500 font-medium"
+            >
               VaultAkun by Williyanto Adi
             </span>
             <button
@@ -3152,9 +3256,13 @@
               </div>
 
               <!-- Aksi Auto-Lock: Kunci PIN vs Logout Penuh -->
-              <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div
+                class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800"
+              >
                 <div>
-                  <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <p
+                    class="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
                     Saat Layar Nganggur (Auto-Lock)
                   </p>
                   <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -3172,11 +3280,23 @@
               </div>
 
               <!-- Pengaturan PIN Keamanan 6-Digit -->
-              <form onsubmit="saveSecurityPinForm(event)" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <form
+                onsubmit="saveSecurityPinForm(event)"
+                class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2"
+              >
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">PIN Layar 6-Digit</p>
-                    <p id="setting-pin-status" class="text-[11px] text-slate-500 dark:text-slate-400">Belum ada PIN. Buat 6 angka untuk kunci layar cepat.</p>
+                    <p
+                      class="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    >
+                      PIN Layar 6-Digit
+                    </p>
+                    <p
+                      id="setting-pin-status"
+                      class="text-[11px] text-slate-500 dark:text-slate-400"
+                    >
+                      Belum ada PIN. Buat 6 angka untuk kunci layar cepat.
+                    </p>
                   </div>
                   <button
                     id="setting-pin-remove-btn"
@@ -3443,9 +3563,14 @@
               class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/50 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center justify-between text-left transition-colors cursor-pointer"
             >
               <div class="flex items-center gap-2.5 min-w-0">
-                <i data-lucide="history" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                <i
+                  data-lucide="history"
+                  class="w-4 h-4 text-emerald-500 shrink-0"
+                ></i>
                 <div>
-                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  <p
+                    class="text-xs font-semibold text-slate-800 dark:text-slate-100"
+                  >
                     Riwayat Login &amp; Aktivitas
                   </p>
                   <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -3465,7 +3590,9 @@
               class="hidden p-4 space-y-2.5 border-t border-slate-200 dark:border-slate-800"
             >
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">Maksimal 30 aktivitas terbaru</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400"
+                  >Maksimal 30 aktivitas terbaru</span
+                >
                 <button
                   type="button"
                   onclick="clearActivityLog()"
@@ -3474,7 +3601,10 @@
                   Bersihkan Riwayat
                 </button>
               </div>
-              <div id="settings-activity-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+              <div
+                id="settings-activity-list"
+                class="space-y-2 max-h-56 overflow-y-auto pr-1"
+              ></div>
             </div>
           </div>
 
@@ -3544,7 +3674,10 @@
           <div class="pt-2 flex items-center justify-between gap-2">
             <button
               type="button"
-              onclick="closeSettingsModal(); openAboutModal()"
+              onclick="
+                closeSettingsModal();
+                openAboutModal();
+              "
               class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors cursor-pointer"
             >
               <i data-lucide="info" class="w-3.5 h-3.5"></i>
@@ -4525,12 +4658,16 @@
       async function createSaltedOtpHash(otp) {
         const saltBytes = new Uint8Array(16);
         crypto.getRandomValues(saltBytes);
-        const salt = Array.from(saltBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        const salt = Array.from(saltBytes, (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         const buf = await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode(`${salt}:${otp}`),
         );
-        const hash = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+        const hash = Array.from(new Uint8Array(buf), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         return { salt, hash };
       }
 
@@ -4540,7 +4677,9 @@
           "SHA-256",
           new TextEncoder().encode(`${salt}:${otp}`),
         );
-        const hash = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+        const hash = Array.from(new Uint8Array(buf), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
         return hash === expectedHash;
       }
 
@@ -4672,7 +4811,11 @@
         const entered = (
           document.getElementById("reset-email-otp-input")?.value || ""
         ).trim();
-        const isValidOtp = await verifySaltedOtpHash(entered, data.salt, data.codeHash);
+        const isValidOtp = await verifySaltedOtpHash(
+          entered,
+          data.salt,
+          data.codeHash,
+        );
         if (!isValidOtp) {
           data.attempts = (data.attempts || 0) + 1;
           if (data.attempts >= 3) {
@@ -5002,7 +5145,11 @@
         const entered = (
           document.getElementById("auth-reg-otp-input")?.value || ""
         ).trim();
-        const isValidRegOtp = await verifySaltedOtpHash(entered, data.salt, data.codeHash);
+        const isValidRegOtp = await verifySaltedOtpHash(
+          entered,
+          data.salt,
+          data.codeHash,
+        );
         if (!isValidRegOtp) {
           data.attempts = (data.attempts || 0) + 1;
           if (data.attempts >= 3) {
@@ -5148,12 +5295,6 @@
         renderFilterTabs();
         renderList();
         resetAutoLockTimer();
-        const pinLockedPending =
-          sessionStorage.getItem("vaultakun_pin_locked_v1") === "1" ||
-          (getPinFailState().lockedUntil || 0) > Date.now();
-        if (pinLockedPending && hasSecurityPin()) {
-          lockWithPinOverlay();
-        }
         lucide.createIcons();
       }
 
@@ -5225,7 +5366,6 @@
         isVaultUnlocked = false;
         activeMasterPassword = null;
         sessionStorage.removeItem(TAB_SESSION_KEY);
-        sessionStorage.removeItem("vaultakun_pin_locked_v1");
         accounts = [];
         selectedAccountIds.clear();
         isSelectMode = false;
@@ -5268,7 +5408,11 @@
 
       function resetAutoLockTimer() {
         if (autoLockTimer) clearTimeout(autoLockTimer);
-        if (!isVaultUnlocked || (typeof isPinLocked !== "undefined" && isPinLocked)) return;
+        if (
+          !isVaultUnlocked ||
+          (typeof isPinLocked !== "undefined" && isPinLocked)
+        )
+          return;
         const mins = getAutoLockMinutes();
         if (mins <= 0) return;
         autoLockTimer = setTimeout(
@@ -5315,7 +5459,9 @@
 
       async function saveSecurityPinForm(e) {
         e.preventDefault();
-        const rawPin = (document.getElementById("setting-pin-input")?.value || "").trim();
+        const rawPin = (
+          document.getElementById("setting-pin-input")?.value || ""
+        ).trim();
         if (!/^\d{6}$/.test(rawPin)) {
           showToast("PIN wajib tepat 6 angka (0-9)");
           return;
@@ -5349,9 +5495,6 @@
       function lockWithPinOverlay() {
         if (!isVaultUnlocked || !hasSecurityPin()) return;
         isPinLocked = true;
-        try {
-          sessionStorage.setItem("vaultakun_pin_locked_v1", "1");
-        } catch {}
         if (autoLockTimer) clearTimeout(autoLockTimer);
         const overlay = document.getElementById("pin-lock-overlay");
         const inp = document.getElementById("pin-unlock-input");
@@ -5376,7 +5519,10 @@
         showToast("Atur PIN 6-digit terlebih dahulu untuk mengunci layar");
         openSettingsModal();
         toggleSettingsGroup("security");
-        setTimeout(() => document.getElementById("setting-pin-input")?.focus(), 100);
+        setTimeout(
+          () => document.getElementById("setting-pin-input")?.focus(),
+          100,
+        );
       }
 
       const PIN_FAIL_KEY = "vaultakun_pin_fails_v1";
@@ -5410,7 +5556,9 @@
         }
         const inp = document.getElementById("pin-unlock-input");
         const err = document.getElementById("pin-unlock-error");
-        const submitBtn = document.querySelector("#pin-lock-overlay button[type='submit']");
+        const submitBtn = document.querySelector(
+          "#pin-lock-overlay button[type='submit']",
+        );
 
         const tick = () => {
           const fail = getPinFailState();
@@ -5451,7 +5599,9 @@
           startPinCooldownUi();
           return;
         }
-        const clean = String(val || "").replace(/\D/g, "").slice(0, 6);
+        const clean = String(val || "")
+          .replace(/\D/g, "")
+          .slice(0, 6);
         const inp = document.getElementById("pin-unlock-input");
         if (inp && inp.value !== clean) inp.value = clean;
         const err = document.getElementById("pin-unlock-error");
@@ -5463,7 +5613,9 @@
 
       async function unlockWithPin(e) {
         e.preventDefault();
-        const entered = (document.getElementById("pin-unlock-input")?.value || "").trim();
+        const entered = (
+          document.getElementById("pin-unlock-input")?.value || ""
+        ).trim();
         await verifyAndUnlockWithPin(entered);
       }
 
@@ -5480,9 +5632,14 @@
           const err = document.getElementById("pin-unlock-error");
           let stored = null;
           try {
-            stored = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "null");
+            stored = JSON.parse(
+              localStorage.getItem(PIN_STORAGE_KEY) || "null",
+            );
           } catch {}
-          if (!stored || !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))) {
+          if (
+            !stored ||
+            !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))
+          ) {
             const count = (fail.count || 0) + 1;
             let stage = fail.stage || 0;
             let lockedUntil = 0;
@@ -5492,13 +5649,19 @@
                 err.textContent = `PIN salah (percobaan ${count}/3).`;
                 err.classList.remove("hidden");
               }
-              localStorage.setItem(PIN_FAIL_KEY, JSON.stringify({ count, stage, lockedUntil: 0 }));
+              localStorage.setItem(
+                PIN_FAIL_KEY,
+                JSON.stringify({ count, stage, lockedUntil: 0 }),
+              );
             } else {
               const delayIdx = Math.min(stage, PIN_LOCK_DELAYS_SEC.length - 1);
               const delaySec = PIN_LOCK_DELAYS_SEC[delayIdx];
               stage = stage + 1;
               lockedUntil = Date.now() + delaySec * 1000;
-              localStorage.setItem(PIN_FAIL_KEY, JSON.stringify({ count, stage, lockedUntil }));
+              localStorage.setItem(
+                PIN_FAIL_KEY,
+                JSON.stringify({ count, stage, lockedUntil }),
+              );
               startPinCooldownUi();
             }
 
@@ -5510,7 +5673,6 @@
           }
 
           localStorage.removeItem(PIN_FAIL_KEY);
-          sessionStorage.removeItem("vaultakun_pin_locked_v1");
           if (pinCooldownTimer) {
             clearInterval(pinCooldownTimer);
             pinCooldownTimer = null;
@@ -5529,7 +5691,6 @@
       }
 
       function logoutFromPinLock() {
-        sessionStorage.removeItem("vaultakun_pin_locked_v1");
         if (pinCooldownTimer) {
           clearInterval(pinCooldownTimer);
           pinCooldownTimer = null;
@@ -5545,7 +5706,10 @@
 
       function togglePrivacyMode() {
         isPrivacyMode = !isPrivacyMode;
-        document.documentElement.classList.toggle("privacy-blur", isPrivacyMode);
+        document.documentElement.classList.toggle(
+          "privacy-blur",
+          isPrivacyMode,
+        );
         const iconName = isPrivacyMode ? "eye-off" : "eye";
         const dIcon = document.getElementById("header-privacy-icon");
         const mIcon = document.getElementById("mobile-privacy-icon");
@@ -8486,14 +8650,19 @@
 
       function logAccountActivity(type, detail) {
         try {
-          const logs = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || "[]");
+          const logs = JSON.parse(
+            localStorage.getItem(ACTIVITY_LOG_KEY) || "[]",
+          );
           const entry = {
             time: new Date().toISOString(),
             type: type || "info",
             detail: String(detail || ""),
             device: getDeviceSummary(),
           };
-          const next = [entry, ...(Array.isArray(logs) ? logs : [])].slice(0, 30);
+          const next = [entry, ...(Array.isArray(logs) ? logs : [])].slice(
+            0,
+            30,
+          );
           localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(next));
         } catch {}
       }
@@ -8520,7 +8689,10 @@
         }
         const iconMap = {
           login: { icon: "log-in", cls: "bg-emerald-500/10 text-emerald-500" },
-          register: { icon: "user-plus", cls: "bg-indigo-500/10 text-indigo-500" },
+          register: {
+            icon: "user-plus",
+            cls: "bg-indigo-500/10 text-indigo-500",
+          },
           logout: { icon: "log-out", cls: "bg-rose-500/10 text-rose-500" },
           add: { icon: "plus-circle", cls: "bg-blue-500/10 text-blue-500" },
           edit: { icon: "edit-3", cls: "bg-amber-500/10 text-amber-500" },
@@ -8530,7 +8702,10 @@
         };
         listEl.innerHTML = logs
           .map((item) => {
-            const meta = iconMap[item.type] || { icon: "activity", cls: "bg-slate-500/10 text-slate-500" };
+            const meta = iconMap[item.type] || {
+              icon: "activity",
+              cls: "bg-slate-500/10 text-slate-500",
+            };
             const dt = item.time ? new Date(item.time) : new Date();
             const timeStr = dt.toLocaleString("id-ID", {
               day: "2-digit",
@@ -8562,7 +8737,9 @@
         renderSettingsActivityLog();
         const autoLockEl = document.getElementById("setting-autolock-minutes");
         if (autoLockEl) autoLockEl.value = String(getAutoLockMinutes());
-        const autoLockActionEl = document.getElementById("setting-autolock-action");
+        const autoLockActionEl = document.getElementById(
+          "setting-autolock-action",
+        );
         if (autoLockActionEl) autoLockActionEl.value = getAutoLockAction();
         updatePinSettingsUI();
         const clipEl = document.getElementById("setting-clipboard-clear-sec");
@@ -8572,14 +8749,19 @@
         const retentionEl = document.getElementById("setting-backup-retention");
         if (retentionEl) retentionEl.value = String(getBackupRetentionDays());
         updateFirebaseUI();
-        ["socials", "export", "categories", "security", "activity", "danger"].forEach(
-          (key) => {
-            const body = document.getElementById(`settings-body-${key}`);
-            const chevron = document.getElementById(`settings-chevron-${key}`);
-            if (body) body.classList.add("hidden");
-            if (chevron) chevron.classList.remove("rotate-90");
-          },
-        );
+        [
+          "socials",
+          "export",
+          "categories",
+          "security",
+          "activity",
+          "danger",
+        ].forEach((key) => {
+          const body = document.getElementById(`settings-body-${key}`);
+          const chevron = document.getElementById(`settings-chevron-${key}`);
+          if (body) body.classList.add("hidden");
+          if (chevron) chevron.classList.remove("rotate-90");
+        });
         const modal = document.getElementById("settings-modal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
