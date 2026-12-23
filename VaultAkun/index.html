@@ -4267,7 +4267,7 @@
       // Variabel template: {{to_email}}, {{to_name}}, {{otp_code}}, {{app_name}}
       // =========================================================================
       const DEFAULT_EMAILJS_CONFIG = {
-        serviceId: "",
+        serviceId: "service_hjbxtxn"
         templateId: "",
         publicKey: "",
       };
@@ -5159,7 +5159,7 @@
                      ontouchend="cancelLongPressSelect()"
                      ontouchcancel="cancelLongPressSelect()"
                      class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-3.5 sm:px-5 py-3 md:py-2.5 items-center select-none ${isSelected ? "bg-sky-100/80 dark:bg-sky-900/35" : "hover:bg-slate-100/80 dark:hover:bg-slate-800/40"} transition-colors cursor-pointer group">
-                    
+
                     <div class="md:col-span-4 flex items-center justify-between gap-2.5 min-w-0">
                       <div class="flex items-center gap-3 min-w-0 flex-1">
                         ${
@@ -5809,7 +5809,7 @@
         container.innerHTML = acc.backupCodes
           .map(
             (code, idx) => `
-                <div onclick="copyBackupCodeByIndex(${idx})" 
+                <div onclick="copyBackupCodeByIndex(${idx})"
                      class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500/40 rounded-xl px-3 py-2.5 flex items-center justify-between cursor-pointer group transition-all">
                     <span class="font-mono text-xs tracking-wider ${areCodesVisible ? "text-slate-800 dark:text-slate-200" : "text-slate-400 dark:text-slate-500 blur-sm select-none"} transition-all">${escapeHtml(code)}</span>
                     <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400 dark:text-slate-600 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors"></i>
