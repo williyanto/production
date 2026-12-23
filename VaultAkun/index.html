@@ -3518,103 +3518,174 @@
         }
       }
 
-      let pendingIncomingEmailLinkUrl = null;
+      // =========================================================================
+      // >>> TEMPELKAN EmailJS Config MILIK ANDA DI SINI (KIRIM KODE 5-DIGIT) <<<
+      // Daftar gratis di https://www.emailjs.com -> Email Services & Email Templates
+      // Variabel template: {{to_email}}, {{to_name}}, {{otp_code}}, {{app_name}}
+      // =========================================================================
+      const DEFAULT_EMAILJS_CONFIG = {
+        serviceId: "",
+        templateId: "",
+        publicKey: "",
+      };
+      const REG_OTP_SESSION_KEY = "vaultakun_reg_otp_v1";
+      const RESET_OTP_SESSION_KEY = "vaultakun_reset_otp_v1";
+      const VERIFIED_EMAILS_KEY = "vaultakun_verified_emails_v1";
+      let isEmailOtpResetSession = false;
 
-      async function sendFirebaseResetEmailLink(e) {
+      function generate5DigitCode() {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return String(10000 + (arr[0] % 90000));
+      }
+
+      function markEmailLocallyVerified(email) {
+        try {
+          const list = JSON.parse(localStorage.getItem(VERIFIED_EMAILS_KEY) || "[]");
+          const norm = String(email || "").trim().toLowerCase();
+          if (norm && !list.includes(norm)) {
+            list.push(norm);
+            localStorage.setItem(VERIFIED_EMAILS_KEY, JSON.stringify(list));
+          }
+        } catch {}
+      }
+
+      function isEmailLocallyVerified(email) {
+        try {
+          const list = JSON.parse(localStorage.getItem(VERIFIED_EMAILS_KEY) || "[]");
+          return list.includes(String(email || "").trim().toLowerCase());
+        } catch {
+          return false;
+        }
+      }
+
+      async function send5DigitCodeViaEmailJS(toEmail, toName, otpCode) {
+        const { serviceId, templateId, publicKey } = DEFAULT_EMAILJS_CONFIG;
+        if (!serviceId || !templateId || !publicKey) {
+          throw new Error("EMAILJS_NOT_CONFIGURED");
+        }
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: serviceId,
+            template_id: templateId,
+            user_id: publicKey,
+            template_params: {
+              to_email: toEmail,
+              to_name: toName || "Pengguna VaultAkun",
+              otp_code: otpCode,
+              app_name: "VaultAkun",
+            },
+          }),
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          throw new Error(`EMAILJS_FAILED: ${res.status} ${txt}`);
+        }
+      }
+
+      async function sendReset5DigitCodeEmail(e) {
         e.preventDefault();
         showResetModalError("");
         const email = (document.getElementById("reset-email-input")?.value || "").trim();
-        if (!email) return;
-
-        if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
-          showResetModalError("Firebase Config belum siap atau koneksi internet bermasalah.");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showResetModalError("Format alamat email tidak valid.");
           return;
         }
 
         const btn = document.getElementById("reset-email-send-btn");
         if (btn) btn.disabled = true;
-
         try {
-          if (pendingIncomingEmailLinkUrl) {
-            await completeFirebaseEmailLinkSignIn(email, pendingIncomingEmailLinkUrl);
-            pendingIncomingEmailLinkUrl = null;
-            return;
-          }
-
-          const actionCodeSettings = {
-            url: `${window.location.origin}${window.location.pathname}?email_reset=1`,
-            handleCodeInApp: true,
-          };
-          await firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings);
-          localStorage.setItem(EMAIL_RESET_PENDING_KEY, email);
-
-          const sentBox = document.getElementById("reset-email-sent-box");
-          const sentTarget = document.getElementById("reset-email-sent-target");
-          if (sentTarget) sentTarget.textContent = email;
-          if (sentBox) sentBox.classList.remove("hidden");
-          showToast(`Link verifikasi dikirim ke ${email}`);
+          const otp = generate5DigitCode();
+          await send5DigitCodeViaEmailJS(email, email.split("@")[0], otp);
+          sessionStorage.setItem(
+            RESET_OTP_SESSION_KEY,
+            JSON.stringify({
+              email,
+              code: otp,
+              expiresAt: Date.now() + 5 * 60 * 1000,
+              attempts: 0,
+            }),
+          );
+          const targetEl = document.getElementById("reset-email-sent-target");
+          if (targetEl) targetEl.textContent = email;
+          document.getElementById("reset-email-code-box")?.classList.remove("hidden");
+          showToast(`Kode 5 digit dikirim ke ${email}`);
         } catch (err) {
-          console.error("Firebase sendSignInLinkToEmail error:", err);
-          if (err && err.code === "auth/operation-not-allowed") {
+          if (err && err.message === "EMAILJS_NOT_CONFIGURED") {
             showResetModalError(
-              "Fitur Email Link belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password → Email link).",
+              "EmailJS belum dikonfigurasi. Isi serviceId, templateId, dan publicKey pada DEFAULT_EMAILJS_CONFIG di index.html agar kode 5 digit terkirim ke email.",
             );
           } else {
-            showResetModalError(
-              `Gagal mengirim email verifikasi (${err?.code || "periksa konfigurasi Firebase Auth"}).`,
-            );
+            console.error("Send reset 5-digit error:", err);
+            showResetModalError("Gagal mengirim kode 5 digit ke email. Periksa konfigurasi EmailJS & koneksi internet.");
           }
         } finally {
           if (btn) btn.disabled = false;
         }
       }
 
-      async function completeFirebaseEmailLinkSignIn(email, linkUrl) {
-        const result = await firebase.auth().signInWithEmailLink(email, linkUrl);
-        localStorage.removeItem(EMAIL_RESET_PENDING_KEY);
-        firebaseUser = result.user;
-        updateFirebaseUI();
-        window.history.replaceState({}, document.title, window.location.pathname);
-
-        openResetPasswordModal("email");
-        document.getElementById("reset-email-send-form")?.classList.add("hidden");
-        document.getElementById("reset-email-sent-box")?.classList.add("hidden");
-        const verifiedBox = document.getElementById("reset-email-verified-box");
-        const verifiedEmailEl = document.getElementById("reset-verified-email");
-        if (verifiedEmailEl) verifiedEmailEl.textContent = firebaseUser.email || email;
-        if (verifiedBox) verifiedBox.classList.remove("hidden");
-        showToast("Email berhasil diverifikasi!");
-      }
-
-      async function handleIncomingFirebaseEmailLink() {
-        if (typeof firebase === "undefined" || !isFirebaseReady) return;
-        try {
-          if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
-          const email = localStorage.getItem(EMAIL_RESET_PENDING_KEY) || "";
-          if (!email) {
-            pendingIncomingEmailLinkUrl = window.location.href;
-            openResetPasswordModal("email");
-            const btnSpan = document.querySelector("#reset-email-send-btn span");
-            if (btnSpan) btnSpan.textContent = "Konfirmasi Email & Lanjutkan";
-            showResetModalError("Masukkan email Anda untuk menyelesaikan verifikasi tautan.");
-            return;
-          }
-          await completeFirebaseEmailLinkSignIn(email, window.location.href);
-        } catch (err) {
-          console.error("Email link verification error:", err);
-          openResetPasswordModal("email");
-          showResetModalError(`Link verifikasi tidak valid atau sudah kedaluwarsa (${err?.code || "error"}).`);
-        }
-      }
-
-      async function restoreCloudAfterEmailVerify() {
+      async function verifyReset5DigitCodeAndEnter() {
         showResetModalError("");
-        if (!firebaseUser) {
-          showResetModalError("Sesi verifikasi tidak ditemukan.");
+        const raw = sessionStorage.getItem(RESET_OTP_SESSION_KEY);
+        if (!raw) {
+          showResetModalError("Silakan kirim kode verifikasi ke email terlebih dahulu.");
           return;
         }
+        const data = JSON.parse(raw);
+        if (Date.now() > data.expiresAt) {
+          sessionStorage.removeItem(RESET_OTP_SESSION_KEY);
+          showResetModalError("Kode verifikasi kedaluwarsa. Silakan kirim ulang.");
+          return;
+        }
+        const entered = (document.getElementById("reset-email-otp-input")?.value || "").trim();
+        if (entered !== data.code) {
+          data.attempts = (data.attempts || 0) + 1;
+          if (data.attempts >= 3) {
+            sessionStorage.removeItem(RESET_OTP_SESSION_KEY);
+            document.getElementById("reset-email-code-box")?.classList.add("hidden");
+            showResetModalError("Terlalu banyak percobaan salah (3x). Silakan kirim ulang kode.");
+          } else {
+            sessionStorage.setItem(RESET_OTP_SESSION_KEY, JSON.stringify(data));
+            showResetModalError(`Kode 5 digit salah (percobaan ${data.attempts}/3).`);
+          }
+          return;
+        }
+
+        sessionStorage.removeItem(RESET_OTP_SESSION_KEY);
+        isEmailOtpResetSession = true;
         closeResetPasswordModal();
-        await unlockWithGoogleCloudOrInit(firebaseUser);
+
+        if (firebaseUser) {
+          await unlockWithGoogleCloudOrInit(firebaseUser);
+        } else {
+          // Masuk ke sesi pemulihan untuk email terverifikasi agar bisa ubah/reset password di Pengaturan
+          const cfg = getSavedFirebaseConfig() || {};
+          const fallbackPass = `vk_email_${data.email.toLowerCase()}_${cfg.projectId || "vaultakun"}`;
+          const encRaw = localStorage.getItem(ENCRYPTED_STORAGE_KEY);
+          if (encRaw) {
+            try {
+              const dec = await decryptVaultPayload(JSON.parse(encRaw), fallbackPass);
+              accounts = Array.isArray(dec.accounts) ? dec.accounts : [];
+            } catch {
+              accounts = [];
+            }
+          } else {
+            accounts = [];
+          }
+          activeMasterPassword = fallbackPass;
+          isVaultUnlocked = true;
+          enterUnlockedApp();
+          const textEl = document.getElementById("user-greeting-text");
+          const emailEl = document.getElementById("user-greeting-email");
+          if (textEl) textEl.textContent = `Selamat datang, ${data.email.split("@")[0]}!`;
+          if (emailEl) emailEl.textContent = `${data.email} (Terverifikasi Kode 5-Digit)`;
+        }
+
+        showToast("Kode cocok! Silakan ubah password Anda di Pengaturan → Keamanan.");
+        openSettingsModal();
+        toggleSettingsGroup("security");
       }
 
       function performLocalVaultWipe() {
@@ -3713,8 +3784,35 @@
           const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
           firebaseUser = cred.user;
           updateFirebaseUI();
-          if (!firebaseUser.emailVerified) {
-            showEmailVerificationStep(firebaseUser.email || email);
+          if (!firebaseUser.emailVerified && !isEmailLocallyVerified(email)) {
+            const otp = generate5DigitCode();
+            try {
+              await send5DigitCodeViaEmailJS(
+                email,
+                firebaseUser.displayName || email.split("@")[0],
+                otp,
+              );
+              sessionStorage.setItem(
+                REG_OTP_SESSION_KEY,
+                JSON.stringify({
+                  mode: "login",
+                  email,
+                  name: firebaseUser.displayName || "",
+                  password: pw,
+                  code: otp,
+                  expiresAt: Date.now() + 5 * 60 * 1000,
+                  attempts: 0,
+                }),
+              );
+              showEmailVerificationStep(email);
+              showToast(`Kode 5 digit dikirim ke ${email}`);
+            } catch (mailErr) {
+              showAuthError(
+                mailErr && mailErr.message === "EMAILJS_NOT_CONFIGURED"
+                  ? "EmailJS belum dikonfigurasi pada DEFAULT_EMAILJS_CONFIG di index.html."
+                  : "Gagal mengirim kode verifikasi 5 digit ke email.",
+              );
+            }
             return;
           }
           localStorage.removeItem(AUTH_FAIL_KEY);
@@ -3756,6 +3854,10 @@
           showAuthError("Nama lengkap wajib diisi.");
           return;
         }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAuthError("Format alamat email tidak valid.");
+          return;
+        }
         if (pw.length < 8) {
           showAuthError("Password minimal 8 karakter demi keamanan.");
           return;
@@ -3772,26 +3874,30 @@
         const btn = document.getElementById("auth-register-btn");
         if (btn) btn.disabled = true;
         try {
-          const cred = await firebase.auth().createUserWithEmailAndPassword(email, pw);
-          firebaseUser = cred.user;
-          if (name) {
-            await firebaseUser.updateProfile({ displayName: name });
-          }
-          await firebaseUser.sendEmailVerification();
-          updateFirebaseUI();
+          const otp = generate5DigitCode();
+          await send5DigitCodeViaEmailJS(email, name, otp);
+          sessionStorage.setItem(
+            REG_OTP_SESSION_KEY,
+            JSON.stringify({
+              mode: "register",
+              name,
+              email,
+              password: pw,
+              code: otp,
+              expiresAt: Date.now() + 5 * 60 * 1000,
+              attempts: 0,
+            }),
+          );
           showEmailVerificationStep(email);
-          showToast(`Email verifikasi dikirim ke ${email}!`);
+          showToast(`Kode verifikasi 5 digit dikirim ke ${email}!`);
         } catch (err) {
-          console.error("Register error:", err);
-          const code = err && err.code ? err.code : "";
-          if (code === "auth/email-already-in-use") {
-            showAuthError("Email ini sudah terdaftar. Silakan masuk melalui tab Masuk.");
-          } else if (code === "auth/operation-not-allowed") {
-            showAuthError("Pendaftaran Email/Password belum diaktifkan di Firebase Console.");
-          } else if (code === "auth/invalid-email") {
-            showAuthError("Format alamat email tidak valid.");
+          console.error("Register OTP send error:", err);
+          if (err && err.message === "EMAILJS_NOT_CONFIGURED") {
+            showAuthError(
+              "EmailJS belum dikonfigurasi. Isi serviceId, templateId, dan publicKey pada DEFAULT_EMAILJS_CONFIG di index.html agar kode 5 digit terkirim ke email.",
+            );
           } else {
-            showAuthError(`Gagal mendaftar (${code || "periksa koneksi internet"}).`);
+            showAuthError("Gagal mengirim kode verifikasi 5 digit ke email. Periksa konfigurasi EmailJS.");
           }
         } finally {
           if (btn) btn.disabled = false;
@@ -3803,51 +3909,84 @@
         document.getElementById("auth-register-form")?.classList.add("hidden");
         const box = document.getElementById("auth-verify-email-box");
         const targetEl = document.getElementById("auth-verify-target-email");
+        const otpInp = document.getElementById("auth-reg-otp-input");
         if (targetEl) targetEl.textContent = email;
+        if (otpInp) otpInp.value = "";
         if (box) box.classList.remove("hidden");
         lucide.createIcons();
       }
 
-      async function checkEmailVerifiedAndEnter() {
+      async function verifyRegister5DigitCode() {
         const errEl = document.getElementById("auth-error-msg");
         if (errEl) errEl.classList.add("hidden");
-        const user = firebase.auth().currentUser || firebaseUser;
-        if (!user) {
-          showAuthError("Sesi pendaftaran tidak ditemukan. Silakan masuk kembali.");
-          switchAuthMode("login");
+        const raw = sessionStorage.getItem(REG_OTP_SESSION_KEY);
+        if (!raw) {
+          showAuthError("Sesi kode verifikasi tidak ditemukan. Silakan daftar ulang.");
           return;
         }
-        try {
-          await user.reload();
-          firebaseUser = firebase.auth().currentUser;
-          if (!firebaseUser || !firebaseUser.emailVerified) {
-            showAuthError("Email belum terverifikasi. Buka inbox/spam email Anda dan klik tautannya terlebih dahulu.");
-            return;
+        const data = JSON.parse(raw);
+        if (Date.now() > data.expiresAt) {
+          sessionStorage.removeItem(REG_OTP_SESSION_KEY);
+          showAuthError("Kode verifikasi kedaluwarsa. Silakan kirim ulang kode.");
+          return;
+        }
+        const entered = (document.getElementById("auth-reg-otp-input")?.value || "").trim();
+        if (entered !== data.code) {
+          data.attempts = (data.attempts || 0) + 1;
+          if (data.attempts >= 3) {
+            sessionStorage.removeItem(REG_OTP_SESSION_KEY);
+            showAuthError("Salah 3x. Silakan daftar atau kirim ulang kode baru.");
+          } else {
+            sessionStorage.setItem(REG_OTP_SESSION_KEY, JSON.stringify(data));
+            showAuthError(`Kode 5 digit salah (percobaan ${data.attempts}/3).`);
           }
+          return;
+        }
+
+        try {
+          if (data.mode === "register") {
+            const cred = await firebase.auth().createUserWithEmailAndPassword(data.email, data.password);
+            firebaseUser = cred.user;
+            if (data.name) {
+              await firebaseUser.updateProfile({ displayName: data.name });
+            }
+          } else if (!firebaseUser) {
+            const cred = await firebase.auth().signInWithEmailAndPassword(data.email, data.password);
+            firebaseUser = cred.user;
+          }
+          markEmailLocallyVerified(data.email);
+          sessionStorage.removeItem(REG_OTP_SESSION_KEY);
           updateFirebaseUI();
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
-          showAuthError(`Gagal memeriksa status verifikasi (${err?.code || "coba lagi"}).`);
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/email-already-in-use") {
+            showAuthError("Email ini sudah terdaftar. Silakan masuk melalui tab Masuk.");
+          } else {
+            showAuthError(`Gagal menyelesaikan verifikasi (${code || "coba lagi"}).`);
+          }
         }
       }
 
-      async function resendRegisterVerificationEmail() {
+      async function resendRegister5DigitCode() {
         const errEl = document.getElementById("auth-error-msg");
         if (errEl) errEl.classList.add("hidden");
-        const user = firebase.auth().currentUser || firebaseUser;
-        if (!user) {
-          showAuthError("Silakan login atau daftar ulang terlebih dahulu.");
+        const raw = sessionStorage.getItem(REG_OTP_SESSION_KEY);
+        if (!raw) {
+          showAuthError("Silakan isi form pendaftaran terlebih dahulu.");
           return;
         }
+        const data = JSON.parse(raw);
+        const newOtp = generate5DigitCode();
         try {
-          await user.sendEmailVerification();
-          showToast("Email verifikasi dikirim ulang! Cek inbox atau folder Spam.");
-        } catch (err) {
-          showAuthError(
-            err && err.code === "auth/too-many-requests"
-              ? "Tunggu sebentar sebelum mengirim ulang email verifikasi."
-              : `Gagal mengirim ulang email (${err?.code || "error"}).`,
-          );
+          await send5DigitCodeViaEmailJS(data.email, data.name || "Pengguna", newOtp);
+          data.code = newOtp;
+          data.expiresAt = Date.now() + 5 * 60 * 1000;
+          data.attempts = 0;
+          sessionStorage.setItem(REG_OTP_SESSION_KEY, JSON.stringify(data));
+          showToast(`Kode 5 digit baru dikirim ke ${data.email}`);
+        } catch {
+          showAuthError("Gagal mengirim ulang kode ke email.");
         }
       }
 
@@ -4036,19 +4175,46 @@
         e.preventDefault();
         const curPw = document.getElementById("setting-current-master-pw").value;
         const newPw = document.getElementById("setting-new-master-pw").value;
-        if (curPw !== activeMasterPassword) {
-          showToast("Master Password saat ini salah!");
-          return;
-        }
         if (newPw.length < 8) {
-          showToast("Master Password baru minimal 8 karakter!");
+          showToast("Password baru minimal 8 karakter!");
           return;
         }
+
+        if (firebaseUser) {
+          try {
+            if (curPw && firebaseUser.email) {
+              const cred = firebase.auth.EmailAuthProvider.credential(firebaseUser.email, curPw);
+              await firebaseUser.reauthenticateWithCredential(cred);
+            }
+            await firebaseUser.updatePassword(newPw);
+            isEmailOtpResetSession = false;
+            document.getElementById("setting-current-master-pw").value = "";
+            document.getElementById("setting-new-master-pw").value = "";
+            showToast("Password akun Firebase berhasil diperbarui!");
+            return;
+          } catch (err) {
+            const code = err && err.code ? err.code : "";
+            if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+              showToast("Password saat ini salah!");
+              return;
+            }
+            if (code === "auth/requires-recent-login") {
+              showToast("Masukkan password saat ini dengan benar atau login ulang untuk mengganti password.");
+              return;
+            }
+          }
+        }
+
+        if (!isEmailOtpResetSession && curPw !== activeMasterPassword) {
+          showToast("Password saat ini salah!");
+          return;
+        }
+        isEmailOtpResetSession = false;
         activeMasterPassword = newPw;
         await persistEncryptedVault();
         document.getElementById("setting-current-master-pw").value = "";
         document.getElementById("setting-new-master-pw").value = "";
-        showToast("Master Password & enkripsi vault diperbarui!");
+        showToast("Password & enkripsi vault berhasil diperbarui!");
       }
 
       // Render Statistik
@@ -7856,7 +8022,6 @@
         initFirebaseIfConfigured();
         initAuthGate();
         await tryRestoreUnlockedTabSession();
-        handleIncomingFirebaseEmailLink();
         lucide.createIcons();
       };
     </script>
