@@ -352,12 +352,12 @@
     <div
       id="reset-vault-modal"
       onclick="if (event.target === this) closeResetPasswordModal();"
-      class="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh z-[90] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[84dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl animate-fade-in"
       >
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500">
               <i data-lucide="key-round" class="w-4 h-4"></i>
@@ -1906,12 +1906,12 @@
     <div
       id="about-modal"
       onclick="if (event.target === this) closeAboutModal();"
-      class="fixed inset-0 bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-[65] hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-[65] hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[84dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
       >
-        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
               <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
@@ -1930,7 +1930,7 @@
           </button>
         </div>
 
-        <div class="p-6 space-y-4">
+        <div class="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             <strong class="text-slate-900 dark:text-white">VaultAkun</strong> adalah aplikasi manajemen akun berbasis web yang berjalan secara lokal di browser (<span class="font-mono">localStorage</span>) untuk menyimpan dan mengelola kredensial email, nomor HP, username, password tiap layanan terhubung, kode cadangan (<span class="font-mono">.txt</span>), serta riwayat login terakhir dengan mudah, aman, dan rapi.
           </p>
@@ -2199,13 +2199,13 @@
     <div
       id="settings-modal"
       onclick="if (event.target === this) closeSettingsModal();"
-      class="fixed inset-0 bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-[55] hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-[55] hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg max-h-[84dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
       >
         <div
-          class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
+          class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
         >
           <div class="flex items-center gap-2">
             <i data-lucide="settings" class="w-4 h-4 text-indigo-500"></i>
@@ -2221,7 +2221,7 @@
           </button>
         </div>
 
-        <div class="p-5 space-y-3 max-h-[78vh] overflow-y-auto">
+        <div class="p-4 sm:p-5 space-y-3 flex-1 min-h-0 overflow-y-auto">
           <!-- Grup 1: Akses Cepat & Autocomplete Media Sosial / Web -->
           <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
             <button
@@ -2603,12 +2603,12 @@
     <div
       id="firebase-config-modal"
       onclick="if (event.target === this) closeFirebaseConfigModal();"
-      class="fixed inset-0 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm z-[85] hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm z-[85] hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[84dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
       >
-        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">
@@ -2624,7 +2624,7 @@
           </button>
         </div>
 
-        <form onsubmit="saveFirebaseConfigForm(event)" class="p-6 space-y-3.5">
+        <form onsubmit="saveFirebaseConfigForm(event)" class="p-5 sm:p-6 space-y-3.5 flex-1 min-h-0 overflow-y-auto">
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
             Tempel object <span class="font-mono text-indigo-500">firebaseConfig</span> (JSON) dari <strong>Firebase Console → Project Settings → Your apps (Web)</strong>. Pastikan <strong>Authentication (Google)</strong> &amp; <strong>Firestore Database</strong> aktif.
           </p>
@@ -2672,12 +2672,12 @@
     <div
       id="bulk-import-modal"
       onclick="if (event.target === this) closeBulkImportModal();"
-      class="fixed inset-0 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm z-[65] hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm z-[65] hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[84dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
       >
-        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i data-lucide="upload" class="w-4 h-4 text-indigo-500"></i>
             <h2 class="text-base font-bold text-slate-900 dark:text-white">
@@ -2693,7 +2693,7 @@
           </button>
         </div>
 
-        <div class="p-6 space-y-4 max-h-[78dvh] overflow-y-auto">
+        <div class="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
           <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3.5 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-800 dark:text-slate-100">Format yang Didukung:</span>
@@ -2777,10 +2777,10 @@
     <div
       id="cloud-backups-modal"
       onclick="if (event.target === this) closeCloudBackupsModal();"
-      class="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh z-[75] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4"
     >
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-in">
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[84dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">
               <i data-lucide="cloud-download" class="w-4 h-4"></i>
@@ -2798,7 +2798,7 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <div id="cloud-backups-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto"></div>
+        <div id="cloud-backups-list" class="p-4 space-y-2.5 flex-1 min-h-0 overflow-y-auto"></div>
       </div>
     </div>
 
@@ -2806,12 +2806,12 @@
     <div
       id="security-health-modal"
       onclick="if (event.target === this) closeSecurityHealthModal();"
-      class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4"
+      class="fixed inset-0 h-dvh z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4"
     >
       <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg max-h-[84dvh] flex flex-col overflow-hidden shadow-2xl animate-fade-in"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg max-h-[84dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl animate-fade-in"
       >
-        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
