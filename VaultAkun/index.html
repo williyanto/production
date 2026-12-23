@@ -6082,65 +6082,26 @@
       }
 
       // Audit Keamanan (Security Health)
-      function computeSimilarityDistance(a, b) {
-        const m = a.length;
-        const n = b.length;
-        if (m === 0) return n;
-        if (n === 0) return m;
-        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-        for (let i = 0; i <= m; i++) dp[i][0] = i;
-        for (let j = 0; j <= n; j++) dp[0][j] = j;
-        for (let i = 1; i <= m; i++) {
-          for (let j = 1; j <= n; j++) {
-            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-            dp[i][j] = Math.min(
-              dp[i - 1][j] + 1,
-              dp[i][j - 1] + 1,
-              dp[i - 1][j - 1] + cost,
-            );
-          }
-        }
-        return dp[m][n];
-      }
-
       function findSimilarOrDuplicateAccounts() {
         const reasonMap = new Map();
-        const normName = (s) =>
-          String(s || "")
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, "");
-        const normEmail = (s) => String(s || "").trim().toLowerCase();
+        const normExact = (s) => String(s || "").trim().toLowerCase();
 
         for (let i = 0; i < accounts.length; i++) {
           for (let j = i + 1; j < accounts.length; j++) {
             const a = accounts[i];
             const b = accounts[j];
-            const eA = normEmail(a.email);
-            const eB = normEmail(b.email);
-            const nA = normName(a.name);
-            const nB = normName(b.name);
-            const localA = eA.includes("@") ? eA.split("@")[0] : "";
-            const localB = eB.includes("@") ? eB.split("@")[0] : "";
+            const eA = normExact(a.email);
+            const eB = normExact(b.email);
+            const nA = normExact(a.name);
+            const nB = normExact(b.name);
 
             let matchReason = "";
-            if (eA && eA === eB) {
-              matchReason = "Email sama";
-            } else if (localA && localA.length >= 4 && localA === localB) {
-              matchReason = "Username email sama";
-            } else if (nA && nB) {
-              if (nA === nB) {
-                matchReason = "Nama akun sama";
-              } else if (
-                Math.min(nA.length, nB.length) >= 4 &&
-                (nA.includes(nB) || nB.includes(nA))
-              ) {
-                matchReason = "Nama akun mirip";
-              } else if (
-                Math.min(nA.length, nB.length) >= 5 &&
-                computeSimilarityDistance(nA, nB) <= 2
-              ) {
-                matchReason = "Nama akun hampir sama";
-              }
+            if (eA && eA === eB && nA && nA === nB) {
+              matchReason = "Nama & Email sama persis";
+            } else if (eA && eA === eB) {
+              matchReason = "Email sama persis";
+            } else if (nA && nA === nB) {
+              matchReason = "Nama akun sama persis";
             }
 
             if (matchReason) {
@@ -6340,7 +6301,7 @@
 
           const html =
             renderGroup(
-              "Akun Sama / Mirip (Dicurigai Duplikat)",
+              "Akun Duplikat (Data Sama Persis)",
               "bg-purple-500/15 text-purple-500",
               health.similarEntries.map((s) => s.acc),
               (acc) => {
