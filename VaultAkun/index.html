@@ -1244,11 +1244,11 @@
     ></div>
     <aside
       id="detail-drawer"
-      class="fixed inset-x-0 bottom-0 sm:inset-0 sm:m-auto w-full sm:w-[calc(100%-2rem)] max-w-xl h-[92vh] sm:h-fit max-h-[92vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden flex-col overflow-hidden"
+      class="fixed inset-x-0 bottom-0 sm:inset-0 sm:m-auto w-full sm:w-[calc(100%-2rem)] max-w-xl h-[84dvh] max-h-[84dvh] sm:h-fit sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 hidden flex-col overflow-hidden"
     >
       <!-- Header Drawer -->
       <div
-        class="px-6 py-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between bg-white/95 dark:bg-slate-900/90 backdrop-blur-md"
+        class="shrink-0 px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between bg-white/95 dark:bg-slate-900/90 backdrop-blur-md"
       >
         <div class="flex items-center gap-3 min-w-0">
           <div class="relative group shrink-0">
@@ -3909,16 +3909,33 @@
         const drawer = document.getElementById("detail-drawer");
         drawer.classList.remove("hidden");
         drawer.classList.add("flex", "animate-fade-in");
+        try {
+          if (!history.state || history.state.vaultDrawer !== id) {
+            history.pushState({ vaultDrawer: id }, "");
+          }
+        } catch {}
         lucide.createIcons();
       }
 
-      function closeDetailDrawer() {
+      function closeDetailDrawer(fromPopState = false) {
         document.getElementById("detail-overlay").classList.add("hidden");
         const drawer = document.getElementById("detail-drawer");
         drawer.classList.add("hidden");
         drawer.classList.remove("flex", "animate-fade-in");
         activeAccountId = null;
+        if (!fromPopState && history.state && history.state.vaultDrawer) {
+          try {
+            history.back();
+          } catch {}
+        }
       }
+
+      window.addEventListener("popstate", () => {
+        const drawer = document.getElementById("detail-drawer");
+        if (drawer && !drawer.classList.contains("hidden")) {
+          closeDetailDrawer(true);
+        }
+      });
 
       function updatePasswordDisplay(pw) {
         const el = document.getElementById("drawer-password");
