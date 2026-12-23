@@ -4611,39 +4611,6 @@
             .signInWithEmailAndPassword(email, pw);
           firebaseUser = cred.user;
           updateFirebaseUI();
-          if (!firebaseUser.emailVerified && !isEmailLocallyVerified(email)) {
-            const otp = generate5DigitCode();
-            try {
-              await send5DigitCodeViaEmailJS(
-                email,
-                firebaseUser.displayName || email.split("@")[0],
-                otp,
-              );
-              const { salt, hash } = await createSaltedOtpHash(otp);
-              sessionStorage.setItem(
-                REG_OTP_SESSION_KEY,
-                JSON.stringify({
-                  mode: "login",
-                  email,
-                  name: firebaseUser.displayName || "",
-                  password: pw,
-                  salt,
-                  codeHash: hash,
-                  expiresAt: Date.now() + 5 * 60 * 1000,
-                  attempts: 0,
-                }),
-              );
-              showEmailVerificationStep(email);
-              showToast(`Kode 5 digit dikirim ke ${email}`);
-            } catch (mailErr) {
-              showAuthError(
-                mailErr && mailErr.message === "EMAILJS_NOT_CONFIGURED"
-                  ? "EmailJS belum dikonfigurasi pada DEFAULT_EMAILJS_CONFIG di index.html."
-                  : "Gagal mengirim kode verifikasi 5 digit ke email.",
-              );
-            }
-            return;
-          }
           localStorage.removeItem(AUTH_FAIL_KEY);
           await unlockWithGoogleCloudOrInit(firebaseUser);
         } catch (err) {
