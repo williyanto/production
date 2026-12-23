@@ -214,12 +214,52 @@
             </div>
           </div>
 
-          <!-- Form Login / Setup Master Password -->
-          <div class="p-7 space-y-4">
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <!-- Form Login / Daftar Akun -->
+          <div class="p-6 sm:p-7 space-y-4">
+            <!-- Switcher Tab Masuk / Daftar -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                id="auth-tab-login"
+                onclick="switchAuthMode('login')"
+                class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                id="auth-tab-register"
+                onclick="switchAuthMode('register')"
+                class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+              >
+                Daftar Baru
+              </button>
+            </div>
+
+            <!-- Form Masuk (Email & Password atau Vault Lokal) -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
               <div>
-                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Master Password
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Email Akun <span id="auth-email-optional-hint" class="hidden text-[10px] text-slate-400 font-normal">(kosongkan jika pakai Master Password lokal)</span>
+                </label>
+                <div class="relative">
+                  <i
+                    data-lucide="mail"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="email"
+                    id="auth-email-input"
+                    autocomplete="email"
+                    placeholder="nama@email.com"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Password
                 </label>
                 <div class="relative">
                   <i
@@ -231,8 +271,7 @@
                     id="auth-password-input"
                     required
                     autocomplete="current-password"
-                    oninput="updateAuthStrength()"
-                    placeholder="Masukkan Master Password..."
+                    placeholder="Masukkan Password..."
                     class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40"
                   />
                   <button
@@ -245,10 +284,90 @@
                 </div>
               </div>
 
-              <!-- Konfirmasi Password (Hanya saat setup pertama kali) -->
-              <div id="auth-confirm-wrap" class="hidden space-y-2">
+              <button
+                type="submit"
+                id="auth-submit-btn"
+                class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <i data-lucide="unlock" class="w-4 h-4"></i>
+                <span id="auth-submit-label">Masuk ke VaultAkun</span>
+              </button>
+            </form>
+
+            <!-- Form Daftar Baru (Nama, Email, Password + Verifikasi Email) -->
+            <form id="auth-register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Nama Lengkap *
+                </label>
+                <div class="relative">
+                  <i
+                    data-lucide="user"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="text"
+                    id="auth-reg-name"
+                    required
+                    autocomplete="name"
+                    placeholder="Contoh: Williyanto Adi"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Email Aktif *
+                </label>
+                <div class="relative">
+                  <i
+                    data-lucide="mail"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="email"
+                    id="auth-reg-email"
+                    required
+                    autocomplete="email"
+                    placeholder="nama@email.com"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Password (min. 8 karakter) *
+                </label>
+                <div class="relative">
+                  <i
+                    data-lucide="lock"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="password"
+                    id="auth-reg-password"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    oninput="updateAuthStrength()"
+                    placeholder="Buat password kuat..."
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    onclick="toggleAuthPwVisibility('auth-reg-password', this)"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="auth-confirm-wrap" class="space-y-2">
                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Konfirmasi Master Password
+                  Konfirmasi Password *
                 </label>
                 <div class="relative">
                   <i
@@ -258,8 +377,10 @@
                   <input
                     type="password"
                     id="auth-password-confirm"
+                    required
+                    minlength="8"
                     autocomplete="new-password"
-                    placeholder="Ulangi Master Password..."
+                    placeholder="Ulangi Password..."
                     class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
@@ -273,17 +394,46 @@
                 </div>
               </div>
 
-              <p id="auth-error-msg" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
-
               <button
                 type="submit"
-                id="auth-submit-btn"
+                id="auth-register-btn"
                 class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <i data-lucide="unlock" class="w-4 h-4"></i>
-                <span id="auth-submit-label">Buka VaultAkun</span>
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Daftar &amp; Kirim Verifikasi Email</span>
               </button>
             </form>
+
+            <!-- Panel Verifikasi Email setelah Daftar / Login belum terverifikasi -->
+            <div id="auth-verify-email-box" class="hidden rounded-2xl bg-indigo-500/10 border border-indigo-500/25 p-4 space-y-3">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="mail-check" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i>
+                <div class="space-y-1">
+                  <p class="text-xs font-bold text-slate-900 dark:text-white">Verifikasi Email Diperlukan</p>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Tautan verifikasi telah dikirim ke <strong id="auth-verify-target-email"></strong>. Buka inbox/spam email Anda dan klik tautannya, lalu tekan tombol di bawah.
+                  </p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onclick="checkEmailVerifiedAndEnter()"
+                  class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Sudah Verifikasi → Masuk
+                </button>
+                <button
+                  type="button"
+                  onclick="resendRegisterVerificationEmail()"
+                  class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                >
+                  Kirim Ulang Email
+                </button>
+              </div>
+            </div>
+
+            <p id="auth-error-msg" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
 
             <!-- Divider -->
             <div class="relative flex items-center py-1">
@@ -854,6 +1004,15 @@
             </button>
           </div>
         </header>
+
+        <!-- Sapaan Pengguna di Halaman Utama -->
+        <div id="user-greeting-banner" class="hidden mb-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500/10 via-blue-500/10 to-emerald-500/10 border border-indigo-500/20 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">👋</span>
+            <p id="user-greeting-text" class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate"></p>
+          </div>
+          <span id="user-greeting-email" class="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate"></span>
+        </div>
 
         <!-- Ringkasan Statistik (Ringkas & Responsif Mobile) -->
         <section class="grid grid-cols-3 gap-2 sm:gap-2.5 mb-2.5">
