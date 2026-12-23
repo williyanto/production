@@ -3364,10 +3364,6 @@
         if (resetWrap) {
           resetWrap.classList.toggle("hidden", !hasEncrypted);
         }
-        const optHint = document.getElementById("auth-email-optional-hint");
-        if (optHint) {
-          optHint.classList.toggle("hidden", !hasEncrypted);
-        }
         const pwInput = document.getElementById("auth-password-input");
         if (pwInput) pwInput.value = "";
         const regPwInput = document.getElementById("auth-reg-password");
@@ -7500,27 +7496,7 @@
         if (headerLabel) {
           headerLabel.textContent = firebaseUser
             ? firebaseUser.displayName || firebaseUser.email || "Firebase Aktif"
-            : "Sync Google";
-        }
-
-        const authStatus = document.getElementById("auth-google-status");
-        if (authStatus) {
-          if (firebaseUser) {
-            authStatus.classList.remove("hidden");
-            document.getElementById("auth-google-name").textContent =
-              firebaseUser.displayName || "Akun Google Terhubung";
-            document.getElementById("auth-google-email").textContent =
-              firebaseUser.email || "";
-            const av = document.getElementById("auth-google-avatar");
-            if (av && firebaseUser.photoURL) {
-              av.src = firebaseUser.photoURL;
-              av.classList.remove("hidden");
-            } else if (av) {
-              av.classList.add("hidden");
-            }
-          } else {
-            authStatus.classList.add("hidden");
-          }
+            : "Sync Cloud";
         }
 
         const settingStatus = document.getElementById("setting-firebase-status");
