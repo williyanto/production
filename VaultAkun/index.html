@@ -5353,6 +5353,7 @@
           overlay.classList.add("flex");
         }
         lucide.createIcons();
+        startPinCooldownUi();
         setTimeout(() => inp?.focus(), 60);
       }
 
@@ -5368,9 +5369,78 @@
         setTimeout(() => document.getElementById("setting-pin-input")?.focus(), 100);
       }
 
+      const PIN_FAIL_KEY = "vaultakun_pin_fails_v1";
+      const PIN_LOCK_DELAYS_SEC = [30, 60, 600, 3600]; // 30 dtk, 1 mnt, 10 mnt, 1 jam
       let isCheckingPinUnlock = false;
+      let pinCooldownTimer = null;
+
+      function getPinFailState() {
+        try {
+          return JSON.parse(localStorage.getItem(PIN_FAIL_KEY) || "{}") || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function formatPinCountdown(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) {
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        }
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      function startPinCooldownUi() {
+        if (pinCooldownTimer) {
+          clearInterval(pinCooldownTimer);
+          pinCooldownTimer = null;
+        }
+        const inp = document.getElementById("pin-unlock-input");
+        const err = document.getElementById("pin-unlock-error");
+        const submitBtn = document.querySelector("#pin-lock-overlay button[type='submit']");
+
+        const tick = () => {
+          const fail = getPinFailState();
+          const leftMs = (fail.lockedUntil || 0) - Date.now();
+          if (leftMs <= 0) {
+            if (pinCooldownTimer) {
+              clearInterval(pinCooldownTimer);
+              pinCooldownTimer = null;
+            }
+            if (inp) {
+              inp.disabled = false;
+              inp.focus();
+            }
+            if (submitBtn) submitBtn.disabled = false;
+            if (err) err.classList.add("hidden");
+            return false;
+          }
+          if (inp) {
+            inp.disabled = true;
+            inp.value = "";
+          }
+          if (submitBtn) submitBtn.disabled = true;
+          if (err) {
+            err.textContent = `Terlalu banyak percobaan salah. Coba lagi dalam ${formatPinCountdown(leftMs / 1000)}`;
+            err.classList.remove("hidden");
+          }
+          return true;
+        };
+
+        if (tick()) {
+          pinCooldownTimer = setInterval(tick, 1000);
+        }
+      }
 
       async function handlePinUnlockInput(val) {
+        const fail = getPinFailState();
+        if (fail.lockedUntil && Date.now() < fail.lockedUntil) {
+          startPinCooldownUi();
+          return;
+        }
         const clean = String(val || "").replace(/\D/g, "").slice(0, 6);
         const inp = document.getElementById("pin-unlock-input");
         if (inp && inp.value !== clean) inp.value = clean;
@@ -5389,6 +5459,11 @@
 
       async function verifyAndUnlockWithPin(entered) {
         if (isCheckingPinUnlock) return;
+        const fail = getPinFailState();
+        if (fail.lockedUntil && Date.now() < fail.lockedUntil) {
+          startPinCooldownUi();
+          return;
+        }
         isCheckingPinUnlock = true;
         try {
           const inp = document.getElementById("pin-unlock-input");
@@ -5398,15 +5473,36 @@
             stored = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "null");
           } catch {}
           if (!stored || !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))) {
-            if (err) {
-              err.textContent = "PIN salah. Coba lagi.";
-              err.classList.remove("hidden");
+            const count = (fail.count || 0) + 1;
+            let stage = fail.stage || 0;
+            let lockedUntil = 0;
+
+            if (stage === 0 && count < 3) {
+              if (err) {
+                err.textContent = `PIN salah (percobaan ${count}/3).`;
+                err.classList.remove("hidden");
+              }
+              localStorage.setItem(PIN_FAIL_KEY, JSON.stringify({ count, stage, lockedUntil: 0 }));
+            } else {
+              const delayIdx = Math.min(stage, PIN_LOCK_DELAYS_SEC.length - 1);
+              const delaySec = PIN_LOCK_DELAYS_SEC[delayIdx];
+              stage = stage + 1;
+              lockedUntil = Date.now() + delaySec * 1000;
+              localStorage.setItem(PIN_FAIL_KEY, JSON.stringify({ count, stage, lockedUntil }));
+              startPinCooldownUi();
             }
+
             if (inp) {
               inp.value = "";
-              inp.focus();
+              if (!lockedUntil) inp.focus();
             }
             return;
+          }
+
+          localStorage.removeItem(PIN_FAIL_KEY);
+          if (pinCooldownTimer) {
+            clearInterval(pinCooldownTimer);
+            pinCooldownTimer = null;
           }
           isPinLocked = false;
           const overlay = document.getElementById("pin-lock-overlay");
@@ -5422,6 +5518,10 @@
       }
 
       function logoutFromPinLock() {
+        if (pinCooldownTimer) {
+          clearInterval(pinCooldownTimer);
+          pinCooldownTimer = null;
+        }
         isPinLocked = false;
         const overlay = document.getElementById("pin-lock-overlay");
         if (overlay) {
