@@ -178,27 +178,27 @@
     >
       <div class="w-full max-w-md max-h-full flex flex-col justify-center">
         <div
-          class="bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-fade-in"
+          class="bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95dvh] animate-fade-in"
         >
           <!-- Header Login -->
           <div
-            class="shrink-0 px-5 sm:px-6 pt-4 pb-3.5 text-center border-b border-slate-100 dark:border-slate-800/80 relative"
+            class="shrink-0 px-5 sm:px-6 pt-3.5 pb-2.5 text-center border-b border-slate-100 dark:border-slate-800/80 relative"
           >
             <button
               type="button"
               onclick="toggleTheme()"
               title="Beralih Mode Terang / Gelap"
-              class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              class="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <i data-lucide="sun-moon" class="w-4 h-4"></i>
             </button>
             <div
-              class="w-11 h-11 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-2"
+              class="w-10 h-10 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-1.5"
             >
-              <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+              <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
             </div>
             <h1
-              class="text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+              class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white"
             >
               VaultAkun
             </h1>
@@ -209,7 +209,7 @@
               Masukkan Master Password untuk membuka brankas akun
             </p>
             <div
-              class="flex flex-wrap items-center justify-center gap-1.5 mt-2"
+              class="flex flex-wrap items-center justify-center gap-1.5 mt-1.5"
             >
               <span
                 class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
@@ -230,7 +230,7 @@
           </div>
 
           <!-- Form Login / Daftar Akun -->
-          <div class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 min-h-0">
+          <div class="p-4 sm:p-5 space-y-2.5 overflow-hidden">
             <!-- Switcher Tab Masuk / Daftar -->
             <div
               class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
@@ -326,11 +326,11 @@
             <form
               id="auth-register-form"
               onsubmit="handleRegisterSubmit(event)"
-              class="hidden space-y-3"
+              class="hidden space-y-2"
             >
               <div>
                 <label
-                  class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5"
                 >
                   Nama Lengkap *
                 </label>
@@ -345,14 +345,14 @@
                     required
                     autocomplete="name"
                     placeholder="Contoh: Williyanto Adi"
-                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
 
               <div>
                 <label
-                  class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5"
                 >
                   Email Aktif *
                 </label>
@@ -367,14 +367,14 @@
                     required
                     autocomplete="email"
                     placeholder="nama@email.com"
-                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
 
               <div>
                 <label
-                  class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
+                  class="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-0.5"
                 >
                   Password (min. 8 karakter) *
                 </label>
@@ -391,7 +391,7 @@
                     autocomplete="new-password"
                     oninput="updateAuthStrength()"
                     placeholder="Buat password kuat..."
-                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-10 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
                   <button
                     type="button"
@@ -403,9 +403,9 @@
                 </div>
               </div>
 
-              <div id="auth-confirm-wrap" class="space-y-2">
+              <div id="auth-confirm-wrap" class="space-y-1">
                 <label
-                  class="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  class="block text-[11px] font-medium text-slate-700 dark:text-slate-300"
                 >
                   Konfirmasi Password *
                 </label>
@@ -421,12 +421,12 @@
                     minlength="8"
                     autocomplete="new-password"
                     placeholder="Ulangi Password..."
-                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
-                <div class="space-y-1">
+                <div class="space-y-0.5">
                   <div
-                    class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+                    class="h-1 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
                   >
                     <div
                       id="auth-strength-bar"
@@ -435,7 +435,7 @@
                   </div>
                   <p
                     id="auth-strength-label"
-                    class="text-[11px] text-slate-500 dark:text-slate-400"
+                    class="text-[10px] text-slate-500 dark:text-slate-400"
                   >
                     Minimal 8 karakter (kombinasi huruf besar, angka &amp;
                     simbol disarankan)
@@ -446,7 +446,7 @@
               <button
                 type="submit"
                 id="auth-register-btn"
-                class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+                class="w-full py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
                 <span>Daftar</span>
