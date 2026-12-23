@@ -5281,7 +5281,7 @@
 
       function resetAutoLockTimer() {
         if (autoLockTimer) clearTimeout(autoLockTimer);
-        if (!isVaultUnlocked) return;
+        if (!isVaultUnlocked || (typeof isPinLocked !== "undefined" && isPinLocked)) return;
         const mins = getAutoLockMinutes();
         if (mins <= 0) return;
         autoLockTimer = setTimeout(
