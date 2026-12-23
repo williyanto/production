@@ -7597,6 +7597,9 @@
         if (mLogoutBtn) {
           mLogoutBtn.classList.toggle("hidden", !firebaseUser);
         }
+        if (isVaultUnlocked && typeof updateUserGreetingBanner === "function") {
+          updateUserGreetingBanner();
+        }
       }
 
       function handleHeaderGoogleSyncClick() {
