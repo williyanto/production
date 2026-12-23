@@ -4313,9 +4313,9 @@
       }
 
       async function send5DigitCodeViaEmailJS(toEmail, toName, otpCode) {
-        const { serviceId, templateId, publicKey } = service_hjbxtxn;
+        const { serviceId, templateId, publicKey } = DEFAULT_EMAILJS_CONFIG;
         if (!serviceId || !templateId || !publicKey) {
-          throw new Error("EMAILJS_NOT_CONFIGURD");
+          throw new Error("EMAILJS_NOT_CONFIGURED");
         }
         const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
           method: "POST",
