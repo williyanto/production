@@ -3351,34 +3351,56 @@
         if (typeof scheduleAutoSyncToFirebase === "function") scheduleAutoSyncToFirebase();
       }
 
+      function switchAuthMode(mode) {
+        const isReg = mode === "register";
+        const loginForm = document.getElementById("auth-form");
+        const regForm = document.getElementById("auth-register-form");
+        const verifyBox = document.getElementById("auth-verify-email-box");
+        const tabLogin = document.getElementById("auth-tab-login");
+        const tabReg = document.getElementById("auth-tab-register");
+        const errEl = document.getElementById("auth-error-msg");
+        const subtitle = document.getElementById("auth-subtitle");
+
+        if (errEl) errEl.classList.add("hidden");
+        if (verifyBox) verifyBox.classList.add("hidden");
+        if (loginForm) loginForm.classList.toggle("hidden", isReg);
+        if (regForm) regForm.classList.toggle("hidden", !isReg);
+
+        if (tabLogin && tabReg) {
+          tabLogin.className = !isReg
+            ? "py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+            : "py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+          tabReg.className = isReg
+            ? "py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+            : "py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+        }
+        if (subtitle) {
+          subtitle.textContent = isReg
+            ? "Daftar akun baru dengan email & verifikasi untuk sinkronisasi Cloud"
+            : "Masuk dengan Email & Password, Google, atau Master Password lokal";
+        }
+      }
+
       function initAuthGate() {
         const hasEncrypted = Boolean(localStorage.getItem(ENCRYPTED_STORAGE_KEY));
-        const subtitle = document.getElementById("auth-subtitle");
-        const confirmWrap = document.getElementById("auth-confirm-wrap");
-        const submitLabel = document.getElementById("auth-submit-label");
-        const pwInput = document.getElementById("auth-password-input");
         const errEl = document.getElementById("auth-error-msg");
         if (errEl) errEl.classList.add("hidden");
         const resetWrap = document.getElementById("auth-reset-wrap");
         if (resetWrap) {
-          if (hasEncrypted) resetWrap.classList.remove("hidden");
-          else resetWrap.classList.add("hidden");
+          resetWrap.classList.toggle("hidden", !hasEncrypted);
         }
+        const optHint = document.getElementById("auth-email-optional-hint");
+        if (optHint) {
+          optHint.classList.toggle("hidden", !hasEncrypted);
+        }
+        const pwInput = document.getElementById("auth-password-input");
         if (pwInput) pwInput.value = "";
+        const regPwInput = document.getElementById("auth-reg-password");
+        if (regPwInput) regPwInput.value = "";
         const confirmInput = document.getElementById("auth-password-confirm");
         if (confirmInput) confirmInput.value = "";
 
-        if (hasEncrypted) {
-          subtitle.textContent =
-            "Masukkan Master Password untuk mendekripsi & membuka VaultAkun";
-          confirmWrap.classList.add("hidden");
-          submitLabel.textContent = "Buka VaultAkun";
-        } else {
-          subtitle.textContent =
-            "Buat Master Password baru untuk mengenkripsi brankas akun Anda (AES-256-GCM)";
-          confirmWrap.classList.remove("hidden");
-          submitLabel.textContent = "Buat & Enkripsi Vault";
-        }
+        switchAuthMode("login");
         lucide.createIcons();
       }
 
@@ -3645,11 +3667,11 @@
       }
 
       function updateAuthStrength() {
-        const confirmWrap = document.getElementById("auth-confirm-wrap");
-        if (!confirmWrap || confirmWrap.classList.contains("hidden")) return;
-        const pw = document.getElementById("auth-password-input").value;
+        const pwInput = document.getElementById("auth-reg-password");
         const bar = document.getElementById("auth-strength-bar");
         const label = document.getElementById("auth-strength-label");
+        if (!pwInput || !bar || !label) return;
+        const pw = pwInput.value;
         let score = 0;
         if (pw.length >= 8) score++;
         if (pw.length >= 12) score++;
@@ -3690,11 +3712,6 @@
         e.preventDefault();
         const errEl = document.getElementById("auth-error-msg");
         if (errEl) errEl.classList.add("hidden");
-        const resetWrap = document.getElementById("auth-reset-wrap");
-        if (resetWrap) {
-          if (hasEncrypted) resetWrap.classList.remove("hidden");
-          else resetWrap.classList.add("hidden");
-        }
 
         const failState = getAuthFailState();
         if (failState.lockedUntil && Date.now() < failState.lockedUntil) {
@@ -3703,37 +3720,49 @@
           return;
         }
 
-        const pw = document.getElementById("auth-password-input").value;
+        const email = (document.getElementById("auth-email-input")?.value || "").trim();
+        const pw = document.getElementById("auth-password-input")?.value || "";
         const encryptedRaw = localStorage.getItem(ENCRYPTED_STORAGE_KEY);
 
+        // Jalur 1: Login dengan Email & Password (Firebase Auth)
+        if (email) {
+          if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
+            showAuthError("Firebase belum siap atau periksa koneksi internet Anda.");
+            return;
+          }
+          const btn = document.getElementById("auth-submit-btn");
+          if (btn) btn.disabled = true;
+          try {
+            const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
+            firebaseUser = cred.user;
+            updateFirebaseUI();
+            if (!firebaseUser.emailVerified) {
+              showEmailVerificationStep(firebaseUser.email || email);
+              return;
+            }
+            localStorage.removeItem(AUTH_FAIL_KEY);
+            await unlockWithGoogleCloudOrInit(firebaseUser);
+          } catch (err) {
+            console.error("Email login error:", err);
+            const code = err && err.code ? err.code : "";
+            if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+              showAuthError("Email atau password salah. Pastikan akun sudah terdaftar.");
+            } else if (code === "auth/operation-not-allowed") {
+              showAuthError("Login Email/Password belum diaktifkan di Firebase Console (Sign-in method).");
+            } else if (code === "auth/too-many-requests") {
+              showAuthError("Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba lagi.");
+            } else {
+              showAuthError(`Gagal masuk (${code || "periksa koneksi internet"}).`);
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+          return;
+        }
+
+        // Jalur 2: Buka Vault Lokal dengan Master Password (jika email dikosongkan)
         if (!encryptedRaw) {
-          const confirmPw = document.getElementById("auth-password-confirm").value;
-          if (pw.length < 8) {
-            showAuthError("Master Password minimal 8 karakter demi keamanan.");
-            return;
-          }
-          if (pw !== confirmPw) {
-            showAuthError("Konfirmasi Master Password tidak cocok.");
-            return;
-          }
-
-          // Migrasi data lama jika ada, atau mulai dengan vault kosong
-          let initialAccounts = [];
-          const legacyRaw = localStorage.getItem(STORAGE_KEY);
-          if (legacyRaw) {
-            try {
-              const parsedLegacy = JSON.parse(legacyRaw);
-              if (Array.isArray(parsedLegacy)) initialAccounts = parsedLegacy;
-            } catch {}
-          }
-
-          activeMasterPassword = pw;
-          accounts = initialAccounts;
-          isVaultUnlocked = true;
-          await persistEncryptedVault();
-          localStorage.removeItem(AUTH_FAIL_KEY);
-          enterUnlockedApp();
-          showToast("Vault berhasil dienkripsi dengan AES-256-GCM!");
+          showAuthError("Masukkan Email & Password Anda, atau daftar akun baru terlebih dahulu.");
           return;
         }
 
@@ -3749,7 +3778,7 @@
           isVaultUnlocked = true;
           localStorage.removeItem(AUTH_FAIL_KEY);
           enterUnlockedApp();
-          showToast("Vault berhasil dibuka!");
+          showToast("Vault lokal berhasil dibuka!");
         } catch {
           const count = (failState.count || 0) + 1;
           let lockedUntil = 0;
@@ -3764,6 +3793,144 @@
         }
       }
 
+      async function handleRegisterSubmit(e) {
+        e.preventDefault();
+        const errEl = document.getElementById("auth-error-msg");
+        if (errEl) errEl.classList.add("hidden");
+
+        const name = (document.getElementById("auth-reg-name")?.value || "").trim();
+        const email = (document.getElementById("auth-reg-email")?.value || "").trim();
+        const pw = document.getElementById("auth-reg-password")?.value || "";
+        const confirmPw = document.getElementById("auth-password-confirm")?.value || "";
+
+        if (!name) {
+          showAuthError("Nama lengkap wajib diisi.");
+          return;
+        }
+        if (pw.length < 8) {
+          showAuthError("Password minimal 8 karakter demi keamanan.");
+          return;
+        }
+        if (pw !== confirmPw) {
+          showAuthError("Konfirmasi password tidak cocok.");
+          return;
+        }
+        if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
+          showAuthError("Firebase belum siap atau periksa koneksi internet Anda.");
+          return;
+        }
+
+        const btn = document.getElementById("auth-register-btn");
+        if (btn) btn.disabled = true;
+        try {
+          const cred = await firebase.auth().createUserWithEmailAndPassword(email, pw);
+          firebaseUser = cred.user;
+          if (name) {
+            await firebaseUser.updateProfile({ displayName: name });
+          }
+          await firebaseUser.sendEmailVerification();
+          updateFirebaseUI();
+          showEmailVerificationStep(email);
+          showToast(`Email verifikasi dikirim ke ${email}!`);
+        } catch (err) {
+          console.error("Register error:", err);
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/email-already-in-use") {
+            showAuthError("Email ini sudah terdaftar. Silakan masuk melalui tab Masuk.");
+          } else if (code === "auth/operation-not-allowed") {
+            showAuthError("Pendaftaran Email/Password belum diaktifkan di Firebase Console.");
+          } else if (code === "auth/invalid-email") {
+            showAuthError("Format alamat email tidak valid.");
+          } else {
+            showAuthError(`Gagal mendaftar (${code || "periksa koneksi internet"}).`);
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function showEmailVerificationStep(email) {
+        document.getElementById("auth-form")?.classList.add("hidden");
+        document.getElementById("auth-register-form")?.classList.add("hidden");
+        const box = document.getElementById("auth-verify-email-box");
+        const targetEl = document.getElementById("auth-verify-target-email");
+        if (targetEl) targetEl.textContent = email;
+        if (box) box.classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      async function checkEmailVerifiedAndEnter() {
+        const errEl = document.getElementById("auth-error-msg");
+        if (errEl) errEl.classList.add("hidden");
+        const user = firebase.auth().currentUser || firebaseUser;
+        if (!user) {
+          showAuthError("Sesi pendaftaran tidak ditemukan. Silakan masuk kembali.");
+          switchAuthMode("login");
+          return;
+        }
+        try {
+          await user.reload();
+          firebaseUser = firebase.auth().currentUser;
+          if (!firebaseUser || !firebaseUser.emailVerified) {
+            showAuthError("Email belum terverifikasi. Buka inbox/spam email Anda dan klik tautannya terlebih dahulu.");
+            return;
+          }
+          updateFirebaseUI();
+          await unlockWithGoogleCloudOrInit(firebaseUser);
+        } catch (err) {
+          showAuthError(`Gagal memeriksa status verifikasi (${err?.code || "coba lagi"}).`);
+        }
+      }
+
+      async function resendRegisterVerificationEmail() {
+        const errEl = document.getElementById("auth-error-msg");
+        if (errEl) errEl.classList.add("hidden");
+        const user = firebase.auth().currentUser || firebaseUser;
+        if (!user) {
+          showAuthError("Silakan login atau daftar ulang terlebih dahulu.");
+          return;
+        }
+        try {
+          await user.sendEmailVerification();
+          showToast("Email verifikasi dikirim ulang! Cek inbox atau folder Spam.");
+        } catch (err) {
+          showAuthError(
+            err && err.code === "auth/too-many-requests"
+              ? "Tunggu sebentar sebelum mengirim ulang email verifikasi."
+              : `Gagal mengirim ulang email (${err?.code || "error"}).`,
+          );
+        }
+      }
+
+      function updateUserGreetingBanner() {
+        const banner = document.getElementById("user-greeting-banner");
+        const textEl = document.getElementById("user-greeting-text");
+        const emailEl = document.getElementById("user-greeting-email");
+        if (!banner || !textEl) return;
+
+        const hour = new Date().getHours();
+        const timeGreeting =
+          hour < 11
+            ? "Selamat Pagi"
+            : hour < 15
+              ? "Selamat Siang"
+              : hour < 18
+                ? "Selamat Sore"
+                : "Selamat Malam";
+
+        if (firebaseUser) {
+          const displayName =
+            firebaseUser.displayName ||
+            (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Pengguna");
+          textEl.textContent = `${timeGreeting}, ${displayName}! Selamat datang di VaultAkun.`;
+          if (emailEl) emailEl.textContent = firebaseUser.email || "";
+        } else {
+          textEl.textContent = `${timeGreeting}! Anda masuk menggunakan Vault Lokal.`;
+          if (emailEl) emailEl.textContent = "Mode Offline (AES-256-GCM)";
+        }
+        banner.classList.remove("hidden");
+      }
+
       const TAB_SESSION_KEY = "vaultakun_tab_session_v1";
 
       function enterUnlockedApp() {
@@ -3776,6 +3943,7 @@
         const shell = document.getElementById("app-shell");
         shell.classList.remove("hidden");
         shell.classList.add("flex");
+        updateUserGreetingBanner();
         populateCategorySelects();
         renderStats();
         renderFilterTabs();
