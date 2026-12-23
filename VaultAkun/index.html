@@ -931,35 +931,43 @@
             </p>
             <button
               type="button"
-              onclick="
-                closeMobileNav();
-                exportToPDF();
-              "
-              class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+              onclick="toggleMobileExportSubmenu()"
+              class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
             >
-              <span
-                class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center"
+              <span class="flex items-center gap-2.5">
+                <span
+                  class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </span>
+                <span>Ekspor</span>
+              </span>
+              <i id="mobile-export-chevron" data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"></i>
+            </button>
+            <div id="mobile-export-submenu" class="hidden pl-4 space-y-1">
+              <button
+                type="button"
+                onclick="
+                  closeMobileNav();
+                  exportToPDF();
+                "
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
               >
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              </span>
-              <span>Ekspor PDF</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="
-                closeMobileNav();
-                exportToExcel();
-              "
-              class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
-            >
-              <span
-                class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center"
+                <span>Ekspor ke PDF</span>
+              </button>
+              <button
+                type="button"
+                onclick="
+                  closeMobileNav();
+                  exportToExcel();
+                "
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors cursor-pointer"
               >
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              </span>
-              <span>Ekspor Excel</span>
-            </button>
+                <span>Ekspor ke Excel</span>
+              </button>
+            </div>
           </div>
 
           <div class="space-y-1">
@@ -1161,22 +1169,39 @@
                   >0</span
                 >
               </button>
-              <button
-                onclick="exportToPDF()"
-                title="Ekspor ke PDF (.pdf)"
-                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900/80 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-slate-200 dark:border-slate-800 hover:border-rose-200 dark:hover:border-rose-500/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
-              >
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">Ekspor PDF</span>
-              </button>
-              <button
-                onclick="exportToExcel()"
-                title="Ekspor ke Excel (.xlsx)"
-                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900/80 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-200 dark:hover:border-emerald-500/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
-              >
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">Ekspor Excel</span>
-              </button>
+              <div id="header-export-wrap" class="relative">
+                <button
+                  type="button"
+                  onclick="toggleExportMenu(event)"
+                  title="Ekspor Data Akun"
+                  class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-500/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Ekspor</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                </button>
+                <div
+                  id="header-export-menu"
+                  class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1 z-50"
+                >
+                  <button
+                    type="button"
+                    onclick="closeExportMenu(); exportToPDF()"
+                    class="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Ekspor ke PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="closeExportMenu(); exportToExcel()"
+                    class="w-full px-3 py-2 text-left text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Ekspor ke Excel</span>
+                  </button>
+                </div>
+              </div>
               <button
                 id="header-google-sync-btn"
                 onclick="handleHeaderGoogleSyncClick()"
@@ -7471,6 +7496,32 @@
           return (acc.backupCodes || []).join(" | ") || "-";
         return "-";
       }
+
+      function toggleExportMenu(e) {
+        if (e) e.stopPropagation();
+        const menu = document.getElementById("header-export-menu");
+        if (!menu) return;
+        menu.classList.toggle("hidden");
+      }
+
+      function closeExportMenu() {
+        document.getElementById("header-export-menu")?.classList.add("hidden");
+      }
+
+      function toggleMobileExportSubmenu() {
+        const sub = document.getElementById("mobile-export-submenu");
+        const chev = document.getElementById("mobile-export-chevron");
+        if (!sub) return;
+        const hidden = sub.classList.toggle("hidden");
+        if (chev) chev.classList.toggle("rotate-90", !hidden);
+      }
+
+      document.addEventListener("click", (e) => {
+        const wrap = document.getElementById("header-export-wrap");
+        if (wrap && !wrap.contains(e.target)) {
+          closeExportMenu();
+        }
+      });
 
       function exportToExcel(overrideList = null) {
         if (typeof XLSX === "undefined") {
