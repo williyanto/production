@@ -236,11 +236,11 @@
               </button>
             </div>
 
-            <!-- Form Masuk (Email & Password atau Vault Lokal) -->
+            <!-- Form Masuk (Email & Password) -->
             <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
               <div>
                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Email Akun <span id="auth-email-optional-hint" class="hidden text-[10px] text-slate-400 font-normal">(kosongkan jika pakai Master Password lokal)</span>
+                  Email *
                 </label>
                 <div class="relative">
                   <i
@@ -250,6 +250,7 @@
                   <input
                     type="email"
                     id="auth-email-input"
+                    required
                     autocomplete="email"
                     placeholder="nama@email.com"
                     class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/40"
@@ -259,7 +260,7 @@
 
               <div>
                 <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Password
+                  Password *
                 </label>
                 <div class="relative">
                   <i
@@ -289,8 +290,8 @@
                 id="auth-submit-btn"
                 class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <i data-lucide="unlock" class="w-4 h-4"></i>
-                <span id="auth-submit-label">Masuk ke VaultAkun</span>
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                <span id="auth-submit-label">Masuk</span>
               </button>
             </form>
 
@@ -400,7 +401,7 @@
                 class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
-                <span>Daftar &amp; Kirim Verifikasi Email</span>
+                <span>Daftar</span>
               </button>
             </form>
 
@@ -409,9 +410,9 @@
               <div class="flex items-start gap-2.5">
                 <i data-lucide="mail-check" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i>
                 <div class="space-y-1">
-                  <p class="text-xs font-bold text-slate-900 dark:text-white">Verifikasi Email Diperlukan</p>
+                  <p class="text-xs font-bold text-slate-900 dark:text-white">Silahkan Cek email dan verifikasi melalui Email</p>
                   <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Tautan verifikasi telah dikirim ke <strong id="auth-verify-target-email"></strong>. Buka inbox/spam email Anda dan klik tautannya, lalu tekan tombol di bawah.
+                    Tautan verifikasi telah dikirim ke <strong id="auth-verify-target-email"></strong>. Setelah mengklik tautan di inbox/spam, klik tombol di bawah atau masuk dengan email &amp; password Anda.
                   </p>
                 </div>
               </div>
@@ -431,58 +432,16 @@
                   Kirim Ulang Email
                 </button>
               </div>
+              <button
+                type="button"
+                onclick="switchAuthMode('login')"
+                class="w-full py-1.5 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                Kembali ke Halaman Masuk
+              </button>
             </div>
 
             <p id="auth-error-msg" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
-
-            <!-- Divider -->
-            <div class="relative flex items-center py-1">
-              <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-              <span class="shrink mx-3 text-[11px] font-medium text-slate-400">atau sinkronisasi cloud</span>
-              <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-            </div>
-
-            <!-- Masuk dengan Google (Firebase) -->
-            <button
-              type="button"
-              onclick="signInWithFirebaseGoogle()"
-              class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-950/60 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-sm"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-              </svg>
-              <span id="auth-google-btn-label">Masuk dengan Google (Firebase)</span>
-            </button>
-
-            <div id="auth-google-status" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <img id="auth-google-avatar" src="" alt="" class="w-6 h-6 rounded-full hidden shrink-0" />
-                <div class="min-w-0">
-                  <p id="auth-google-name" class="font-semibold text-emerald-700 dark:text-emerald-300 truncate"></p>
-                  <p id="auth-google-email" class="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 truncate"></p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onclick="pullEncryptedFromFirebaseOnLogin()"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
-                >
-                  Pulihkan Cloud
-                </button>
-                <button
-                  type="button"
-                  onclick="firebaseSignOut()"
-                  title="Keluar Akun Google"
-                  class="p-1 rounded-lg text-slate-400 hover:text-rose-500 cursor-pointer"
-                >
-                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
 
             <div id="auth-reset-wrap" class="hidden pt-2 text-center border-t border-slate-100 dark:border-slate-800/80">
               <button
@@ -3392,8 +3351,8 @@
         }
         if (subtitle) {
           subtitle.textContent = isReg
-            ? "Daftar akun baru dengan email & verifikasi untuk sinkronisasi Cloud"
-            : "Masuk dengan Email & Password, Google, atau Master Password lokal";
+            ? "Buat akun baru dengan Email & verifikasi inbox Anda"
+            : "Masuk dengan Email & Password yang sudah terdaftar";
         }
       }
 
@@ -3738,74 +3697,53 @@
 
         const email = (document.getElementById("auth-email-input")?.value || "").trim();
         const pw = document.getElementById("auth-password-input")?.value || "";
-        const encryptedRaw = localStorage.getItem(ENCRYPTED_STORAGE_KEY);
 
-        // Jalur 1: Login dengan Email & Password (Firebase Auth)
-        if (email) {
-          if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
-            showAuthError("Firebase belum siap atau periksa koneksi internet Anda.");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAuthError("Format alamat email tidak valid. Silakan periksa penulisan email Anda.");
+          return;
+        }
+        if (!pw) {
+          showAuthError("Password wajib diisi.");
+          return;
+        }
+
+        if (!getSavedFirebaseConfig() || (!isFirebaseReady && !initFirebaseIfConfigured())) {
+          showAuthError("Firebase belum siap atau periksa koneksi internet Anda.");
+          return;
+        }
+
+        const btn = document.getElementById("auth-submit-btn");
+        if (btn) btn.disabled = true;
+        try {
+          const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
+          firebaseUser = cred.user;
+          updateFirebaseUI();
+          if (!firebaseUser.emailVerified) {
+            showEmailVerificationStep(firebaseUser.email || email);
             return;
           }
-          const btn = document.getElementById("auth-submit-btn");
-          if (btn) btn.disabled = true;
-          try {
-            const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
-            firebaseUser = cred.user;
-            updateFirebaseUI();
-            if (!firebaseUser.emailVerified) {
-              showEmailVerificationStep(firebaseUser.email || email);
-              return;
-            }
-            localStorage.removeItem(AUTH_FAIL_KEY);
-            await unlockWithGoogleCloudOrInit(firebaseUser);
-          } catch (err) {
-            console.error("Email login error:", err);
-            const code = err && err.code ? err.code : "";
-            if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-              showAuthError("Email atau password salah. Pastikan akun sudah terdaftar.");
-            } else if (code === "auth/operation-not-allowed") {
-              showAuthError("Login Email/Password belum diaktifkan di Firebase Console (Sign-in method).");
-            } else if (code === "auth/too-many-requests") {
-              showAuthError("Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba lagi.");
-            } else {
-              showAuthError(`Gagal masuk (${code || "periksa koneksi internet"}).`);
-            }
-          } finally {
-            if (btn) btn.disabled = false;
-          }
-          return;
-        }
-
-        // Jalur 2: Buka Vault Lokal dengan Master Password (jika email dikosongkan)
-        if (!encryptedRaw) {
-          showAuthError("Masukkan Email & Password Anda, atau daftar akun baru terlebih dahulu.");
-          return;
-        }
-
-        try {
-          const envelope = JSON.parse(encryptedRaw);
-          const decrypted = await decryptVaultPayload(envelope, pw);
-          activeMasterPassword = pw;
-          accounts = Array.isArray(decrypted.accounts) ? decrypted.accounts : [];
-          if (Array.isArray(decrypted.savedCategories)) {
-            savedCategories = decrypted.savedCategories;
-            saveSavedCategories();
-          }
-          isVaultUnlocked = true;
           localStorage.removeItem(AUTH_FAIL_KEY);
-          enterUnlockedApp();
-          showToast("Vault lokal berhasil dibuka!");
-        } catch {
-          const count = (failState.count || 0) + 1;
-          let lockedUntil = 0;
-          if (count >= 3) {
-            const delaySec = Math.min(60, 5 * Math.pow(2, count - 3));
-            lockedUntil = Date.now() + delaySec * 1000;
-            showAuthError(`Master Password salah (${count}x). Terkunci ${delaySec} detik.`);
+          await unlockWithGoogleCloudOrInit(firebaseUser);
+        } catch (err) {
+          console.error("Email login error:", err);
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/invalid-email") {
+            showAuthError("Format alamat email salah. Silakan periksa penulisan email Anda.");
+          } else if (code === "auth/user-not-found") {
+            showAuthError("Alamat email tidak terdaftar. Silakan daftar akun baru terlebih dahulu.");
+          } else if (code === "auth/wrong-password") {
+            showAuthError("Password salah. Silakan periksa kembali password Anda.");
+          } else if (code === "auth/invalid-credential") {
+            showAuthError("Alamat email tidak terdaftar atau password salah. Periksa kembali email & password Anda.");
+          } else if (code === "auth/operation-not-allowed") {
+            showAuthError("Login Email/Password belum diaktifkan di Firebase Console (Sign-in method).");
+          } else if (code === "auth/too-many-requests") {
+            showAuthError("Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba lagi.");
           } else {
-            showAuthError(`Master Password salah. Sisa percobaan sebelum jeda: ${3 - count}`);
+            showAuthError(`Gagal masuk (${code || "periksa koneksi internet"}).`);
           }
-          localStorage.setItem(AUTH_FAIL_KEY, JSON.stringify({ count, lockedUntil }));
+        } finally {
+          if (btn) btn.disabled = false;
         }
       }
 
