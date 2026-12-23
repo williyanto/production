@@ -2484,7 +2484,7 @@
     <!-- Modal Konfirmasi (Hapus / Reset) -->
     <div
       id="confirm-modal"
-      class="fixed inset-0 bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4"
+      class="fixed inset-0 bg-slate-950/50 dark:bg-slate-950/75 backdrop-blur-sm z-[80] hidden items-center justify-center p-4"
     >
       <div
         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-fade-in"
@@ -6990,6 +6990,64 @@
           }) +
           " WIB";
 
+        // Cek duplikasi email di database (untuk input manual baru maupun edit ke email akun lain)
+        const dupIdx = accounts.findIndex(
+          (a) =>
+            a.id !== id &&
+            String(a.email || "").trim().toLowerCase() === email.toLowerCase(),
+        );
+        if (dupIdx !== -1) {
+          const existingAcc = accounts[dupIdx];
+          document.getElementById("confirm-title").textContent =
+            "Data Email Sudah Ada";
+          document.getElementById("confirm-desc").textContent =
+            `Email "${email}" sudah tersimpan pada akun "${existingAcc.name}". Apakah Anda ingin menimpa data akun yang sudah ada dengan data baru ini?`;
+          confirmCallback = () => {
+            let nextHistory = Array.isArray(existingAcc.passwordHistory)
+              ? [...existingAcc.passwordHistory]
+              : [];
+            let nextPwDate = lastPwUpdate;
+            if (existingAcc.password && existingAcc.password !== password) {
+              const todayStr = new Date().toISOString().split("T")[0];
+              nextHistory.unshift({
+                password: existingAcc.password,
+                changedAt: todayStr,
+              });
+              nextHistory = nextHistory.slice(0, 5);
+              if (lastPwUpdate === (existingAcc.lastPwUpdate || "")) {
+                nextPwDate = todayStr;
+              }
+            }
+            accounts[dupIdx] = {
+              ...existingAcc,
+              name,
+              category,
+              email,
+              password,
+              passwordHistory: nextHistory,
+              lastPwUpdate: nextPwDate,
+              device,
+              socials,
+              avatar: modalAvatarDataUrl || existingAcc.avatar || "",
+            };
+            if (id && id !== existingAcc.id) {
+              accounts = accounts.filter((a) => a.id !== id);
+            }
+            saveAccounts();
+            logAccountActivity("edit", `Menimpa akun "${name}" (${email})`);
+            if (activeAccountId === existingAcc.id) {
+              openDetailDrawer(existingAcc.id);
+            }
+            closeConfirmModal();
+            closeAccountModal();
+            showToast("Data akun berhasil diperbarui (ditimpa)!");
+          };
+          const cm = document.getElementById("confirm-modal");
+          cm.classList.remove("hidden");
+          cm.classList.add("flex");
+          return;
+        }
+
         if (id) {
           const idx = accounts.findIndex((a) => a.id === id);
           if (idx !== -1) {
@@ -9180,11 +9238,96 @@
 
       function confirmBulkImport() {
         if (pendingBulkAccounts.length === 0) return;
-        const count = pendingBulkAccounts.length;
-        accounts = [...pendingBulkAccounts, ...accounts];
-        saveAccounts();
-        closeBulkImportModal();
-        showToast(`${count} akun berhasil diimpor!`);
+
+        // Deduplikasi internal di dalam file impor (baris terbaru menang jika email sama)
+        const dedupedMap = new Map();
+        const noEmailList = [];
+        pendingBulkAccounts.forEach((item) => {
+          const normEmail = String(item.email || "").trim().toLowerCase();
+          if (!normEmail) {
+            noEmailList.push(item);
+          } else {
+            dedupedMap.set(normEmail, item);
+          }
+        });
+        const uniqueIncoming = [...dedupedMap.values(), ...noEmailList];
+
+        const existingEmailSet = new Set(
+          accounts.map((a) => String(a.email || "").trim().toLowerCase()).filter(Boolean),
+        );
+        const duplicateItems = uniqueIncoming.filter((item) =>
+          existingEmailSet.has(String(item.email || "").trim().toLowerCase()),
+        );
+        const newItems = uniqueIncoming.filter(
+          (item) => !existingEmailSet.has(String(item.email || "").trim().toLowerCase()),
+        );
+
+        const applyImport = () => {
+          let updatedCount = 0;
+          const todayStr = new Date().toISOString().split("T")[0];
+
+          duplicateItems.forEach((inc) => {
+            const norm = String(inc.email || "").trim().toLowerCase();
+            const idx = accounts.findIndex(
+              (a) => String(a.email || "").trim().toLowerCase() === norm,
+            );
+            if (idx !== -1) {
+              const oldAcc = accounts[idx];
+              let nextHistory = Array.isArray(oldAcc.passwordHistory)
+                ? [...oldAcc.passwordHistory]
+                : [];
+              let nextPwDate = inc.lastPwUpdate || oldAcc.lastPwUpdate || todayStr;
+              if (oldAcc.password && inc.password && oldAcc.password !== inc.password) {
+                nextHistory.unshift({
+                  password: oldAcc.password,
+                  changedAt: todayStr,
+                });
+                nextHistory = nextHistory.slice(0, 5);
+                nextPwDate = todayStr;
+              }
+              accounts[idx] = {
+                ...oldAcc,
+                name: inc.name || oldAcc.name,
+                category: inc.category || oldAcc.category,
+                email: inc.email || oldAcc.email,
+                password: inc.password || oldAcc.password,
+                passwordHistory: nextHistory,
+                lastPwUpdate: nextPwDate,
+                device: inc.device || oldAcc.device,
+                socials: inc.socials && inc.socials.length ? inc.socials : oldAcc.socials,
+              };
+              updatedCount += 1;
+            }
+          });
+
+          if (newItems.length > 0) {
+            accounts = [...newItems, ...accounts];
+          }
+          saveAccounts();
+          closeConfirmModal();
+          closeBulkImportModal();
+          if (updatedCount > 0 && newItems.length > 0) {
+            showToast(`${newItems.length} akun baru ditambahkan, ${updatedCount} akun ditimpa!`);
+          } else if (updatedCount > 0) {
+            showToast(`${updatedCount} akun yang sudah ada berhasil ditimpa!`);
+          } else {
+            showToast(`${newItems.length} akun berhasil diimpor!`);
+          }
+        };
+
+        if (duplicateItems.length > 0) {
+          document.getElementById("confirm-title").textContent =
+            "Data Duplikat Ditemukan";
+          document.getElementById("confirm-desc").textContent =
+            `Sebanyak ${duplicateItems.length} akun dari file impor memiliki email yang sudah ada di database (misal: ${duplicateItems[0].email})${newItems.length > 0 ? `, dan ${newItems.length} akun baru` : ""}. Timpa data yang sudah ada agar tidak dobel?`;
+          confirmCallback = applyImport;
+          const cm = document.getElementById("confirm-modal");
+          cm.classList.remove("hidden");
+          cm.classList.add("flex");
+          return;
+        }
+
+        applyImport();
       }
 
       // ==========================================
