@@ -8583,36 +8583,25 @@
             return;
           }
 
-          // Belum ada cadangan di Cloud: cek apakah ada vault lokal
-          const hasLocal = Boolean(localStorage.getItem(ENCRYPTED_STORAGE_KEY));
-          if (!hasLocal) {
-            // Pengguna baru: buat vault terenkripsi dengan akun Google & langsung masuk
-            let initialAccounts = [];
-            const legacyRaw = localStorage.getItem(STORAGE_KEY);
-            if (legacyRaw) {
-              try {
-                const parsedLegacy = JSON.parse(legacyRaw);
-                if (Array.isArray(parsedLegacy)) initialAccounts = parsedLegacy;
-              } catch {}
-            }
-            activeMasterPassword = getGoogleDerivedPassphrase(user);
-            accounts = initialAccounts;
-            isVaultUnlocked = true;
-            await persistEncryptedVault();
-            await syncToFirebaseCloud("google");
-            enterUnlockedApp();
-            showToast(
-              `Vault dibuat & masuk sebagai ${user.displayName || user.email}!`,
-            );
-            return;
+          // Belum ada cadangan di Cloud untuk akun ini: buat vault terenkripsi & langsung masuk
+          let initialAccounts = [];
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            try {
+              const parsedLegacy = JSON.parse(legacyRaw);
+              if (Array.isArray(parsedLegacy)) initialAccounts = parsedLegacy;
+            } catch {}
           }
-
-          // Sudah ada vault lokal (Master Password), belum ada cadangan cloud
-          showAuthError(
-            "Akun Google terhubung, tetapi belum ada cadangan di Cloud. Masukkan Master Password Anda untuk membuka vault lokal lalu klik Sync Google.",
+          activeMasterPassword = getGoogleDerivedPassphrase(user);
+          accounts = initialAccounts;
+          isVaultUnlocked = true;
+          await persistEncryptedVault();
+          await syncToFirebaseCloud("google");
+          enterUnlockedApp();
+          showToast(
+            `Vault dibuat & masuk sebagai ${user.displayName || user.email}!`,
           );
-          const pwInp = document.getElementById("auth-password-input");
-          if (pwInp) pwInp.focus();
+          return;
         } catch (err) {
           showAuthError(
             `Gagal memeriksa Firebase Cloud (${err && err.code ? err.code : "periksa Firestore Rules"}).`,
