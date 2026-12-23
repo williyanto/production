@@ -4723,7 +4723,7 @@
             );
           } else {
             showAuthError(
-              "Gagal mengirim kode verifikasi 5 digit ke email. Periksa konfigurasi EmailJS.",
+              `Gagal mengirim kode 5 digit: ${err?.message || "periksa konfigurasi EmailJS"}`,
             );
           }
         } finally {
