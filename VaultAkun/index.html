@@ -122,6 +122,11 @@
       html.vault-restoring #vault-restoring-splash {
         display: flex;
       }
+      .privacy-blur .vault-sensitive-text {
+        filter: blur(6px);
+        user-select: none;
+        transition: filter 0.15s ease;
+      }
       html.dark {
         color-scheme: dark;
       }
@@ -231,6 +236,48 @@
       <div
         class="absolute bottom-[-10%] right-[-10%] w-[35vw] h-[35vw] rounded-full bg-blue-500/10 dark:bg-blue-600/10 blur-[120px]"
       ></div>
+    </div>
+
+    <!-- Overlay Kunci Layar PIN 6-Digit -->
+    <div
+      id="pin-lock-overlay"
+      class="fixed inset-0 h-dvh z-[85] bg-slate-950/90 backdrop-blur-xl hidden items-center justify-center p-4"
+    >
+      <div class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-6 shadow-2xl text-center space-y-4 animate-fade-in">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <i data-lucide="lock" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">VaultAkun Terkunci</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Masukkan PIN 6 angka untuk melanjutkan</p>
+        </div>
+        <form onsubmit="unlockWithPin(event)" class="space-y-3">
+          <input
+            type="password"
+            id="pin-unlock-input"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="off"
+            required
+            placeholder="••••••"
+            class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-center text-lg font-mono tracking-[0.5em] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+          />
+          <p id="pin-unlock-error" class="hidden text-[11px] font-medium text-rose-500"></p>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+          >
+            Buka Kunci
+          </button>
+        </form>
+        <button
+          type="button"
+          onclick="logoutFromPinLock()"
+          class="text-[11px] font-medium text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+        >
+          Logout / Keluar ke Halaman Login
+        </button>
+      </div>
     </div>
 
     <!-- Halaman Login / Lock Gate (Modern & Terenkripsi) -->
@@ -1113,6 +1160,16 @@
             <!-- Tombol Cepat Mobile (Kanan) -->
             <div class="flex sm:hidden items-center gap-1.5">
               <button
+                id="mobile-privacy-btn"
+                type="button"
+                onclick="togglePrivacyMode()"
+                title="Mode Privasi (Samarkan Layar)"
+                aria-label="Mode Privasi"
+                class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+              >
+                <i id="mobile-privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+              <button
                 type="button"
                 onclick="refreshVaultView(this)"
                 title="Refresh Halaman & Data"
@@ -1156,6 +1213,16 @@
             <div
               class="hidden sm:flex flex-wrap items-center gap-1.5 self-start sm:self-auto"
             >
+              <button
+                id="header-privacy-btn"
+                type="button"
+                onclick="togglePrivacyMode()"
+                title="Mode Privasi (Blur Nama & Email)"
+                aria-label="Mode Privasi"
+                class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer shadow-sm dark:shadow-none"
+              >
+                <i id="header-privacy-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
               <button
                 id="header-refresh-btn"
                 type="button"
@@ -3103,6 +3170,61 @@
                   <option value="0">Nonaktif</option>
                 </select>
               </div>
+
+              <!-- Aksi Auto-Lock: Kunci PIN vs Logout Penuh -->
+              <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div>
+                  <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    Saat Layar Nganggur (Auto-Lock)
+                  </p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Pilih kunci PIN 6-digit atau keluar akun penuh
+                  </p>
+                </div>
+                <select
+                  id="setting-autolock-action"
+                  onchange="saveAutoLockActionSetting(this.value)"
+                  class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200"
+                >
+                  <option value="pin">Kunci dengan PIN 6-Digit</option>
+                  <option value="logout">Logout Penuh</option>
+                </select>
+              </div>
+
+              <!-- Pengaturan PIN Keamanan 6-Digit -->
+              <form onsubmit="saveSecurityPinForm(event)" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">PIN Layar 6-Digit</p>
+                    <p id="setting-pin-status" class="text-[11px] text-slate-500 dark:text-slate-400">Belum ada PIN. Buat 6 angka untuk kunci layar cepat.</p>
+                  </div>
+                  <button
+                    id="setting-pin-remove-btn"
+                    type="button"
+                    onclick="removeSecurityPin()"
+                    class="hidden text-[11px] font-semibold text-rose-500 hover:underline cursor-pointer shrink-0"
+                  >
+                    Hapus PIN
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <input
+                    type="password"
+                    id="setting-pin-input"
+                    maxlength="6"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="Masukkan 6 angka PIN baru"
+                    class="flex-1 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono tracking-widest text-slate-900 dark:text-white"
+                  />
+                  <button
+                    type="submit"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shrink-0"
+                  >
+                    Simpan PIN
+                  </button>
+                </div>
+              </form>
 
               <!-- Auto-Clear Clipboard -->
               <div
@@ -5164,9 +5286,158 @@
         if (mins <= 0) return;
         autoLockTimer = setTimeout(
           () => {
-            lockVault("Vault dikunci otomatis karena tidak ada aktivitas");
+            if (getAutoLockAction() === "pin" && hasSecurityPin()) {
+              lockWithPinOverlay();
+            } else {
+              lockVault("Vault dikunci otomatis karena tidak ada aktivitas");
+            }
           },
           mins * 60 * 1000,
+        );
+      }
+
+      // ==========================================
+      // PIN 6-Digit, Mode Privasi Blur & Pin Favorit
+      // ==========================================
+      const PIN_STORAGE_KEY = "vaultakun_pin_hash_v1";
+      const AUTOLOCK_ACTION_KEY = "vaultakun_autolock_action_v1";
+      let isPinLocked = false;
+      let isPrivacyMode = false;
+
+      function hasSecurityPin() {
+        return Boolean(localStorage.getItem(PIN_STORAGE_KEY));
+      }
+
+      function getAutoLockAction() {
+        return localStorage.getItem(AUTOLOCK_ACTION_KEY) || "pin";
+      }
+
+      function saveAutoLockActionSetting(val) {
+        const next = val === "logout" ? "logout" : "pin";
+        localStorage.setItem(AUTOLOCK_ACTION_KEY, next);
+        if (next === "pin" && !hasSecurityPin()) {
+          showToast("Silakan buat PIN 6-digit di bawah agar Kunci PIN aktif");
+        } else {
+          showToast(
+            next === "pin"
+              ? "Auto-Lock diatur ke Kunci PIN 6-Digit"
+              : "Auto-Lock diatur ke Logout Penuh",
+          );
+        }
+      }
+
+      async function saveSecurityPinForm(e) {
+        e.preventDefault();
+        const rawPin = (document.getElementById("setting-pin-input")?.value || "").trim();
+        if (!/^\d{6}$/.test(rawPin)) {
+          showToast("PIN wajib tepat 6 angka (0-9)");
+          return;
+        }
+        const { salt, hash } = await createSaltedOtpHash(rawPin);
+        localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify({ salt, hash }));
+        const inp = document.getElementById("setting-pin-input");
+        if (inp) inp.value = "";
+        updatePinSettingsUI();
+        showToast("PIN keamanan 6-digit berhasil disimpan!");
+      }
+
+      function removeSecurityPin() {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        updatePinSettingsUI();
+        showToast("PIN 6-digit dihapus");
+      }
+
+      function updatePinSettingsUI() {
+        const statusEl = document.getElementById("setting-pin-status");
+        const removeBtn = document.getElementById("setting-pin-remove-btn");
+        const active = hasSecurityPin();
+        if (statusEl) {
+          statusEl.textContent = active
+            ? "PIN 6-digit aktif. Layar akan meminta PIN saat auto-lock."
+            : "Belum ada PIN. Buat 6 angka untuk kunci layar cepat.";
+        }
+        if (removeBtn) removeBtn.classList.toggle("hidden", !active);
+      }
+
+      function lockWithPinOverlay() {
+        if (!isVaultUnlocked || !hasSecurityPin()) return;
+        isPinLocked = true;
+        if (autoLockTimer) clearTimeout(autoLockTimer);
+        const overlay = document.getElementById("pin-lock-overlay");
+        const inp = document.getElementById("pin-unlock-input");
+        const err = document.getElementById("pin-unlock-error");
+        if (inp) inp.value = "";
+        if (err) err.classList.add("hidden");
+        if (overlay) {
+          overlay.classList.remove("hidden");
+          overlay.classList.add("flex");
+        }
+        lucide.createIcons();
+        setTimeout(() => inp?.focus(), 60);
+      }
+
+      async function unlockWithPin(e) {
+        e.preventDefault();
+        const inp = document.getElementById("pin-unlock-input");
+        const err = document.getElementById("pin-unlock-error");
+        const entered = (inp?.value || "").trim();
+        let stored = null;
+        try {
+          stored = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "null");
+        } catch {}
+        if (!stored || !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))) {
+          if (err) {
+            err.textContent = "PIN salah. Coba lagi.";
+            err.classList.remove("hidden");
+          }
+          if (inp) inp.value = "";
+          return;
+        }
+        isPinLocked = false;
+        const overlay = document.getElementById("pin-lock-overlay");
+        if (overlay) {
+          overlay.classList.add("hidden");
+          overlay.classList.remove("flex");
+        }
+        resetAutoLockTimer();
+        showToast("Vault dibuka kembali");
+      }
+
+      function logoutFromPinLock() {
+        isPinLocked = false;
+        const overlay = document.getElementById("pin-lock-overlay");
+        if (overlay) {
+          overlay.classList.add("hidden");
+          overlay.classList.remove("flex");
+        }
+        logoutGoogleAndLock();
+      }
+
+      function togglePrivacyMode() {
+        isPrivacyMode = !isPrivacyMode;
+        document.documentElement.classList.toggle("privacy-blur", isPrivacyMode);
+        const iconName = isPrivacyMode ? "eye-off" : "eye";
+        const dIcon = document.getElementById("header-privacy-icon");
+        const mIcon = document.getElementById("mobile-privacy-icon");
+        if (dIcon) dIcon.setAttribute("data-lucide", iconName);
+        if (mIcon) mIcon.setAttribute("data-lucide", iconName);
+        lucide.createIcons();
+        showToast(
+          isPrivacyMode
+            ? "Mode Privasi aktif (data disamarkan)"
+            : "Mode Privasi dimatikan",
+        );
+      }
+
+      function togglePinAccount(id) {
+        const idx = accounts.findIndex((a) => a.id === id);
+        if (idx === -1) return;
+        accounts[idx].isPinned = !accounts[idx].isPinned;
+        saveAccounts();
+        showToast(
+          accounts[idx].isPinned
+            ? `"${accounts[idx].name}" disematkan ke atas`
+            : `"${accounts[idx].name}" dilepas dari favorit`,
         );
       }
 
@@ -5318,15 +5589,23 @@
                             : ""
                         }
                         <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-md text-[10px] font-bold font-mono bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/70 shrink-0">#${idx + 1}</span>
+                        <button
+                          type="button"
+                          onclick="event.stopPropagation(); togglePinAccount('${safeId}')"
+                          title="${acc.isPinned ? "Lepas dari Favorit" : "Sematkan ke Atas (Favorit)"}"
+                          class="p-1 rounded-md transition-colors cursor-pointer shrink-0 ${acc.isPinned ? "text-amber-500 bg-amber-500/10" : "text-slate-300 dark:text-slate-600 hover:text-amber-400"}"
+                        >
+                          <i data-lucide="star" class="w-3.5 h-3.5 ${acc.isPinned ? "fill-amber-400" : ""}"></i>
+                        </button>
                         <div class="w-9 h-9 md:w-8 md:h-8 rounded-full ${avatarSrc ? "bg-transparent" : `bg-gradient-to-br ${getAvatarColor(acc.name)} shadow-sm`} flex items-center justify-center text-white font-bold text-[11px] shrink-0 overflow-hidden">
                             ${avatarSrc ? `<img src="${avatarSrc}" alt="${safeName}" class="w-full h-full object-cover" />` : escapeHtml(getInitials(acc.name))}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
-                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">${safeName}</p>
+                                <p class="vault-sensitive-text text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">${safeName}</p>
                                 ${isOld ? `<span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 shrink-0" title="Password perlu diperbarui (>90 hari)"></span>` : ""}
                             </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${safeEmail}</p>
+                            <p class="vault-sensitive-text text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${safeEmail}</p>
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 md:hidden shrink-0">
@@ -6611,6 +6890,8 @@
         if (currentSort === "default") return filtered;
 
         return [...filtered].sort((a, b) => {
+          const pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
           if (currentSort === "name-asc")
             return (a.name || "").localeCompare(b.name || "", "id");
           if (currentSort === "name-desc")
@@ -8151,6 +8432,9 @@
         renderSettingsActivityLog();
         const autoLockEl = document.getElementById("setting-autolock-minutes");
         if (autoLockEl) autoLockEl.value = String(getAutoLockMinutes());
+        const autoLockActionEl = document.getElementById("setting-autolock-action");
+        if (autoLockActionEl) autoLockActionEl.value = getAutoLockAction();
+        updatePinSettingsUI();
         const clipEl = document.getElementById("setting-clipboard-clear-sec");
         if (clipEl) clipEl.value = String(getClipboardClearSeconds());
         const autoSyncEl = document.getElementById("setting-autosync-toggle");
