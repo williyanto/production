@@ -6145,10 +6145,18 @@
 
             if (matchReason) {
               if (!reasonMap.has(a.id)) {
-                reasonMap.set(a.id, `${matchReason} dengan "${b.name}"`);
+                reasonMap.set(a.id, {
+                  reason: `${matchReason} dengan "${b.name}"`,
+                  matchId: b.id,
+                  matchName: b.name,
+                });
               }
               if (!reasonMap.has(b.id)) {
-                reasonMap.set(b.id, `${matchReason} dengan "${a.name}"`);
+                reasonMap.set(b.id, {
+                  reason: `${matchReason} dengan "${a.name}"`,
+                  matchId: a.id,
+                  matchName: a.name,
+                });
               }
             }
           }
@@ -6156,7 +6164,15 @@
 
         return accounts
           .filter((a) => reasonMap.has(a.id))
-          .map((a) => ({ acc: a, reason: reasonMap.get(a.id) }));
+          .map((a) => {
+            const info = reasonMap.get(a.id);
+            return {
+              acc: a,
+              reason: info.reason,
+              matchId: info.matchId,
+              matchName: info.matchName,
+            };
+          });
       }
 
       function computeSecurityHealth() {
@@ -6286,7 +6302,7 @@
                 ? `Semua ${health.total} akun dalam kondisi aman!`
                 : `${health.issueCount} dari ${health.total} akun perlu perhatian keamanan.`;
 
-          const renderGroup = (title, badgeCls, items, reasonText) => {
+          const renderGroup = (title, badgeCls, items, reasonText, extraActionFn = null) => {
             if (items.length === 0) return "";
             return `
               <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -6303,13 +6319,16 @@
                         <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(acc.name)}</p>
                         <p class="text-[11px] text-slate-500 truncate">${escapeHtml(acc.email)} • ${escapeHtml(reasonText(acc))}</p>
                       </div>
-                      <button
-                        type="button"
-                        onclick="closeSecurityHealthModal(); editAccountById('${escapeJsArg(acc.id)}')"
-                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer shrink-0"
-                      >
-                        Perbaiki
-                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${extraActionFn ? extraActionFn(acc) : ""}
+                        <button
+                          type="button"
+                          onclick="closeSecurityHealthModal(); editAccountById('${escapeJsArg(acc.id)}')"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer shrink-0"
+                        >
+                          Perbaiki
+                        </button>
+                      </div>
                     </div>
                   `,
                     )
@@ -6327,6 +6346,20 @@
               (acc) => {
                 const found = health.similarEntries.find((s) => s.acc.id === acc.id);
                 return found ? found.reason : "Dicurigai duplikat";
+              },
+              (acc) => {
+                const found = health.similarEntries.find((s) => s.acc.id === acc.id);
+                if (!found || !found.matchId) return "";
+                return `
+                  <button
+                    type="button"
+                    onclick="confirmMergeAccounts('${escapeJsArg(acc.id)}', '${escapeJsArg(found.matchId)}')"
+                    title="Gabungkan dengan ${escapeHtml(found.matchName || '')}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 cursor-pointer shrink-0"
+                  >
+                    Gabungkan
+                  </button>
+                `;
               },
             ) +
             renderGroup(
@@ -6367,6 +6400,77 @@
           modal.classList.add("hidden");
           modal.classList.remove("flex");
         }
+      }
+
+      function confirmMergeAccounts(primaryId, duplicateId) {
+        const primary = accounts.find((a) => a.id === primaryId);
+        const dup = accounts.find((a) => a.id === duplicateId);
+        if (!primary || !dup || primaryId === duplicateId) return;
+
+        document.getElementById("confirm-title").textContent = "Gabungkan Akun Duplikat?";
+        document.getElementById("confirm-desc").textContent =
+          `Gabungkan "${dup.name}" (${dup.email}) ke dalam "${primary.name}" (${primary.email})? Layanan terhubung, kode cadangan, dan riwayat password akan disatukan lalu entri duplikat dihapus.`;
+
+        confirmCallback = () => {
+          const pIdx = accounts.findIndex((a) => a.id === primaryId);
+          if (pIdx === -1) return;
+
+          // Gabungkan layanan terhubung (tanpa duplikat nama)
+          const mergedSocialMap = new Map();
+          [...(primary.socials || []), ...(dup.socials || [])].forEach((raw) => {
+            const s = normalizeSocialItem(raw);
+            const key = s.name.toLowerCase();
+            if (!mergedSocialMap.has(key)) {
+              mergedSocialMap.set(key, s);
+            } else if (!mergedSocialMap.get(key).password && s.password) {
+              mergedSocialMap.set(key, s);
+            }
+          });
+
+          // Gabungkan kode cadangan unik
+          const mergedCodes = [
+            ...new Set([
+              ...(Array.isArray(primary.backupCodes) ? primary.backupCodes : []),
+              ...(Array.isArray(dup.backupCodes) ? dup.backupCodes : []),
+            ]),
+          ];
+
+          // Gabungkan riwayat password (simpan password dup jika berbeda)
+          let mergedHistory = [
+            ...(Array.isArray(primary.passwordHistory) ? primary.passwordHistory : []),
+            ...(Array.isArray(dup.passwordHistory) ? dup.passwordHistory : []),
+          ];
+          if (dup.password && dup.password !== primary.password) {
+            mergedHistory.unshift({
+              password: dup.password,
+              changedAt: dup.lastPwUpdate || new Date().toISOString().split("T")[0],
+            });
+          }
+          mergedHistory = mergedHistory.slice(0, 5);
+
+          accounts[pIdx] = {
+            ...primary,
+            avatar: primary.avatar || dup.avatar || "",
+            isPinned: Boolean(primary.isPinned || dup.isPinned),
+            socials: [...mergedSocialMap.values()],
+            backupCodes: mergedCodes,
+            passwordHistory: mergedHistory,
+          };
+
+          accounts = accounts.filter((a) => a.id !== duplicateId);
+          selectedAccountIds.delete(duplicateId);
+          if (activeAccountId === duplicateId) closeDetailDrawer();
+
+          saveAccounts();
+          logAccountActivity("edit", `Menggabungkan "${dup.name}" ke "${primary.name}"`);
+          closeConfirmModal();
+          openSecurityHealthModal();
+          showToast(`Akun "${dup.name}" berhasil digabungkan!`);
+        };
+
+        const cm = document.getElementById("confirm-modal");
+        cm.classList.remove("hidden");
+        cm.classList.add("flex");
       }
 
       let visibleSocialPwIdx = new Set();
