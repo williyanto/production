@@ -1127,19 +1127,19 @@
       <div class="shrink-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-3">
           <!-- Header -->
-          <header class="flex items-center justify-between gap-2.5 mb-2.5">
-            <div class="flex items-center gap-2.5">
+          <header class="flex items-center justify-between gap-2 mb-2.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
               <button
                 id="mobile-nav-open-btn"
                 type="button"
                 onclick="openMobileNav()"
                 aria-label="Buka Menu Navigasi"
-                class="sm:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none transition-all cursor-pointer"
+                class="sm:hidden w-8 h-8 flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none transition-all cursor-pointer shrink-0"
               >
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
               <div
-                class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shadow-indigo-500/20"
+                class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0"
               >
                 <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
               </div>
@@ -1157,15 +1157,15 @@
               </div>
             </div>
 
-            <!-- Tombol Cepat Mobile (Kanan) -->
-            <div class="flex sm:hidden items-center gap-1.5">
+            <!-- Tombol Cepat Mobile (Kanan - Ringkas 3 Ikon agar Muat Tanpa Scroll) -->
+            <div class="flex sm:hidden items-center gap-1.5 shrink-0">
               <button
                 id="mobile-privacy-btn"
                 type="button"
                 onclick="togglePrivacyMode()"
                 title="Mode Privasi (Samarkan Layar)"
                 aria-label="Mode Privasi"
-                class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
               >
                 <i id="mobile-privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
               </button>
@@ -1174,37 +1174,16 @@
                 onclick="refreshVaultView(this)"
                 title="Refresh Halaman & Data"
                 aria-label="Refresh Halaman"
-                class="w-9 h-9 flex items-center justify-center rounded-xl text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
               >
                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              </button>
-              <button
-                type="button"
-                onclick="openSecurityHealthModal()"
-                aria-label="Audit Keamanan"
-                class="relative w-9 h-9 flex items-center justify-center rounded-xl text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
-              >
-                <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                <span
-                  id="mobile-header-health-dot"
-                  class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"
-                ></span>
-              </button>
-              <button
-                type="button"
-                onclick="lockVault()"
-                title="Kunci VaultAkun"
-                aria-label="Kunci VaultAkun"
-                class="w-9 h-9 flex items-center justify-center rounded-xl text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
-              >
-                <i data-lucide="lock" class="w-4 h-4"></i>
               </button>
               <button
                 type="button"
                 onclick="logoutGoogleAndLock()"
                 title="Logout Akun"
                 aria-label="Logout Akun"
-                class="w-9 h-9 flex items-center justify-center rounded-xl text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-xl text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none cursor-pointer"
               >
                 <i data-lucide="log-out" class="w-4 h-4"></i>
               </button>
