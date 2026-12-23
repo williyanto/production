@@ -3573,8 +3573,11 @@
             user_id: publicKey,
             template_params: {
               to_email: toEmail,
+              email: toEmail,
               to_name: toName || "Pengguna VaultAkun",
               otp_code: otpCode,
+              passcode: otpCode,
+              time: "5 menit",
               app_name: "VaultAkun",
             },
           }),
