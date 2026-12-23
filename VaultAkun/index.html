@@ -258,6 +258,7 @@
             maxlength="6"
             inputmode="numeric"
             autocomplete="off"
+            oninput="handlePinUnlockInput(this.value)"
             required
             placeholder="••••••"
             class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-center text-lg font-mono tracking-[0.5em] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
@@ -5367,31 +5368,57 @@
         setTimeout(() => document.getElementById("setting-pin-input")?.focus(), 100);
       }
 
+      let isCheckingPinUnlock = false;
+
+      async function handlePinUnlockInput(val) {
+        const clean = String(val || "").replace(/\D/g, "").slice(0, 6);
+        const inp = document.getElementById("pin-unlock-input");
+        if (inp && inp.value !== clean) inp.value = clean;
+        const err = document.getElementById("pin-unlock-error");
+        if (err && clean.length < 6) err.classList.add("hidden");
+        if (clean.length === 6 && !isCheckingPinUnlock) {
+          await verifyAndUnlockWithPin(clean);
+        }
+      }
+
       async function unlockWithPin(e) {
         e.preventDefault();
-        const inp = document.getElementById("pin-unlock-input");
-        const err = document.getElementById("pin-unlock-error");
-        const entered = (inp?.value || "").trim();
-        let stored = null;
+        const entered = (document.getElementById("pin-unlock-input")?.value || "").trim();
+        await verifyAndUnlockWithPin(entered);
+      }
+
+      async function verifyAndUnlockWithPin(entered) {
+        if (isCheckingPinUnlock) return;
+        isCheckingPinUnlock = true;
         try {
-          stored = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "null");
-        } catch {}
-        if (!stored || !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))) {
-          if (err) {
-            err.textContent = "PIN salah. Coba lagi.";
-            err.classList.remove("hidden");
+          const inp = document.getElementById("pin-unlock-input");
+          const err = document.getElementById("pin-unlock-error");
+          let stored = null;
+          try {
+            stored = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "null");
+          } catch {}
+          if (!stored || !(await verifySaltedOtpHash(entered, stored.salt, stored.hash))) {
+            if (err) {
+              err.textContent = "PIN salah. Coba lagi.";
+              err.classList.remove("hidden");
+            }
+            if (inp) {
+              inp.value = "";
+              inp.focus();
+            }
+            return;
           }
-          if (inp) inp.value = "";
-          return;
+          isPinLocked = false;
+          const overlay = document.getElementById("pin-lock-overlay");
+          if (overlay) {
+            overlay.classList.add("hidden");
+            overlay.classList.remove("flex");
+          }
+          resetAutoLockTimer();
+          showToast("Vault dibuka kembali");
+        } finally {
+          isCheckingPinUnlock = false;
         }
-        isPinLocked = false;
-        const overlay = document.getElementById("pin-lock-overlay");
-        if (overlay) {
-          overlay.classList.add("hidden");
-          overlay.classList.remove("flex");
-        }
-        resetAutoLockTimer();
-        showToast("Vault dibuka kembali");
       }
 
       function logoutFromPinLock() {
